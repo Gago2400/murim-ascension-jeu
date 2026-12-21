@@ -2372,7 +2372,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="e4467833e915" aria-label="Identifiant de version">Version générée : e4467833e915</div>
+      <div class="meta" id="t-build" data-build="c106e8698d1b" aria-label="Identifiant de version">Version générée : c106e8698d1b</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -18933,6 +18933,64 @@ function R3init(T) {
       im.userData.ownMat = true; im.computeBoundingSphere(); root.add(im); cullable(im);
     }
   }
+  
+  
+  
+  function placeEnseigne(sc, root) {
+    const s = sc.safe, yL = s.y + 6, kind = sc.placeEnseigne;
+    const corde = sharedToon('#3a2a22', 'wood');
+    const mat = (x, h, r) => mesh(root, 'cyl', sharedToon('#4a3424', 'wood'), W(x), h / 2, W(yL), r || 0.07, h, r || 0.07);
+    
+    const tendre = (xa, xb, haut, creux, n) => {
+      const hy = (t) => haut - Math.sin(t * Math.PI) * creux;
+      for (let i = 0; i < n; i++) {
+        const t0 = i / n, t1 = (i + 1) / n, xa0 = xa + (xb - xa) * t0, xb0 = xa + (xb - xa) * t1;
+        const dy = hy(t1) - hy(t0), L = Math.hypot(W(xb0 - xa0), dy);
+        mesh(root, 'box', corde, W((xa0 + xb0) / 2), (hy(t0) + hy(t1)) / 2, W(yL), L, 0.02, 0.02, 0, 0, Math.atan2(dy, W(xb0 - xa0)), false);
+      }
+      return hy;
+    };
+    if (kind === 'drapeaux') {
+      
+      const xa = s.x - 125, xb = s.x + 125, H = 3.8;
+      mat(xa, H, 0.07); mat(xb, H, 0.07);
+      const tons = ['#3a6ab0', '#ece6d6', '#c23a2e', '#3f8a4a', '#e0b23a'];
+      [[0, 0.75], [0.45, 1.15]].forEach(([dh, creux], r) => {
+        const hy = tendre(xa, xb, H - 0.1 - dh, creux, 4);
+        const n = 10;
+        for (let i = 0; i < n; i++) {
+          const t = (i + 0.5) / n, x = xa + (xb - xa) * t;
+          const g = group(root, W(x), hy(t) - 0.02, W(yL));
+          mesh(g, 'box', sharedToon(tons[(i + r * 2) % 5], 'cloth'), 0, -0.22, 0, 0.36, 0.42, 0.014, 0, 0, 0, false);
+          lanternes.push({ lamp: g, v: i * 0.9 + r }); 
+        }
+      });
+    } else if (kind === 'voiles') {
+      
+      for (const [cx, ton] of [[s.x - 92, '#c8692e'], [s.x + 92, '#2f4f7a']]) {
+        const hw = 1.25, hd = 1.0, x = W(cx), z = W(yL);
+        for (const [dx, dz, h] of [[-hw, -hd, 3.3], [hw, -hd, 3.3], [-hw, hd, 2.8], [hw, hd, 2.8]]) mesh(root, 'cyl', sharedToon('#5a4030', 'wood'), x + dx, h / 2, z + dz, 0.05, h, 0.05);
+        mesh(root, 'box', sharedToon(ton, 'cloth'), x, 3.05, z, hw * 2 + 0.2, 0.03, hd * 2 + 0.2, Math.atan2(0.5, hd * 2), 0, 0);
+        mesh(root, 'box', sharedToon('#e8d6b0', 'cloth'), x, 2.84, z + hd + 0.1, hw * 2 + 0.2, 0.3, 0.02, 0, 0, 0, false); 
+      }
+    } else if (kind === 'filets') {
+      
+      const xa = s.x - 125, xb = s.x + 125, H = 3.2;
+      mat(xa, H, 0.08); mat(xb, H, 0.08);
+      const hy = tendre(xa, xb, H - 0.08, 0.5, 4);
+      const voile = sharedSoft('#1c2424', 0.62), n = 4, chute = 1.2;
+      for (let i = 0; i < n; i++) { 
+        const t = (i + 0.5) / n, x0 = xa + (xb - xa) * i / n, x1 = xa + (xb - xa) * (i + 1) / n;
+        const fond = chute * (0.6 + 0.4 * Math.sin(t * Math.PI));
+        mesh(root, 'box', voile, W((x0 + x1) / 2), hy(t) - fond / 2, W(yL), W(x1 - x0) + 0.02, fond, 0.01, 0, 0, 0, false);
+      }
+      const bas = (t) => hy(t) - chute * (0.6 + 0.4 * Math.sin(t * Math.PI));
+      for (let i = 0; i < 8; i++) {
+        const t = (i + 0.5) / 8, x = xa + (xb - xa) * t;
+        mesh(root, 'sph', sharedToon(i % 2 ? '#e0b878' : '#d0602c'), W(x), bas(t) - 0.04, W(yL), 0.14, 0.11, 0.14, 0, 0, 0, false);
+      }
+    }
+  }
   function bourgEnseignes(sc, root) {
     const bags = new Map();
     for (const d of sc.decor) {
@@ -21324,7 +21382,8 @@ function R3init(T) {
       lanternes.push({ lamp, v: d.v || 0 });
       if (!d.sombre && !d.x10) light(d.x + 7, d.y, 1.42, lc, 2.2, true, lc);
     }
-    if (sc.safe && sc.type === 'region' && pal.mood !== 'corrompu' && !(sc.region && sc.region.type === 'transcendante')) {
+    if (sc.safe && sc.type === 'region' && pal.mood !== 'corrompu' && sc.placeEnseigne) placeEnseigne(sc, root);
+    else if (sc.safe && sc.type === 'region' && pal.mood !== 'corrompu' && !(sc.region && sc.region.type === 'transcendante')) {
       const nL = 8, x0 = sc.safe.x - 120, x1 = sc.safe.x + 120, yL = sc.safe.y + 6;
       for (let i = 0; i < nL; i++) {
         const t = i / (nL - 1), x = x0 + (x1 - x0) * t, sag = Math.sin(t * Math.PI), hy = 3.4 - sag * 0.95;
@@ -22413,7 +22472,7 @@ function R3init(T) {
       mat.customProgramCacheKey = () => 'rue-sol6' + knd + (sableForet ? '-sable' : '') + (longwanRue ? '-lw' : '') + (longwanCour ? '-lwc' : '');
       const marge = (knd === 'rue' || knd === 'terre' || knd === 'pierre') ? 0.95 : 0;
       const plate = new T.Mesh(new T.PlaneGeometry(Math.max(0.2, x1 - x0 + marge * 2), Math.max(0.2, z1 - z0 + marge * 2)).rotateX(-Math.PI / 2), mat);
-      plate.position.set((x0 + x1) / 2, sol[3] + (r.h || 0), (z0 + z1) / 2); if (rot) plate.rotation.y = -r.ang; plate.receiveShadow = true; plate.renderOrder = { cour: -4, terre: -3, sable: -3, neige: -3, jardin: -2, pierre: -1, eau: -1, the: -1, bois: -0.5 }[r.k] || 0; 
+      plate.position.set((x0 + x1) / 2, sol[3] + (r.h || 0), (z0 + z1) / 2); if (rot) plate.rotation.y = -r.ang; plate.receiveShadow = true; plate.renderOrder = r.place ? 0.5 : { cour: -4, terre: -3, sable: -3, neige: -3, jardin: -2, pierre: -1, eau: -1, the: -1, bois: -0.5 }[r.k] || 0; 
       plate.userData.ownGeo = true; plate.userData.ownMat = true; world.add(plate);
     }
     
@@ -62579,6 +62638,37 @@ if (typeof explLandmarkOffrir === 'function') {
     if (ok) pelerinageVerifier();
     return ok;
   };
+}
+
+
+
+
+
+
+const PLACES_ARRIVEE = {
+  
+  longwan: { sol: 'bois', enseigne: 'filets' },
+  
+  desert: { sol: 'sable', enseigne: 'voiles' },
+  
+  col: { sol: 'pierre', enseigne: 'drapeaux' },
+};
+
+const PLACE_ARRIVEE_DIM = { hx: 260, hy: 230 };
+
+function placeArrivee(sc) {
+  const cfg = sc && sc.type === 'region' && sc.safe ? PLACES_ARRIVEE[sc.id] : null;
+  if (!cfg) return sc;
+  const s = sc.safe, D = PLACE_ARRIVEE_DIM;
+  sc.rues = sc.rues || [];
+  
+  sc.rues.push({ x0: s.x - D.hx, y0: s.y - D.hy, x1: s.x + D.hx, y1: s.y + D.hy, k: cfg.sol, place: true });
+  sc.placeEnseigne = cfg.enseigne;
+  return sc;
+}
+if (typeof genRegion === 'function') {
+  const genRegionAvantPlace = genRegion;
+  genRegion = function (R) { return placeArrivee(genRegionAvantPlace(R)); };
 }
 
 'use strict';
