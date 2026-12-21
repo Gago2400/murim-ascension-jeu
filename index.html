@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="d148056db539">
+<meta name="murim-build" content="e61536824eec">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2377,7 +2377,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="d148056db539" aria-label="Identifiant de version">Version générée : d148056db539</div>
+      <div class="meta" id="t-build" data-build="e61536824eec" aria-label="Identifiant de version">Version générée : e61536824eec</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -9917,6 +9917,26 @@ function voieLibre(o, r, ux, uy, len, tol) {
 
 
 
+
+
+
+const EAU_SONDE = { x: 0, y: 0 };
+function mouille(o, r) {
+  const q = EAU_SONDE; q.x = o.x; q.y = o.y; q.d = o.d; q.duel = o.duel; eauRepousse(q, r);
+  return Math.abs(q.x - o.x) + Math.abs(q.y - o.y) >= 0.01;
+}
+function auSec(o, r, x0, y0) {
+  if (typeof eauRepousse !== 'function' || !mouille(o, r)) return false;
+  for (let i = 0; i < 4; i++) {
+    o.x = EAU_SONDE.x; o.y = EAU_SONDE.y; collideDecor(o, r); clampToScene(o, r);
+    if (!mouille(o, r)) return true;
+  }
+  o.x = x0; o.y = y0;
+  return true;
+}
+
+
+
 function glisseFranche(o, r, ux, uy, len, seuil) {
   const n = Math.max(1, Math.ceil(len / 3)), pas = len / n, q = VOIE_SONDE;
   q.x = o.x; q.y = o.y;
@@ -10767,7 +10787,7 @@ function rayonSol() {
 
 
 
-const LOCO = { elan: 0.14, frein: 0.12, mini: 4, saut: 40, contour: 0.25, marge: 1.5, cale: 0.25, retour: -0.02, suite: 28, chaine: 5, repli: -1, ecart: 0.05, oubli: 90, fuite: 48, droit: 0.7, glisse: 90, franc: 0.8, franc2: 0.92, tenir: -0.5, surplace: 4 };
+const LOCO = { sec: true, elan: 0.14, frein: 0.12, mini: 4, saut: 40, contour: 0.25, marge: 1.5, cale: 0.25, retour: -0.02, suite: 28, chaine: 5, repli: -1, ecart: 0.05, oubli: 90, fuite: 48, droit: 0.7, glisse: 90, franc: 0.8, franc2: 0.92, tenir: -0.5, surplace: 4 };
 
 
 
@@ -10941,13 +10961,16 @@ function locoHero(dt, mx, my, pleine, sp, direct) {
   if (vit > 0) {
     const x0 = P.x, y0 = P.y;
     pasHero(vx * dt, vy * dt);
+    if (LOCO.sec && typeof auSec === 'function') auSec(P, rayonSol(), x0, y0); 
     
     const rx = (P.x - x0) / dt, ry = (P.y - y0) / dt, rl = Math.hypot(rx, ry), q = rl > vit ? vit / rl : 1;
     const bx = vx - rx * q, by = vy - ry * q, retenu = !direct && Math.hypot(bx, by) > 0.02 * vit + 1;
     P.bx = retenu ? bx : 0; P.by = retenu ? by : 0;
   } else {
+    const x0 = P.x, y0 = P.y;
     if (typeof collideDecor === 'function') collideDecor(P, rayonSol());
     if (typeof clampToScene === 'function') clampToScene(P, rayonSol());
+    if (LOCO.sec && typeof auSec === 'function') auSec(P, rayonSol(), x0, y0); 
     P.bx = 0; P.by = 0;
   }
   P.vx = vx; P.vy = vy; P.locoA = P.anim; P.locoX = P.x; P.locoY = P.y; P.locoS = G.scene;
