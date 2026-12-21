@@ -2361,7 +2361,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="77405d16e639" aria-label="Identifiant de version">Version générée : 77405d16e639</div>
+      <div class="meta" id="t-build" data-build="91fcf246f051" aria-label="Identifiant de version">Version générée : 91fcf246f051</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -4832,6 +4832,32 @@ function techCourt(id) {
 }
 
 
+
+const COUP_FINAL = { saut: 0.24, envol: 0.08, pose: 0.42, tenue: 0.68, appui: 0.8, elan: 1.6, buste: 1.6 };
+
+function sautCoupFinal(k) {
+  const C = COUP_FINAL;
+  if (k <= C.envol || k >= C.pose) return 0;
+  return C.saut * Math.sin((k - C.envol) / (C.pose - C.envol) * Math.PI);
+}
+
+function appuiCoupFinal(k) {
+  const C = COUP_FINAL;
+  if (k < C.pose - 0.06) return 0;
+  if (k < C.pose) return C.appui * (k - (C.pose - 0.06)) / 0.06;
+  if (k < C.tenue) return C.appui;
+  const u = (k - C.tenue) / (1 - C.tenue); return C.appui * (1 - u * u * (3 - 2 * u));
+}
+
+
+function tenueCoupFinal(k) {
+  const C = COUP_FINAL;
+  if (k <= 0.56) return k;
+  if (k < C.tenue) return 0.56;
+  return 0.56 + (k - C.tenue) / (1 - C.tenue) * 0.44;
+}
+
+
 const TXT = { win: 0.45, max: 14, base: 12, zoomMax: 1.35, critPop: 1.4 };
 
 
@@ -4844,7 +4870,15 @@ const NOTE_CFG = {
 
 
 
-const COUP_ENNEMI = { arme: 0.3, tension: 0.78, tenue: 0.3, retour: 0.45, retourBoss: 0.35, parfait: 0.25, eclat: 0.16 };
+const COUP_ENNEMI = {
+  arme: 0.3, tension: 0.78, tenue: 0.3, retour: 0.45, retourBoss: 0.35, parfait: 0.25, eclat: 0.16,
+  
+  
+  rearme: 0.6, tenueCombo: 0.3, balai: 0.3,
+  
+  
+  rueeMin: 0.2, sillage: 0.22,
+};
 
 function tempsCoupEnnemi(e, out) {
   if (!e || e.dead) return null;
@@ -4858,8 +4892,62 @@ function tempsCoupEnnemi(e, out) {
 }
 
 
-function courbeCoupEnnemi(k, rk) {
+function frappesAnnoncees(e, zones, out) {
+  let n = 0, reste = Infinity, ang = null;
+  for (const z of zones) {
+    if (z.owner !== e || z.kind !== 'tele' || z.dead || z.noHit || z.shape !== 'cone') continue;
+    const r = z.wind - z.t; n++;
+    if (r < reste) { reste = r; ang = z.ang; }
+  }
+  out.n = n; out.reste = n ? Math.max(0, reste) : 0; out.ang = ang;
+  return n;
+}
+
+
+function tempsReprise(u, out) {
+  const C = COUP_ENNEMI; const o = out || {};
+  const v = Math.min(1, Math.max(0, u));
+  o.rk = null;
+  if (v < C.rearme) { o.k = C.tension; o.re = v / C.rearme; }
+  else { o.k = C.tension + (1 - C.tension) * (v - C.rearme) / (1 - C.rearme); o.re = null; }
+  return o;
+}
+
+
+
+
+function suiviCoupEnnemi(e, zones, memo, out, fr) {
+  const tc = tempsCoupEnnemi(e, out);
+  if (!tc) return null;
+  tc.re = null; tc.i = 0;
+  if (e.state === 'wind') {
+    const n = frappesAnnoncees(e, zones, fr);
+    if (memo._frE !== e.cur || !(e.st >= memo._frSt)) { memo._frE = e.cur; memo._frN = n; memo._frMax = n; memo._frT = -1; memo._frI = 0; } 
+    memo._frSt = e.st;
+    if (n < memo._frN) { memo._frT = e.st; memo._frI++; } 
+    memo._frN = n;
+    if (n > 0 && memo._frMax > 1) {
+      if (memo._frT >= 0) tempsReprise((e.st - memo._frT) / Math.max(1e-3, e.st - memo._frT + fr.reste), tc);
+      else tc.k = e.st / Math.max(1e-3, e.st + fr.reste); 
+    } else if (n === 0 && memo._frT >= 0) tc.k = 1; 
+  }
+  
+  const fait = memo._frE === e.cur ? memo._frI || 0 : 0;
+  tc.i = e.state === 'wind' && fr.n > 0 ? fait : Math.max(0, fait - 1);
+  return tc;
+}
+
+function estRuee(e) {
+  const t = e && e.dash && e.cur && e.cur.t;
+  return (t === 'charge' || t === 'dash') && e.dash.dur >= COUP_ENNEMI.rueeMin;
+}
+function lisse01(u) { const v = Math.min(1, Math.max(0, u)); return v * v * (3 - 2 * v); }
+
+
+
+function courbeCoupEnnemi(k, rk, re) {
   const C = COUP_ENNEMI;
+  if (re != null) return re < C.tenueCombo ? 0.62 : 0.62 - 0.36 * lisse01((re - C.tenueCombo) / (1 - C.tenueCombo));
   if (rk == null) {
     if (k < C.arme) return 0.2 * (k / C.arme);
     if (k < C.tension) return 0.2 + 0.06 * (k - C.arme) / (C.tension - C.arme);
@@ -4871,28 +4959,62 @@ function courbeCoupEnnemi(k, rk) {
 
 
 
-function elanCoupEnnemi(type, k, rk, out) {
+
+
+function elanCoupEnnemi(type, k, rk, out, re, ruee) {
   const C = COUP_ENNEMI; const o = out || {};
+  const charge = type === 'charge' || type === 'dash';
   let arme = 0, frappe = 0;
-  if (rk == null) {
+  if (re != null) { const u = re < C.tenueCombo ? 0 : lisse01((re - C.tenueCombo) / (1 - C.tenueCombo)); frappe = 1 - u; arme = u; }
+  else if (rk == null) {
     if (k < C.tension) { const u = k / C.tension; arme = u * u * (3 - 2 * u); }
     else { const u = (k - C.tension) / (1 - C.tension); frappe = u * u; arme = 1 - frappe; }
   } else if (rk < C.tenue) frappe = 1;
   else { const u = (rk - C.tenue) / (1 - C.tenue); frappe = 1 - u * u * (3 - 2 * u); }
-  if (type === 'bite' || type === 'swipe' || type === 'breath') { o.av = -0.22 * arme + 0.42 * frappe; o.haut = -0.05 * arme; o.tang = -0.1 * arme + 0.22 * frappe; }
+  o.arme = arme; o.frappe = frappe;
+  if (charge && ruee != null) {
+    
+    const b = Math.sin(Math.PI * Math.min(1, Math.max(0, ruee)));
+    o.av = 0; o.haut = 0.07 * b; o.tang = 0.22 + 0.08 * b; o.arme = 0; o.frappe = 1;
+  } else if (charge && rk != null) {
+    
+    const f = rk < 0.3 ? lisse01(rk / 0.3) : 1, r = rk < 0.3 ? 0 : lisse01((rk - 0.3) / 0.7);
+    o.tang = 0.22 * (1 - f) - 0.24 * f * (1 - r);
+    o.av = 0.16 * Math.sin(Math.PI * Math.min(1, rk / 0.7)) * (1 - rk);
+    o.haut = -0.06 * f * (1 - r);
+  }
+  else if (type === 'bite' || type === 'swipe' || type === 'breath' || type === 'combo') { o.av = -0.22 * arme + 0.42 * frappe; o.haut = -0.05 * arme; o.tang = -0.1 * arme + 0.22 * frappe; }
   else if (type === 'slam' || type === 'nova') { o.av = 0.1 * frappe; o.haut = 0.22 * arme - 0.08 * frappe; o.tang = -0.2 * arme + 0.3 * frappe; }
-  else if (type === 'charge') { o.av = -0.3 * arme; o.haut = -0.06 * arme; o.tang = -0.08 * arme + 0.16 * frappe; }
+  else if (charge) { o.av = -0.3 * arme; o.haut = -0.06 * arme; o.tang = -0.08 * arme + 0.22 * frappe; }
   else { o.av = 0.05 * arme - 0.18 * frappe; o.haut = 0.05 * arme; o.tang = 0.06 * arme - 0.12 * frappe; }
   return o;
 }
 
 
-function eclatAnnonce(e) {
+
+function eclatAnnonce(e, avant) {
   if (!e || e.dead || e.state !== 'wind' || !(e.windDur > 0)) return 0;
   const t = e.cur && e.cur.t; if (t === 'summon' || t === 'blink') return 0;
-  const reste = e.windDur - e.st;
+  const reste = avant != null ? avant : e.windDur - e.st; 
   if (reste > COUP_ENNEMI.parfait || reste < COUP_ENNEMI.parfait - COUP_ENNEMI.eclat) return 0;
   return 1 - (COUP_ENNEMI.parfait - reste) / COUP_ENNEMI.eclat;
+}
+
+
+
+const HEURT = { duree: 0.25, flash: 0.12, force: 0.1, fort: 0.16, continu: 0.03, clair: 1.3, teinte: '#ff6a3c' };
+
+function eclairHeurt(hurtT) {
+  const k = Math.min(1, Math.max(0, (hurtT - (HEURT.duree - HEURT.flash)) / HEURT.flash));
+  return k * k;
+}
+
+
+function teinteHeurt(c) {
+  if (typeof c !== 'string' || c[0] !== '#' || c.length !== 7) return HEURT.teinte;
+  const n = parseInt(c.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  return mx > 0 && (mx - mn) / mx >= 0.4 ? c : HEURT.teinte;
 }
 
 
@@ -12479,7 +12601,7 @@ function hitEnemy(e, raw, o = {}) {
   if (!e.isBoss && !e.duel && !o.dot) e.kbv = (IMPACT.kbMeters ? IMPACT.kbMeters * M : IMPACT.kbSpeed) * (e.elite || e.champion ? IMPACT.kbElite : 1) * e.hitK;
   let nImp = 0; for (const f of G.fx) if (f.type === 'impact') nImp++;
   
-  if (nImp < IMPACT.impactMax) G.fx.push({ type: 'impact', x: e.x, y: e.y, h: e.r, t: 0, dur: crit ? 0.22 : o.finisher ? 0.2 : 0.16, color: crit ? '#ffd23a' : (o.col || (o.qi ? '#ff9a7a' : '#ffffff')), big: crit || heavy || !!o.finisher, ang: e.hitA });
+  if (nImp < IMPACT.impactMax) G.fx.push({ type: 'impact', x: e.x, y: e.y, h: e.r, cible: e, t: 0, dur: crit ? 0.22 : o.finisher ? 0.2 : 0.16, color: crit ? '#ffd23a' : (o.col || (o.qi ? '#ff9a7a' : '#ffffff')), big: crit || heavy || !!o.finisher, ang: e.hitA });
   
   if (o.isTech && !o.dot) {
     let nInk = 0; for (const f of G.fx) if (f.type === 'ink') nInk++;
@@ -12568,6 +12690,9 @@ function hurtPlayer(raw, o = {}) {
   
   P.hurtA = o.src ? angTo(o.src.x, o.src.y, P.x, P.y) : null;
   P.hurtK = Math.min(1, 0.6 + hurtFrac * 3);
+  
+  P.hurtC = o.elem && typeof ELEMS !== 'undefined' && ELEMS[o.elem] ? ELEMS[o.elem].color : null;
+  P.hurtF = !o.src ? HEURT.continu : hurtFrac > 0.14 ? HEURT.fort : HEURT.force;
   if (o.src) {
     let nH = 0; for (const f of G.fx) if (f.type === 'heurt') nH++;
     if (nH < 3) G.fx.push({ type: 'heurt', x: P.x, y: P.y, ang: P.hurtA, t: 0, dur: hurtFrac > 0.14 ? 0.24 : 0.18, big: hurtFrac > 0.14, color: o.elem && typeof ELEMS !== 'undefined' && ELEMS[o.elem] ? ELEMS[o.elem].color : '#ff8a5a' });
@@ -13040,6 +13165,10 @@ function impactFx(z) {
     slashFx(z.x, z.y - 6, z.ang, z.r, z.half, z.burn ? '#ff8a3a' : '#ffb0a0', 0.25, 12, 1);
   } else if (z.shape === 'line' && !z.noHit) {
     beamFx(z.x, z.y, z.x + Math.cos(z.ang) * z.len, z.y + Math.sin(z.ang) * z.len, z.w * 0.7, '#ff9a7a', 0.25);
+    
+    
+    const tc = z.owner && z.owner.cur && z.owner.cur.t;
+    if (z.onImpact && (tc === 'charge' || tc === 'dash')) G.fx[G.fx.length - 1].ruee = true;
   } else if (z.shape === 'despair') {
     G.fx.push({ type: 'flash', color: '#ff5a1a', t: 0, dur: 0.8 }); addShake(18);
   }
@@ -16305,6 +16434,10 @@ function drawFx(dt) {
       case 'ring': ctx.strokeStyle = hexA(f.color, 1 - k); ctx.lineWidth = f.width * (1 - k * 0.5); ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * (0.2 + 0.8 * Math.sqrt(k)), f.r * (0.2 + 0.8 * Math.sqrt(k)) * 0.6, 0, 0, TAU); ctx.stroke(); break;
       case 'beam': {
         ctx.lineCap = 'round';
+        if (f.ruee) { 
+          ctx.strokeStyle = hexA('#d9cbb6', (1 - k) * 0.3); ctx.lineWidth = f.w * 1.1 * (1 - k * 0.4); ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(f.x2, f.y2); ctx.stroke();
+          break;
+        }
         ctx.strokeStyle = hexA(f.color, (1 - k) * 0.5); ctx.lineWidth = f.w * 1.6 * (1 - k * 0.5); ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(f.x2, f.y2); ctx.stroke();
         ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = f.w * 0.4 * (1 - k); ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(f.x2, f.y2); ctx.stroke();
         break;
@@ -23455,7 +23588,9 @@ function R3init(T) {
     const k = wpn === 'spear' || wpn === 'staff' ? 'attack_thrust' : wpn === 'dagger' ? 'attack_stab' : 'attack';
     return acts[k] ? k : 'attack';
   }
-  const TC_E = { k: 0, rk: null }, EL_E = { av: 0, haut: 0, tang: 0 };
+  const TC_E = { k: 0, rk: null, re: null, i: 0 }, EL_E = { av: 0, haut: 0, tang: 0, arme: 0, frappe: 0 }, FR_E = { n: 0, reste: 0, ang: null };
+  
+  function coupVue(v, e) { return suiviCoupEnnemi(e, G.zones, v, TC_E, FR_E); }
   function courbeAttaque(k, impact) {
     const hit = impact == null ? 0.45 : impact;
     const avant = Math.max(0.08, hit * 0.42);
@@ -24365,13 +24500,21 @@ function R3init(T) {
     return 1.65 * (1 - u) + Math.sin(u * Math.PI) * 0.22;
   }
   
-  function poserBuste(m, k, ry) {
+  function poserBuste(m, k, ry, gain) {
     if (!m) return;
     const bas = modelBone(m, /^spine_01$/i), haut = modelBone(m, /^spine_03$/i) || modelBone(m, /^spine_02$/i);
     if (!bas || !haut) return;
-    const lean = k < 0.18 ? -0.34 * (k / 0.18) : k < 0.45 ? -0.34 + 0.62 * ((k - 0.18) / 0.27) : k < 0.58 ? 0.24 : 0.24 * (1 - Math.min(1, (k - 0.58) / 0.42));
+    const lean = (k < 0.18 ? -0.34 * (k / 0.18) : k < 0.45 ? -0.34 + 0.62 * ((k - 0.18) / 0.27) : k < 0.58 ? 0.24 : 0.24 * (1 - Math.min(1, (k - 0.58) / 0.42))) * (gain || 1);
     AN_D.set(Math.cos(ry), 0, -Math.sin(ry));
     viserMonde(bas, haut, AN_E.set(0, Math.cos(lean), 0).addScaledVector(AN_D, Math.sin(lean)));
+  }
+  
+  
+  function poserFrappe(m, ry, t, k, sg, fin) {
+    if (fin) { const kf = tenueCoupFinal(k); poserBuste(m, kf, ry, COUP_FINAL.buste); poseBrasHero(m, 'final', ry, t, coupPortee(kf)); return 0; }
+    const kk = coupPortee(k) * sg;
+    poserBuste(m, k, ry); poseBrasHero(m, 'frappe', ry, t, kk);
+    return kk * 0.16;
   }
   function poseBrasHero(m, mode, ry, t, coup) {
     if (!m || !m.obj) return;
@@ -24416,6 +24559,12 @@ function R3init(T) {
           viser(c.up, c.lo, new T.Vector3(0, -0.15 + back * 0.35, 0).addScaledVector(ext, 0.5).addScaledVector(HB_F, -0.12));
           viser(c.lo, c.ha, new T.Vector3(0, -0.55, 0).addScaledVector(ext, 0.32).addScaledVector(HB_F, 0.12));
         }
+      } else if (mode === 'final') {
+        
+        
+        const s = clamp(((coup || 0) + 0.9) / 2.55, 0, 1), arme = c.sd === 'r';
+        viser(c.up, c.lo, new T.Vector3(0, 0.9 - 1.32 * s, 0).addScaledVector(HB_F, -0.35 + 1.25 * s).addScaledVector(ext, 0.22 - 0.14 * s));
+        viser(c.lo, c.ha, new T.Vector3(0, 0.55 - 1.05 * s, 0).addScaledVector(HB_F, -0.8 + 1.75 * s).addScaledVector(ext, -0.1 - (arme ? 0.12 : 0.24) * s));
       } else if (mode === 'garde') {
         
         const arme = c.sd === 'r';
@@ -25037,6 +25186,155 @@ function R3init(T) {
   
   
   
+  
+  const REM_PX = 192, REM_M = 3.0; 
+  const REM_BLEU = '#66b8ff'; 
+  const REM = { v: null, fant: [], k: 0, echec: false, pieces: null, cam: null, geo: null, prises: 0 };
+  const REM_C = new T.Vector3(), REM_N = new T.Vector3(), REM_S = new T.Vector3(REM_M, REM_M, 1), REM_Q = new T.Quaternion(), REM_COL = new T.Color();
+  const REM_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+  
+  const REM_FS = `uniform sampler2D tSil; uniform vec3 uCol; uniform float uOp; uniform float uPx; varying vec2 vUv;
+    void main(){
+      float a = texture2D(tSil, vUv).a;
+      if (a < 0.02) discard;
+      float v = min(min(texture2D(tSil, vUv + vec2(uPx, 0.0)).a, texture2D(tSil, vUv - vec2(uPx, 0.0)).a), min(texture2D(tSil, vUv + vec2(0.0, uPx)).a, texture2D(tSil, vUv - vec2(0.0, uPx)).a));
+      float bord = 1.0 - v;
+      gl_FragColor = vec4(mix(uCol, vec3(1.0), bord * 0.7), a * uOp * (0.62 + 0.38 * bord));
+      #include <colorspace_fragment>
+    }`;
+  function remLiberer() {
+    for (const g of REM.fant) { dyn.remove(g.quad); g.quad.material.dispose(); g.rt.dispose(); }
+    if (REM.pieces) for (const p of REM.pieces) if (p.mat && p.mat !== REM.aplat) p.mat.dispose();
+    REM.fant.length = 0; REM.k = 0; REM.echec = false; REM.pieces = null;
+  }
+  
+  function remPieces(v) {
+    if (!REM.aplat) REM.aplat = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: false, side: T.DoubleSide });
+    const inks = new Set(v.m.inks || []), out = [], conv = new Map();
+    v.m.obj.traverse((o) => {
+      if (!o.isMesh) { if (o.isSprite || o.isPoints || o.isLine) out.push({ o, mat: null }); return; } 
+      const m0 = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (inks.has(o) || !m0 || (o.userData && o.userData.ink) || m0.side === T.BackSide) { out.push({ o, mat: null }); return; }
+      let mat = REM.aplat;
+      if (m0.alphaTest > 0 && m0.map) { 
+        mat = conv.get(m0);
+        if (!mat) { mat = new T.MeshBasicMaterial({ color: 0xffffff, map: m0.map, alphaTest: m0.alphaTest, toneMapped: false, fog: false, side: T.DoubleSide }); conv.set(m0, mat); }
+      }
+      out.push({ o, mat });
+    });
+    return out;
+  }
+  function remCreer() {
+    if (!REM.geo) REM.geo = new T.PlaneGeometry(1, 1);
+    if (!REM.cam) REM.cam = new T.PerspectiveCamera();
+    const rt = new T.WebGLRenderTarget(REM_PX, REM_PX, { depthBuffer: true, stencilBuffer: false });
+    const mat = new T.ShaderMaterial({ vertexShader: REM_VS, fragmentShader: REM_FS, transparent: true, depthWrite: false, toneMapped: false,
+      uniforms: { tSil: { value: rt.texture }, uCol: { value: new T.Color(1, 1, 1) }, uOp: { value: 0 }, uPx: { value: 2 / REM_PX } } });
+    const quad = new T.Mesh(REM.geo, mat); quad.frustumCulled = false; quad.renderOrder = 3; quad.matrixAutoUpdate = false; quad.visible = false;
+    return { rt, quad, t0: -9, dur: 0.3, op: 0.5 };
+  }
+  
+  function remPrendre(g, v) {
+    const rc = REM.cam, obj = v.m.obj;
+    v.root.updateMatrixWorld(true);
+    rc.copy(cam, false); rc.updateMatrixWorld(true); rc.matrixWorldInverse.copy(rc.matrixWorld).invert();
+    REM_C.set(v.root.position.x, v.root.position.y + REM_M * 0.36, v.root.position.z);
+    REM_N.copy(REM_C).applyMatrix4(rc.matrixWorldInverse);
+    const d = -REM_N.z; if (!(d > 0.5)) return false;
+    const ppm = VH * (rc.zoom || 1) / (2 * d * Math.tan(rc.fov * Math.PI / 360)), cote = REM_M * ppm; 
+    REM_N.applyMatrix4(rc.projectionMatrix);
+    rc.setViewOffset(VW, VH, (REM_N.x * 0.5 + 0.5) * VW - cote / 2, (0.5 - REM_N.y * 0.5) * VH - cote / 2, cote, cote);
+    const cible = ren.getRenderTarget(), ca = ren.getClearAlpha(), ac = ren.autoClear; ren.getClearColor(REM_COL);
+    const P0 = REM.pieces;
+    for (const p of P0) { if (p.mat) { p.m0 = p.o.material; p.o.material = p.mat; } else { p.v0 = p.o.visible; p.o.visible = false; } }
+    try {
+      ren.setRenderTarget(g.rt); ren.setClearColor(0x000000, 0); ren.autoClear = true; ren.render(obj, rc);
+      if (window.__m) REM.appelsPrise = ren.info.render.calls; 
+      if (window.__m && window.__remMesure) { 
+        const px = new Uint8Array(REM_PX * REM_PX * 4); ren.readRenderTargetPixels(g.rt, 0, 0, REM_PX, REM_PX, px);
+        let n = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 127) n++;
+        REM.plein = +(n / (REM_PX * REM_PX)).toFixed(4);
+      }
+    } finally {
+      for (const p of P0) { if (p.mat) { p.o.material = p.m0; p.m0 = null; } else p.o.visible = p.v0; }
+      ren.setRenderTarget(cible); ren.setClearColor(REM_COL, ca); ren.autoClear = ac;
+    }
+    g.quad.matrix.compose(REM_C, REM_Q.setFromRotationMatrix(rc.matrixWorld), REM_S);
+    g.quad.matrixWorldNeedsUpdate = true;
+    REM.prises++;
+    return true;
+  }
+  function remFiger(g, v, couleur, dur, op) {
+    if (!remPrendre(g, v)) return;
+    g.quad.material.uniforms.uCol.value.copy(col(couleur));
+    g.t0 = G.t; g.dur = dur; g.op = op; g.chauffe = 0; g.quad.visible = true;
+    g.quad.material.uniforms.uOp.value = op;
+    if (g.quad.parent !== dyn) dyn.add(g.quad);
+  }
+  
+  function remanenceHero(v, k, couleur) {
+    if (REM.v !== v) { remLiberer(); REM.v = v; }
+    if (!v || !v.m || !v.m.obj) return;
+    const voulu = S.settings.fxLow ? 1 : 2;
+    if (REM.fant.length < voulu && !(k > 0) && !REM.echec) {
+      
+      
+      try {
+        if (!REM.pieces) REM.pieces = remPieces(v);
+        const g = remCreer();
+        REM.fant.push(g);
+        if (remPrendre(g, v)) { g.quad.material.uniforms.uOp.value = 0; g.quad.visible = true; dyn.add(g.quad); g.t0 = G.t; g.dur = 1e-3; g.op = 0; g.chauffe = 2; }
+      } catch (e) { REM.echec = true; }
+    }
+    if (window.__m && window.__remOff) k = 0; 
+    if (k > 0 && !(REM.k > 0) && REM.fant[0]) remFiger(REM.fant[0], v, couleur, 0.4, 0.95);
+    if (k >= 0.45 && REM.k < 0.45 && REM.fant[1] && voulu > 1) remFiger(REM.fant[1], v, couleur, 0.36, 0.85); 
+    REM.k = k;
+    let vus = 0;
+    const cache = !!(window.__m && window.__remCache); 
+    for (const g of REM.fant) {
+      g.quad.layers.mask = cache ? 0 : 1;
+      if (!g.quad.visible) continue;
+      if (g.chauffe > 0) { g.chauffe--; continue; } 
+      const u = (G.t - g.t0) / g.dur;
+      if (!(u >= 0) || u >= 1) { g.quad.visible = false; dyn.remove(g.quad); continue; }
+      g.quad.material.uniforms.uOp.value = g.op * (1 - u * u); 
+      vus++;
+    }
+    if (window.__m) R3.remanence = { copies: REM.fant.length, vues: vus, echec: REM.echec, prises: REM.prises, plein: REM.plein == null ? null : REM.plein, appelsPrise: REM.appelsPrise || 0 };
+  }
+  
+  
+  
+  const ECL_C = new T.Color();
+  function eclairHeros(v) {
+    const f = !P.dead && P.hurtT > 0 ? eclairHeurt(P.hurtT) : 0;
+    if (!(f > 0)) {
+      if (v._ecl) {
+        v._ecl = 0;
+        for (const m of v.mats) { const u = m.userData; if (!u.hOn) continue; u.hOn = 0; if (m.emissive && u.hE) { m.emissive.copy(u.hE); m.emissiveIntensity = u.hI; } if (m.color && u.hC) m.color.copy(u.hC); }
+      }
+      return;
+    }
+    const c = pc(teinteHeurt(P.hurtC)).c, k = f * (P.hurtF || HEURT.force), cl = 1 + (HEURT.clair - 1) * f * Math.min(1, (P.hurtF || HEURT.force) / HEURT.force);
+    for (const m of v.mats) {
+      if (!m.emissive) continue; 
+      const u = m.userData;
+      if (!u.hOn) {
+        u.hOn = 1;
+        u.hE = (u.hE || new T.Color()).copy(m.emissive); u.hI = m.emissiveIntensity;
+        if (m.color) u.hC = (u.hC || new T.Color()).copy(m.color);
+      }
+      m.emissive.copy(u.hE).multiplyScalar(u.hI).add(ECL_C.copy(c).multiplyScalar(k)); m.emissiveIntensity = 1;
+      if (m.color && u.hC) m.color.copy(u.hC).multiplyScalar(cl);
+    }
+    v._ecl = 1;
+  }
+  
+  
+  
+  
+  
   const RC_Q = new T.Quaternion(), RC = { de: null, j: 0, k: 0 };
   function rcMeler(b) { const d = RC.de, j = RC.j; if (RC.k > 0) b.quaternion.slerp(RC_Q.set(d[j], d[j + 1], d[j + 2], d[j + 3]), RC.k); }
   function raccordPose(v, regime, dur, dt) {
@@ -25067,6 +25365,7 @@ function R3init(T) {
   }
   function updatePlayer3D() {
     const v = ensurePlayer(); const t = G.t;
+    eclairHeros(v);
     armesReposer(v.root); 
     const selle = updateMount3D();
     const run = P.moving ? clamp(P.run || 0, 0, 1) : 0;
@@ -25126,9 +25425,11 @@ function R3init(T) {
       if (!selle && sw && P.atk.ph === 'swing') {
         const k = clamp(P.atk.t / (P.atk.dur || 0.36), 0, 1);
         const port = wpn === 'spear' || wpn === 'staff' ? 1.35 : wpn === 'dagger' ? 0.55 : wpn === 'hammer' ? 0.7 : 1;
-        const elan = (k < 0.18 ? -0.08 * (k / 0.18) : k < 0.45 ? -0.08 + 0.22 * ((k - 0.18) / 0.27) ** 2 : k < 0.58 ? 0.14 : 0.14 * (1 - Math.min(1, (k - 0.58) / 0.42))) * port;
+        const fin = P.atk.idx === 2; 
+        const elan = (k < 0.18 ? -0.08 * (k / 0.18) : k < 0.45 ? -0.08 + 0.22 * ((k - 0.18) / 0.27) ** 2 : k < 0.58 ? 0.14 : 0.14 * (1 - Math.min(1, (k - 0.58) / 0.42))) * port * (fin ? COUP_FINAL.elan : 1);
         v.root.position.x += Math.cos(cap) * elan; v.root.position.z += Math.sin(cap) * elan;
-        if (k < 0.2) v.root.position.y -= 0.055 * (k / 0.2);
+        if (fin) { v.root.position.y += sautCoupFinal(k); retombeeEsquive(v.root, v.m, appuiCoupFinal(k)); }
+        else if (k < 0.2) v.root.position.y -= 0.055 * (k / 0.2);
       }
       if (selle) {
         poseCavalier(v.m, v.root.rotation.y, t);
@@ -25146,10 +25447,10 @@ function R3init(T) {
       if (emo === 'incline' && !selle) v.root.rotateX(0.62);
       if (sw && !brk && P.atk.ph === 'swing') {
         const k = clamp(P.atk.t / (P.atk.dur || 0.36), 0, 1);
-        const kk = coupPortee(k) * (P.atk.idx === 1 ? -1 : 1);
         if (cle === 'attack') balayerLame(v, k, t); 
-        poserBuste(v.m, k, v.root.rotation.y);
-        if (cle === 'attack') { poseBrasHero(v.m, 'frappe', v.root.rotation.y, t, kk); v.root.rotateY(kk * 0.16); } 
+        
+        if (cle === 'attack') v.root.rotateY(poserFrappe(v.m, v.root.rotation.y, t, k, P.atk.idx === 1 ? -1 : 1, P.atk.idx === 2));
+        else poserBuste(v.m, k, v.root.rotation.y, P.atk.idx === 2 ? COUP_FINAL.buste : 1);
       } else if (sw && !brk && P.cast) {
         const k = clamp(P.cast.t / Math.max(0.05, P.cast.dur), 0, 1);
         poserBuste(v.m, 0.2 * (1 - k), v.root.rotation.y);
@@ -25164,6 +25465,9 @@ function R3init(T) {
       if (!roll && !hit && !sw && !selle && cle === 'idle') v._souffle = souffleIdle(v.m, t, 0.16);
       else if (!P.dead) v._souffle = 0;
       const pa = alphaEsquive(); setAlpha(v.mats, pa); showModelInk(v.m, pa > 0.99); showInk(v.ink, pa > 0.99);
+      if (window.__m) R3.hauteurHeros = +(v.root.position.y - hSol(P.x, P.y)).toFixed(3); 
+      
+      remanenceHero(v, selle ? 0 : roll > 0 ? Math.max(0.01, roll) : P.dash ? clamp(P.dash.t / (P.dash.dur || 0.2), 0.01, 1) : 0, roll > 0 ? REM_BLEU : (P.dash && P.dash.color) || REM_BLEU);
     } else if (P.dead) {
       v.root.rotation.set(0, -(v._cap != null ? v._cap : P.face), Math.PI / 2 * Math.min(1, P.deathT * 3)); v.root.position.y = 0.2;
       poseHuman(v.h, { walk: 0 }); setAlpha(v.mats, 0.85); showInk(v.ink, false); v.shield.visible = false; return;
@@ -25934,9 +26238,9 @@ function R3init(T) {
         else if (wind || (en && tempsCoupEnnemi(en, TC_E))) {
           
           key = 'attack';
-          const tc = en && tempsCoupEnnemi(en, TC_E);
+          const tc = en && coupVue(o, en);
           const act = md.m.acts.attack;
-          if (act) md.m.fige = (tc ? courbeCoupEnnemi(tc.k, tc.rk) : 0.2) * act.getClip().duration;
+          if (act) md.m.fige = (tc ? courbeCoupEnnemi(tc.k, tc.rk, tc.re) : 0.2) * act.getClip().duration;
         } else if (mv && !femme && md.m.acts.walk) {
           const vise = Math.max(sol, ((en && en.speed) || 80) / M * 0.85);
           const al = clipAllure(o, md.m.acts, vise); key = al.key;
@@ -26740,8 +27044,8 @@ function R3init(T) {
       else if ((wind || tempsCoupEnnemi(en, TC_E)) && acts.attack) {
         
         key = 'attack'; rs = !!wind && !o.wind;
-        const tc = tempsCoupEnnemi(en, TC_E);
-        mm.fige = (tc ? courbeCoupEnnemi(tc.k, tc.rk) : 0.2) * acts.attack.getClip().duration;
+        const tc = coupVue(o, en);
+        mm.fige = (tc ? courbeCoupEnnemi(tc.k, tc.rk, tc.re) : 0.2) * acts.attack.getClip().duration;
         sp = 1;
       } else if (wind) { key = 'idle'; sp = 1; }
       else {
@@ -26849,8 +27153,10 @@ function R3init(T) {
     const hidden = []; v.root.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
     try { v.root.updateMatrixWorld(true); ren.compile(v.root, cam, scn); } catch (err) { } finally { for (const o of hidden) o.visible = false; v.root.visible = false; }
   }
+  const rueesFx = []; 
   function updateEnemies3D(cx, cz) {
     const seen = new Set(); const t0 = G.t;
+    rueesFx.length = 0;
     enTick++; let iEn = 0, anim = 0;
     for (const e of (typeof creaturesRendues === 'function' ? creaturesRendues() : G.enemies)) {
       if (dialogueFourreau()) { const v0 = EV.get(e); if (v0) { v0.root.visible = false; seen.add(e); } continue; }
@@ -26873,6 +27179,14 @@ function R3init(T) {
       const chaque = !!(e.isBoss || e.dead || e.hitT > 0 || e.flash > 0
         || e.state === 'wind' || e.state === 'blink' || e.state === 'phase'
         || e.invuln > 0 || e.duel);
+      
+      const ruee = e.dash && !e.dead && estRuee(e) ? clamp(e.dash.t / e.dash.dur, 0, 1) : -1;
+      if (ruee >= 0) {
+        let z = v._ruee;
+        if (!z || z.d !== e.dash) z = v._ruee = { d: e.dash, x0: e.dash.x0, y0: e.dash.y0, x1: e.x, y1: e.y, t0: G.t, fin: -1, r: e.r, c: '#d9cbb6' };
+        z.x1 = e.x; z.y1 = e.y;
+      } else if (v._ruee && v._ruee.fin < 0) v._ruee.fin = G.t;
+      if (v._ruee) { if (e.dead || (v._ruee.fin >= 0 && G.t - v._ruee.fin > 0.34)) v._ruee = null; else rueesFx.push(v._ruee); }
       const sauteAnim = !chaque && d2e > 256 && (enTick + iEn) % 4;
       const sauteInk = !chaque && d2e > 256 && ((enTick + iEn) & 1);
       iEn++;
@@ -26901,16 +27215,28 @@ function R3init(T) {
       if (hk > 0 && !clipHit && v.md && v.md.m) gardeCoup(v.md.m, Math.min(1, hk * (e.isBoss ? 0.35 : 1)));
       
       
-      const tc = e.d.kind !== 'kraken' && !e.dash ? tempsCoupEnnemi(e, TC_E) : null;
+      
+      
+      const tc = e.d.kind !== 'kraken' && (!e.dash || ruee >= 0) ? coupVue(v, e) : null;
       if (tc) {
-        const el = elanCoupEnnemi(e.cur && e.cur.t, tc.k, tc.rk, EL_E), am = r * (e.isBoss ? 0.6 : 1);
-        v.root.position.x += Math.cos(e.face) * el.av * am; v.root.position.z += Math.sin(e.face) * el.av * am;
-        v.root.position.y += el.haut * am;
-        v.root.rotateZ(-el.tang * (e.isBoss ? 0.6 : 1));
-        v._geste = tc.rk == null ? 'arme' : 'frappe';
+        const type = e.cur && e.cur.t, multi = tc.re != null || (v._frMax > 1 && v._frE === e.cur);
+        const el = elanCoupEnnemi(type, tc.k, tc.rk, EL_E, tc.re, ruee >= 0 ? ruee : null);
+        v.root.position.x += Math.cos(e.face) * el.av * r; v.root.position.z += Math.sin(e.face) * el.av * r;
+        v.root.position.y += el.haut * r;
+        
+        if (type === 'swipe' || type === 'combo') v.root.rotateY((tc.i % 2 ? -1 : 1) * COUP_ENNEMI.balai * (multi && tc.re != null ? 1 : el.arme - el.frappe));
+        v.root.rotateZ(-el.tang);
+        v._geste = ruee >= 0 ? 'ruee' : tc.re != null ? 'rearme' : tc.rk == null ? 'arme' : 'frappe';
+        
+        if (ruee < 0 && tc.rk == null && (type === 'charge' || type === 'dash') && tc.k > 0.12 && tc.k < 0.96) {
+          const ph = (e.st % 0.3) / 0.3;
+          
+          poussiereAppui(e.x - Math.cos(e.face) * e.r * 0.8, e.y - Math.sin(e.face) * e.r * 0.8, e.face + Math.PI, 2.4, ph, S.settings.fxLow ? 3 : 5, Math.max(0.9, Math.min(1.9, r * 1.7)), hSol(e.x, e.y));
+        }
       }
       
-      const ec = eclatAnnonce(e);
+      
+      const ec = eclatAnnonce(e, tc && tc.rk == null && v._frMax > 1 && v._frE === e.cur && FR_E.n > 0 ? FR_E.reste : null);
       if (ec > 0) {
         const hx = W(e.x) + Math.cos(e.face) * r * 0.45, hz = W(e.y) + Math.sin(e.face) * r * 0.45, hy = hSol(e.x, e.y) + r * (v.top || 2) * 0.72;
         const fort = S.settings.fxLow ? 0.6 : 1;
@@ -26922,7 +27248,7 @@ function R3init(T) {
         const lean = bossPosture(e.phase) * (e.state === 'phase' ? 1.2 : 1);
         if (v.body) v.body.rotation.x = lean;
       }
-      if (e.dash && !e.dead) {
+      if (e.dash && !e.dead && ruee < 0) {
         const k = clamp(e.dash.t / (e.dash.dur || 0.16), 0, 1);
         sautEsquive(v.root, v.md && v.md.m, k);
         v._geste = 'esquive';
@@ -26967,7 +27293,8 @@ function R3init(T) {
       
       if (fl > 0 && !e.dead && e.flashK > IMPACT.flashDot) {
         const ha = e.hitA || 0;
-        glows.add(W(e.x) - Math.cos(ha) * r * 0.6, r * 1.0, W(e.y) - Math.sin(ha) * r * 0.6, r * (S.settings.fxLow ? 0.55 : 0.75), flC, fl * (S.settings.fxLow ? 0.2 : 0.36));
+        
+        glows.add(W(e.x) - Math.cos(ha) * r * 0.95, hSol(e.x, e.y) + r * (v.top || 2) * 0.5, W(e.y) - Math.sin(ha) * r * 0.95, Math.min(0.6, r * (S.settings.fxLow ? 0.4 : 0.5)), flC, fl * (S.settings.fxLow ? 0.2 : 0.32));
       }
       
       if (e.isBoss) {
@@ -27769,6 +28096,7 @@ function R3init(T) {
     
     const kkA = coupPortee(k0), kkB = coupPortee(k), dir = kkB > kkA ? 1 : -1;
     if (Math.abs(kkB - kkA) < 0.2) return;
+    const fin = P.atk.idx === 2; 
     if (!m.balOs) {
       poseBrasHero(m, 'frappe', v.root.rotation.y, now, kkA); 
       const b = m.brasHero || [];
@@ -27782,12 +28110,12 @@ function R3init(T) {
       kkj += dir * (Math.abs(kkj) < 0.45 ? 0.13 : 0.3);
       if ((kkB - kkj) * dir < 0.07) break;
       
-      const km = clamp(0.18 + 0.24 * Math.sqrt(Math.max(0, (kkj + 0.9) / 2.55)), k0, k), kkm = kkj * sg, fk = (km - k0) / (k - k0);
+      const km = clamp(0.18 + 0.24 * Math.sqrt(Math.max(0, (kkj + 0.9) / 2.55)), k0, k), fk = (km - k0) / (k - k0);
       for (let i = 0; i < os.length; i++) if (os[i]) os[i].quaternion.copy(BAL_Q[i]);
-      poserBuste(m, km, ry); poseBrasHero(m, 'frappe', ry, now, kkm);
+      const a = poserFrappe(m, ry, now, km, sg, fin);
       bladeTip(blade, RIB_TIP); bladeBase(blade, RIB_BASE);
       
-      const a = kkm * 0.16, ca = Math.cos(a), sa = Math.sin(a);
+      const ca = Math.cos(a), sa = Math.sin(a);
       let dx = RIB_TIP.x - px, dz = RIB_TIP.z - pz; RIB_TIP.x = px + dx * ca + dz * sa; RIB_TIP.z = pz - dx * sa + dz * ca;
       dx = RIB_BASE.x - px; dz = RIB_BASE.z - pz; RIB_BASE.x = px + dx * ca + dz * sa; RIB_BASE.z = pz - dx * sa + dz * ca;
       ribPush(ribHero, RIB_TIP, RIB_BASE, px, py, pz, t0 + (now - t0) * fk);
@@ -27999,11 +28327,12 @@ function R3init(T) {
     rib.g.attributes.aCol.needsUpdate = true;
   }
   
-  function poussiereAppui(x, y, ang, ouv, kd, n) {
-    const c = pc('#d9cbb6');
+  
+  function poussiereAppui(x, y, ang, ouv, kd, n, g, h0) {
+    const c = pc('#d9cbb6'), s = g || 1, sol = h0 || 0;
     for (let i = 0; i < n; i++) {
-      const a = ang + (i / Math.max(1, n - 1) - 0.5) * ouv, rad = 0.16 + kd * (0.42 + (i % 2) * 0.22);
-      glows.add(W(x) + Math.cos(a) * rad, 0.12 + Math.sin(kd * Math.PI) * (0.16 + (i % 3) * 0.07), W(y) + Math.sin(a) * rad, 0.3 + kd * 0.12, c, (1 - kd) * 0.46);
+      const a = ang + (i / Math.max(1, n - 1) - 0.5) * ouv, rad = (0.16 + kd * (0.42 + (i % 2) * 0.22)) * s;
+      glows.add(W(x) + Math.cos(a) * rad, sol + (0.12 + Math.sin(kd * Math.PI) * (0.16 + (i % 3) * 0.07)) * s, W(y) + Math.sin(a) * rad, (0.3 + kd * 0.12) * s, c, (1 - kd) * 0.46);
     }
   }
   function updateFx3D(dt) {
@@ -28043,12 +28372,18 @@ function R3init(T) {
           
           break;
         }
-        case 'beam': beam(f.x1, f.y1, 1.0, f.x2, f.y2, 1.0, W(f.w) * 0.8 * (1 - k * 0.5), f.color, (1 - k) * 0.55); beam(f.x1, f.y1, 1.0, f.x2, f.y2, 1.0, W(f.w) * 0.2 * (1 - k), '#ffffff', 1 - k); break;
+        case 'beam':
+          if (f.ruee) break; 
+          beam(f.x1, f.y1, 1.0, f.x2, f.y2, 1.0, W(f.w) * 0.8 * (1 - k * 0.5), f.color, (1 - k) * 0.55); beam(f.x1, f.y1, 1.0, f.x2, f.y2, 1.0, W(f.w) * 0.2 * (1 - k), '#ffffff', 1 - k); break;
         case 'impact': {
           const a = 1 - k; const c = pc(f.color);
           
-          const ix = W(f.x) - Math.cos(f.ang || 0) * W(f.h) * 0.6, iz = W(f.y) - Math.sin(f.ang || 0) * W(f.h) * 0.6;
-          glows.add(ix, W(f.h) + 0.45, iz, (f.big ? 1.25 : 0.8) * (0.45 + k * 0.8), c, a * 0.8);
+          
+          
+          
+          const ix = W(f.x) - Math.cos(f.ang || 0) * W(f.h) * 0.95, iz = W(f.y) - Math.sin(f.ang || 0) * W(f.h) * 0.95;
+          const vc = f.cible ? EV.get(f.cible) : null, hc = W(f.h) * ((vc && vc.top) || 2) * 0.5;
+          glows.add(ix, hSol(f.x, f.y) + hc, iz, (f.big ? 0.5 : 0.34) * (0.8 + k * 0.5), c, a * a * 0.9);
           
           
           const sr = (f.big ? 1.7 : 1.05) * (0.3 + k * 1.7);
@@ -28164,6 +28499,30 @@ function R3init(T) {
     }
     for (let i = arcI; i < ribArc.length; i++) ribArc[i].mesh.visible = false;
     for (let i = elanI; i < ribElan.length; i++) ribElan[i].mesh.visible = false;
+    
+    
+    
+    for (const z of rueesFx) {
+      const dx = z.x1 - z.x0, dy = z.y1 - z.y0, L = Math.hypot(dx, dy);
+      if (L < 6) continue;
+      const ux = dx / L, uy = dy / L, g = Math.max(0.8, Math.min(2, W(z.r) * 1.5)), sol = hSol(z.x1, z.y1);
+      const fini = z.fin >= 0 ? (G.t - z.fin) / COUP_ENNEMI.sillage : 0;
+      if (fini < 1) {
+        const q = lisse01(fini), tete = Math.max(0, L - z.r * 0.7), nB = rich ? 7 : 4, c = pc(z.c);
+        for (let i = 0; i < nB; i++) {
+          const u = (i + 0.5) / nB, d = (q + (1 - q) * u) * tete; 
+          const cote = ((i * 7) % 5 - 2) * 0.09 * g; 
+          glows.add(W(z.x0 + ux * d) - uy * cote, hSol(z.x0 + ux * d, z.y0 + uy * d) + (0.14 + 0.22 * (1 - u)) * g, W(z.y0 + uy * d) + ux * cote, (0.34 + 0.3 * (1 - u)) * g, c, (1 - fini) * (0.16 + 0.26 * u));
+        }
+      }
+      const kd = (G.t - z.t0) / 0.26;
+      if (kd < 1) poussiereAppui(z.x0, z.y0, Math.atan2(-uy, -ux), 1.6, kd, rich ? 5 : 3, g, hSol(z.x0, z.y0));
+      if (z.fin >= 0) {
+        const kr = (G.t - z.fin) / 0.32;
+        if (kr < 1) poussiereAppui(z.x1 + ux * z.r * 0.7, z.y1 + uy * z.r * 0.7, Math.atan2(uy, ux), 2.3, kr, rich ? 6 : 4, g * 1.15, sol);
+      }
+    }
+    rueesFx.length = 0;
     
     for (const p of G.projs) {
       const c = pc(p.color && p.color[0] === '#' ? p.color : (p.color || '#ff6a4a'));
