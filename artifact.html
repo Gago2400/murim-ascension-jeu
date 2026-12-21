@@ -2372,7 +2372,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="bae705347c36" aria-label="Identifiant de version">Version générée : bae705347c36</div>
+      <div class="meta" id="t-build" data-build="e4467833e915" aria-label="Identifiant de version">Version générée : e4467833e915</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -11700,7 +11700,8 @@ function autoButQuete() {
   if (!G.scene) return null;
   const q = typeof autoQueteEffective === 'function' ? autoQueteEffective()
     : (typeof currentQuest === 'function' ? currentQuest() : null);
-  if (!q || q.t === 'talk' || q.t === 'alloc' || q.t === 'tech') return null;
+  if (q && q.t === 'talk') { const n = autoMaitreQuete(); return n ? { x: n.x, y: n.y, label: 'Parler à ' + n.name } : null; }
+  if (!q || q.t === 'alloc' || q.t === 'tech') return null;
   
   if ((q.t === 'kill' || q.t === 'combat') && !(typeof autoRefuge === 'function' && autoRefuge())) return null;
   const g = typeof autoButStrict === 'function' ? autoButStrict() : null;
@@ -11819,9 +11820,27 @@ function autoPercée() {
   return false;
 }
 
+
+function autoMaitreQuete() {
+  const sc = G.scene;
+  if (!sc || sc.type !== 'region') return null;
+  return (sc.npcs || []).find((n) => n.role === 'master' && !n.innkeeper) || null;
+}
+
+
+
+const AUTO_MAITRE_DELAI = 20;
 function autoQueteInteragir() {
   const q = typeof autoQueteEffective === 'function' ? autoQueteEffective()
     : (typeof currentQuest === 'function' ? currentQuest() : null);
+  if (q && q.t === 'talk') {
+    const n = autoMaitreQuete();
+    if (!n || dist(n.x, n.y, P.x, P.y) > 2.4 * M) return;
+    if (AUTO_NAV.maitreT != null && (G.t || 0) - AUTO_NAV.maitreT < AUTO_MAITRE_DELAI) return;
+    AUTO_NAV.maitreT = G.t || 0;
+    if (typeof doInteract === 'function') doInteract({ kind: 'npc', ref: n });
+    return;
+  }
   if (!q || q.t === 'talk' || q.t === 'rank' || q.t === 'level' || q.t === 'faction' || q.t === 'kill' || q.t === 'combat') return;
   if (typeof autoQueteTropHaute === 'function' && autoQueteTropHaute(q)) return;
   const portes = (G.scene && G.scene.portals) || [];
@@ -32694,10 +32713,11 @@ function renderPerso(b) {
   b.append(el('h2', null, S.name),
     el('p', null, 'Niveau ' + S.level + ' · Archétype : ' + archetype() + ' · ' + fac + (S.elu ? ' · Élu du Murim' : '')));
   
+  
   b.append(el('div', { class: 'p-actions row' },
-    el('button', { class: 'btn primary', disabled: used === 0, onclick: () => { for (const k in UI.pend) S.attrs[k] += UI.pend[k]; S.points -= used; UI.pend = null; recomputeStats(); questEvent('alloc'); sfx('quest'); saveState(); renderPanel(); } }, 'Valider'),
+    el('button', { class: 'btn primary', disabled: used === 0, onclick: () => { for (const k in UI.pend) S.attrs[k] += UI.pend[k]; S.points -= used; UI.pend = null; recomputeStats(); questEvent('alloc'); sfx('quest'); saveState(); renderPanel(); } }, used ? 'Valider ' + used + ' point' + (used > 1 ? 's' : '') : 'Valider les points'),
     el('button', { class: 'btn', disabled: used === 0, onclick: () => { UI.pend = null; renderPanel(); } }, 'Annuler'),
-    el('button', { class: 'btn danger', disabled: S.mats.reinit <= 0, onclick: () => { let t = 0; for (const k in S.attrs) { t += S.attrs[k]; S.attrs[k] = 0; } S.points += t; S.mats.reinit--; recomputeStats(); toast('Caractéristiques réinitialisées', 'info'); renderPanel(); } }, 'Réinitialiser (' + S.mats.reinit + ' pierre' + (S.mats.reinit > 1 ? 's' : '') + ')')));
+    el('button', { class: 'btn danger', disabled: S.mats.reinit <= 0, onclick: () => { let t = 0; for (const k in S.attrs) { t += S.attrs[k]; S.attrs[k] = 0; } S.points += t; S.mats.reinit--; recomputeStats(); toast('Caractéristiques réinitialisées', 'info'); renderPanel(); } }, 'Réinitialiser les caractéristiques (' + S.mats.reinit + ' pierre' + (S.mats.reinit > 1 ? 's' : '') + ')')));
   const left_ = el('div');
   { 
     const cv = heroPreview();
@@ -33223,8 +33243,12 @@ function renderOptions(b) {
   b.append(el('div', { class: 'pause-bande' }, el('span', { class: 'han' }, '停'), el('div', null, el('b', null, 'Pause'), el('small', null, 'Le monde est arrêté. Rien ici n\'achète de puissance.'))));
   b.append(el('h2', null, 'Options'));
   const l = el('div', { class: 'encre' }), r = el('div', { class: 'encre' });
-  l.append(el('h3', null, 'Jeu'),
-    opt('Mode test rapide (développement)', 'EXP ×10, méditations et délais de percée ÷10. Raccourcit fortement l\'aventure : réservé aux essais.', 'test'),
+  
+  
+  const testVisible = !!window.__m || /[?&]dev\b/.test(location.search) || !!S.settings.test;
+  l.append(el('h3', null, 'Jeu'));
+  if (testVisible) l.append(opt('Mode test rapide (développement)', 'EXP ×10, méditations et délais de percée ÷10. Raccourcit fortement l\'aventure : réservé aux essais.', 'test'));
+  l.append(
     opt('Mode assistance', 'Dégâts ennemis −20 %.', 'assist'),
     opt('Combat automatique', 'Attaque l\'ennemi le plus proche et lance tes techniques. Aucun bonus.', 'auto', refreshAuto),
     opt('Nombres de dégâts', null, 'dmg'),
