@@ -2361,7 +2361,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="e61536824eec" aria-label="Identifiant de version">Version générée : e61536824eec</div>
+      <div class="meta" id="t-build" data-build="77405d16e639" aria-label="Identifiant de version">Version générée : 77405d16e639</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -23360,6 +23360,51 @@ function R3init(T) {
   
   
   
+  
+  
+  const CYCLES = new Map();
+  function cycleMarche(act) {
+    if (!act) return null;
+    const racine = act.getRoot(), os = osFoulee(racine); if (!os) return null;
+    const clip = act.getClip(), cle = clip.uuid + '|' + os.genou.position.length().toFixed(4);
+    let c = CYCLES.get(cle);
+    if (c !== undefined) return c;
+    let droit = null; racine.traverse((q) => { if (!droit && !q.isMesh && /^foot_r$/i.test(q.name)) droit = q; });
+    if (!droit) { CYCLES.set(cle, null); return null; }
+    const mx = new T.AnimationMixer(racine), a = mx.clipAction(clip), N = 48, P2 = [[], []];
+    a.play();
+    let cuisse = 0;
+    for (let i = 0; i < N; i++) {
+      a.time = clip.duration * i / N; mx.update(0); racine.updateMatrixWorld(true);
+      if (!i) cuisse = cuisseMonde(os);
+      racine.getWorldPosition(FOUL_B);
+      os.pied.getWorldPosition(FOUL_A); P2[0].push([FOUL_A.x - FOUL_B.x, FOUL_A.y - FOUL_B.y, FOUL_A.z - FOUL_B.z]);
+      droit.getWorldPosition(FOUL_A); P2[1].push([FOUL_A.x - FOUL_B.x, FOUL_A.y - FOUL_B.y, FOUL_A.z - FOUL_B.z]);
+    }
+    mx.stopAllAction(); mx.uncacheRoot(racine); racine.updateMatrixWorld(true);
+    if (!(cuisse > 1e-4)) return null; 
+    
+    let mxm = 0, mzm = 0; for (const q of P2[0]) { mxm += q[0]; mzm += q[2]; } mxm /= N; mzm /= N;
+    let sxx = 0, szz = 0, sxz = 0; for (const q of P2[0]) { const dx = q[0] - mxm, dz = q[2] - mzm; sxx += dx * dx; szz += dz * dz; sxz += dx * dz; }
+    const th = 0.5 * Math.atan2(2 * sxz, sxx - szz), cx = Math.cos(th), cz = Math.sin(th);
+    const av = (k, i) => { const q = P2[k][((i % N) + N) % N]; return q[0] * cx + q[2] * cz; };
+    const bas = new Uint8Array(N), d = new Float64Array(N);
+    let net = 0;
+    for (let i = 0; i < N; i++) { bas[i] = P2[0][i][1] <= P2[1][i][1] ? 0 : 1; d[i] = av(bas[i], i + 1) - av(bas[i], i); net += d[i]; }
+    const sens = net > 0 ? -1 : 1; 
+    const gap = new Uint8Array(N), appui = new Uint8Array(N);
+    let vol = 0, cur = -1;
+    for (let i = 0; i < N; i++) { gap[i] = d[i] * sens > 0 ? 1 : 0; vol += gap[i]; }
+    for (let i = 0; i < 2 * N; i++) { const j = i % N; if (!gap[j]) cur = bas[j]; if (cur >= 0) appui[j] = cur; }
+    let recul = 0;
+    for (let i = 0; i < N; i++) recul -= (av(appui[i], i + 1) - av(appui[i], i)) * sens;
+    c = cur >= 0 && recul > cuisse * 0.2 && vol < N ? { N, gap, appui, g: vol / N, ratio: recul / cuisse } : null;
+    CYCLES.set(cle, c);
+    return c;
+  }
+  
+  
+  
   function clipAllure(slot, acts, sol) {
     const seuil = slot._course ? 3.2 : 3.7;
     slot._course = !!(acts.run && sol > seuil);
@@ -23653,14 +23698,16 @@ function R3init(T) {
     }
     const dt = pasAnim(now, m.t);
     e.k = clamp(e.k + (amb.veut ? dt : -dt) / 0.28, 0, 1);
-    if (amb.veut) e.f = amb.f; 
+    if (amb.veut) { e.f = amb.f; e.cyc = amb.cyc || null; } 
     if (!amb.veut && e.k <= 0) { quitterMelange(m); m.vit = 0.55; return; } 
     const u = e.k * e.k * (3 - 2 * e.k), pw = amb.w * u;
     a.enabled = true; i.enabled = true; a.stopFading(); i.stopFading();
     a.weight = pw; i.weight = 1 - pw;
-    a.timeScale = e.f * (a.getClip().duration || 1); i.timeScale = 0.55;
+    const dur = a.getClip().duration || 1;
+    a.timeScale = e.f * dur * (e.cyc && e.cyc.gap[poseCycle(e.cyc, a.time / dur)] ? ANCRE.vol : 1); i.timeScale = 0.55; 
     m.vit = a.timeScale;
   }
+  function poseCycle(cyc, phase) { const k = Math.floor((phase - Math.floor(phase)) * cyc.N); return k < cyc.N ? k : cyc.N - 1; }
   
   function quitterMelange(m) {
     const a = m.acts.walk, i = m.acts.idle, marche = m.pnjMel.k > 0.5;
@@ -24570,14 +24617,64 @@ function R3init(T) {
     const reel = vitesseSol(md, root.position.x, root.position.z, t, 8), v = clamp(reel, 0.5, 3.2); 
     
     md._avance = reel > (md._avance ? PNJ_PAS.arret : PNJ_PAS.depart);
+    const cyc = ANCRE.on ? cycleMarche(walk) : null;
+    if (cyc) { const l = loiPasAncre(v, cyc.ratio * cuisseMonde(os), cyc.g); return { w: l.w, f: l.f, cad: l.cad, v, foul, avance: md._avance, cyc }; }
     const l = loiPasPnj(v, foul);
-    return { w: l.w, f: l.f, v, foul, avance: md._avance };
+    return { w: l.w, f: l.f, cad: l.f, v, foul, avance: md._avance, cyc: null };
+  }
+  
+  
+  
+  
+  function loiPasAncre(v, pas2, g) {
+    const c = PNJ_PAS.c0 + PNJ_PAS.c1 * v, w = Math.min(1, Math.max(PNJ_PAS.min, v / (c * pas2))), cad = v / (pas2 * w);
+    return { w, cad, f: cad * (1 - g + g / ANCRE.vol) };
   }
   
   
   function loiPasPnj(v, foul) {
     const cad = PNJ_PAS.c0 + PNJ_PAS.c1 * v, w = Math.min(1, Math.max(PNJ_PAS.min, Math.pow(v / (cad * foul), 1 / PNJ_PAS.p)));
     return { w, f: v / (foul * Math.pow(w, PNJ_PAS.p)) };
+  }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  const ANCRE = { on: true, max: 0.3, fondu: 0.08, vol: 2, lever: 0.7 }, ANC_V = new T.Vector3();
+  function ancrerPas(m, root, now, cyc) {
+    const pieds = piedsHumain(m), act = m.acts && m.acts.walk;
+    if (!pieds || pieds.length < 2 || !root || !cyc || !act) return false;
+    let a = m._ancre; const dt = a ? pasAnim(now, a.t) : 0;
+    if (!a || now - a.t > 0.25 || now < a.t) a = m._ancre = { i: -1, x: 0, z: 0, t: now, oi: -1, ox: 0, oz: 0, corr: 0, sauts: 0 };
+    a.t = now;
+    m.obj.updateMatrixWorld(true);
+    for (const p of pieds) { p.pied.getWorldPosition(AN_A); p._x = AN_A.x; p._y = AN_A.y; p._z = AN_A.z; }
+    const k = cyc.appui[poseCycle(cyc, act.time / (act.getClip().duration || 1))]; 
+    if (a.i < 0) { a.i = k; a.x = pieds[k]._x; a.z = pieds[k]._z; }
+    else if (k !== a.i) {
+      const q = pieds[a.i]; a.oi = a.i; a.ox = a.x - q._x; a.oz = a.z - q._z; 
+      a.i = k; a.x = pieds[k]._x; a.z = pieds[k]._z;
+    }
+    const p = pieds[a.i];
+    let e = Math.hypot(a.x - p._x, a.z - p._z);
+    if (e > ANCRE.max) { a.x = p._x; a.z = p._z; e = 0; a.sauts++; }
+    a.corr = e;
+    if (e > 0.003) ikDeuxOs(p.haut, p.genou, p.pied, ANC_V.set(a.x, p._y, a.z));
+    
+    const q = pieds[1 - a.i], sol = root.position.y + 0.09, leve = q._y - sol;
+    let ox = 0, oz = 0;
+    if (a.oi === 1 - a.i) {
+      const f = Math.exp(-3 * dt / ANCRE.fondu); a.ox *= f; a.oz *= f;
+      if (a.ox * a.ox + a.oz * a.oz < 4e-6) a.oi = -1; else { ox = a.ox; oz = a.oz; }
+    } else a.oi = -1;
+    const baisse = ANCRE.lever < 1 && leve > 0.01 ? leve * (1 - ANCRE.lever) : 0;
+    if (baisse > 0.004 || ox || oz) ikDeuxOs(q.haut, q.genou, q.pied, ANC_V.set(q._x + ox, q._y - baisse, q._z + oz));
+    return true;
   }
   function poserPnj(md, root, mv, t, ph, look, vit) {
     const femme = !!(md && !md.fig && (md.femme || (look && look.female)));
@@ -24588,14 +24685,15 @@ function R3init(T) {
     if (mv && anime) {
       const dur = md.m.acts.walk.getClip().duration || 0.93;
       md.m._vit = pas ? pas.v : (vit || 1.3);
-      if (pas) { md.m.amble = { veut: true, w: pas.w, f: pas.f }; md._pasPnj = pas; }
+      if (pas) { md.m.amble = { veut: true, w: pas.w, f: pas.f, cyc: pas.cyc }; md._pasPnj = pas; }
       poseHumanModel(md, 'walk', pas ? pas.f * dur : reglerCadence(md, Math.max(0.7, vit || 1.3), dur, 1.5), false, t, 0.2);
       collerPieds(md, root);
-      planterPieds(md.m, root, true, 0.016);
+      if (!(pas && pas.cyc && ancrerPas(md.m, root, t, pas.cyc))) planterPieds(md.m, root, true, 0.016);
       poseArmePnj(md, root, look && look.weapon, false);
       return;
     }
-    if (pas && md.m.pnjMel) md.m.amble = { veut: false, w: (md._pasPnj || pas).w, f: pas.f }; 
+    if (md.m) md.m._ancre = null; 
+    if (pas && md.m.pnjMel) md.m.amble = { veut: false, w: (md._pasPnj || pas).w, f: pas.f, cyc: null }; 
     poseHumanModel(md, 'idle', mv ? 0.7 : 0.55, false, t, 0.2);
     poseDebout(md, root, mv, t, ph);
     poseReposPnj(md, root, t, ph);
@@ -29885,7 +29983,7 @@ function R3init(T) {
   };
   
   
-  R3.reglagesPas = { pnj: PNJ_PAS, vol: VOL, selle: SELLE };
+  R3.reglagesPas = { pnj: PNJ_PAS, vol: VOL, selle: SELLE, ancre: ANCRE };
   R3.sondePnjN = 0;
   R3.sondePnj = () => {
     const out = [];
@@ -29896,7 +29994,8 @@ function R3init(T) {
       if (ps) for (const p of ps) { p.pied.getWorldPosition(AN_A); pieds.push({ x: AN_A.x, y: AN_A.y - r.position.y, z: AN_A.z }); }
       const w = md.m.acts.walk, e = md.m.pnjMel;
       out.push({ id: md._sondeId || (md._sondeId = ++R3.sondePnjN), x: r.position.x, z: r.position.z, cap: -r.rotation.y, mv: !!md._sondeMv, clip: md.m.cur === md.m.acts.walk || !!(md.m.pnjMel && md.m.pnjMel.k > 0.5), pieds, k: e ? e.k : null, poids: w ? w.weight : null, ts: w ? w.timeScale : null,
-        dur: w ? w.getClip().duration : null, pas: md._pasPnj ? { w: md._pasPnj.w, f: md._pasPnj.f, v: md._pasPnj.v, foul: md._pasPnj.foul } : null });
+        dur: w ? w.getClip().duration : null, pas: md._pasPnj ? { w: md._pasPnj.w, f: md._pasPnj.f, cad: md._pasPnj.cad, v: md._pasPnj.v, foul: md._pasPnj.foul } : null,
+        ancre: md.m._ancre ? { i: md.m._ancre.i, corr: md.m._ancre.corr, sauts: md.m._ancre.sauts } : null });
     }
     return out;
   };
