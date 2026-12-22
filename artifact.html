@@ -2372,7 +2372,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="75c80cbb5a1f" aria-label="Identifiant de version">Version générée : 75c80cbb5a1f</div>
+      <div class="meta" id="t-build" data-build="cc4740d1a46e" aria-label="Identifiant de version">Version générée : cc4740d1a46e</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -23384,12 +23384,45 @@ function R3init(T) {
       v0 += n; i0 += m;
     });
     parts.forEach((o) => names.push(o.material.name || ''));
+    if (g.userData.figurine) fardVisage(pos, nor, part, shd, names);
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3));
     geo.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new T.BufferAttribute(sw, 4));
     geo.setAttribute('aPart', new T.BufferAttribute(part, 1)); geo.setAttribute('aShade', new T.BufferAttribute(shd, 3)); if (enc) geo.setAttribute('aEncre', new T.BufferAttribute(enc, 1)); geo.setIndex(new T.BufferAttribute(idx, 1));
     geo.computeBoundingBox(); geo.computeBoundingSphere();
     return (MDL.merged[key] = { geo, parts, names, mats: parts.map((o) => o.material) });
+  }
+  
+  
+  
+  
+  
+  function fardVisage(pos, nor, part, shd, names) {
+    const base = names.map((n) => n.split('@')[0]), ip = base.indexOf('peau'), iy = base.indexOf('yeux');
+    if (ip < 0 || iy < 0) return;
+    const nv = part.length, P = (i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]], Nn = (i) => [nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]];
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const unit = (a) => { const L = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / L, a[1] / L, a[2] / L]; };
+    const E = [0, 0, 0], C = [0, 0, 0]; let ne = 0;
+    for (let i = 0; i < nv; i++) { const p = P(i); C[0] += p[0] / nv; C[1] += p[1] / nv; C[2] += p[2] / nv; if (part[i] === iy) { E[0] += p[0]; E[1] += p[1]; E[2] += p[2]; ne++; } }
+    if (ne < 8) return; E[0] /= ne; E[1] /= ne; E[2] /= ne;
+    let l = [1, 0.1, 0.1];
+    for (let it = 0; it < 24; it++) { const a = [0, 0, 0]; for (let i = 0; i < nv; i++) if (part[i] === iy) { const d = sub(P(i), E), k = dot(d, l); a[0] += d[0] * k; a[1] += d[1] * k; a[2] += d[2] * k; } l = unit(a); }
+    let sx = 0; for (let i = 0; i < nv; i++) if (part[i] === iy) sx = Math.max(sx, Math.abs(dot(sub(P(i), E), l)));
+    if (!(sx > 0)) return;
+    let f = [0, 0, 0]; for (let i = 0; i < nv; i++) if (part[i] === ip) { const d = sub(P(i), E); if (Math.hypot(d[0], d[1], d[2]) < 1.6 * sx) { const n = Nn(i); f[0] += n[0]; f[1] += n[1]; f[2] += n[2]; } }
+    const fl = dot(f, l); f = unit([f[0] - l[0] * fl, f[1] - l[1] * fl, f[2] - l[2] * fl]);
+    let u = unit([f[1] * l[2] - f[2] * l[1], f[2] * l[0] - f[0] * l[2], f[0] * l[1] - f[1] * l[0]]);
+    if (dot(u, sub(E, C)) < 0) u = [-u[0], -u[1], -u[2]];
+    const tache = (x, y, cx, cy, rx, ry) => { const a = (x - cx) / rx, b = (y - cy) / ry; return Math.exp(-(a * a + b * b) * 1.6); };
+    for (let i = 0; i < nv; i++) {
+      if (part[i] !== ip || dot(Nn(i), f) < 0.15) continue;
+      const d = sub(P(i), E), x = dot(d, l) / sx, y = dot(d, u) / sx;
+      if (Math.abs(x) > 2.2 || y > 0.6 || y < -3) continue;
+      const wl = tache(x, y, 0, -2.2, 0.62, 0.45), wj = Math.max(tache(x, y, -1.05, -1.15, 0.66, 0.58), tache(x, y, 1.05, -1.15, 0.66, 0.58));
+      
+      shd[i * 3] *= 1 - 0.07 * wl; shd[i * 3 + 1] *= 1 - 0.4 * wl - 0.15 * wj; shd[i * 3 + 2] *= 1 - 0.36 * wl - 0.16 * wj;
+    }
   }
   
   
