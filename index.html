@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="cc4740d1a46e">
+<meta name="murim-build" content="31b0348f2c97">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2388,7 +2388,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="cc4740d1a46e" aria-label="Identifiant de version">Version générée : cc4740d1a46e</div>
+      <div class="meta" id="t-build" data-build="31b0348f2c97" aria-label="Identifiant de version">Version générée : 31b0348f2c97</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -17373,6 +17373,47 @@ function R3init(T) {
     if (rx || ry || rz) o.rotation.set(rx, ry, rz);
     o.castShadow = shadow; if (parent) parent.add(o); return o;
   }
+  
+  
+  
+  function souderPieces(parent, tmp, cle) {
+    const lots = [['T', (q) => q.material.isMeshToonMaterial, true], ['B', (q) => q.material.isMeshBasicMaterial, false]];
+    const M3 = new T.Matrix3(), V = new T.Vector3(), out = [];
+    for (const [suf, garde, ombre] of lots) {
+      const k = 'soude:' + cle + suf;
+      if (!(k in GEO)) {
+        const list = tmp.children.filter((q) => q.isMesh && garde(q));
+        let nv = 0, ni = 0; for (const q of list) { const n = q.geometry.attributes.position.count; nv += n; ni += q.geometry.index ? q.geometry.index.count : n; }
+        if (!nv) GEO[k] = null;
+        else {
+          const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), cl = new Float32Array(nv * 3), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+          let v0 = 0, i0 = 0;
+          for (const q of list) {
+            q.updateMatrix(); M3.getNormalMatrix(q.matrix);
+            const A = q.geometry.attributes, n = A.position.count, c = q.material.color;
+            for (let i = 0; i < n; i++) {
+              const v = (v0 + i) * 3;
+              V.fromBufferAttribute(A.position, i).applyMatrix4(q.matrix); pos[v] = V.x; pos[v + 1] = V.y; pos[v + 2] = V.z;
+              V.fromBufferAttribute(A.normal, i).applyMatrix3(M3).normalize(); nor[v] = V.x; nor[v + 1] = V.y; nor[v + 2] = V.z;
+              cl[v] = c.r; cl[v + 1] = c.g; cl[v + 2] = c.b;
+            }
+            const I = q.geometry.index, m = I ? I.count : n;
+            for (let j = 0; j < m; j++) idx[i0 + j] = v0 + (I ? I.getX(j) : j);
+            v0 += n; i0 += m;
+          }
+          const g = new T.BufferGeometry();
+          g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(cl, 3));
+          g.setIndex(new T.BufferAttribute(idx, 1)); g.computeBoundingSphere(); g.computeBoundingBox();
+          GEO[k] = g;
+        }
+      }
+      if (!GEO[k]) continue;
+      const mk = 'soude' + suf; let mat = MATS.get(mk);
+      if (!mat) { mat = suf === 'T' ? new T.MeshToonMaterial({ color: 0xffffff, vertexColors: true, gradientMap: gradTex }) : new T.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, toneMapped: false }); mat.name = mk; MATS.set(mk, mat); }
+      const o = new T.Mesh(GEO[k], mat); o.castShadow = ombre; parent.add(o); out.push(o);
+    }
+    return out;
+  }
   function group(parent, px = 0, py = 0, pz = 0) { const g = new T.Group(); g.position.set(px, py, pz); if (parent) parent.add(g); return g; }
 
   
@@ -17783,10 +17824,14 @@ function R3init(T) {
       if (passe === 'voile') {
         mat.transparent = true; mat.depthWrite = false; mat.colorWrite = true;
         mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -1;
+        
+        
+        mat.forceSinglePass = true;
       }
       else if (passe === 'prof') {
         mat.transparent = true; mat.depthWrite = true; mat.colorWrite = false;
         mat.polygonOffset = true; mat.polygonOffsetFactor = 1; mat.polygonOffsetUnits = 1;
+        mat.forceSinglePass = true; 
       }
       else { mat.transparent = false; mat.depthWrite = true; mat.colorWrite = true; }
       mat.depthTest = true; mat.dithering = false; mat.premultipliedAlpha = false;
@@ -17838,16 +17883,24 @@ function R3init(T) {
     o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.addUpdateRange(0, kj * 16); o.instanceMatrix.needsUpdate = true;
     if (o.instanceColor && col) { o.instanceColor.clearUpdateRanges(); o.instanceColor.addUpdateRange(0, kj * 3); o.instanceColor.needsUpdate = true; }
   }
-  function remplirJumeau(im, src, col, n, hx, hz) {
+  const JUM_M = new T.Matrix4(), JUM_S = new T.Sphere();
+  function remplirJumeau(im, src, col, n, hx, hz, stable) {
     const jum = im.userData.jumeau; if (!jum) return;
     const prof = im.userData.jumeauProf;
     const JA = jum.instanceMatrix.array, JC = jum.instanceColor ? jum.instanceColor.array : null;
     const PA = prof ? prof.instanceMatrix.array : null, PC = prof && prof.instanceColor ? prof.instanceColor.array : null;
-    let kj = 0;
+    
+    
+    
+    const geo = im.geometry; if (geo && !geo.boundingSphere) geo.computeBoundingSphere();
+    const bs = geo && geo.boundingSphere, champ = !!(bs && FRU.planes);
+    let kj = 0, sig = 0;
     for (let i = 0; i < n; i++) {
       const dx = src[i * 16 + 12] - hx, dz = src[i * 16 + 14] - hz;
       if (dx * dx + dz * dz > 676) continue; 
       const s0 = i * 16, s1 = s0 + 16;
+      if (src[s0 + 13] === -40 && src[s0] === 0) continue; 
+      if (champ) { JUM_M.fromArray(src, s0); JUM_S.copy(bs).applyMatrix4(JUM_M); if (!FRU.intersectsSphere(JUM_S)) continue; }
       JA.set(src.subarray(s0, s1), kj * 16);
       if (PA) PA.set(src.subarray(s0, s1), kj * 16);
       if (col) {
@@ -17855,8 +17908,12 @@ function R3init(T) {
         if (JC) JC.set(col.subarray(c0, c1), kj * 3);
         if (PC) PC.set(col.subarray(c0, c1), kj * 3);
       }
-      kj++;
+      kj++; sig = (Math.imul(sig, 31) + i + 1) | 0;
     }
+    
+    
+    if (stable && jum.userData.sig === sig && jum.count === kj) return;
+    jum.userData.sig = stable ? sig : null;
     poserCompte(jum, JA, JC, kj, col);
     poserCompte(prof, PA, PC, kj, col);
   }
@@ -17892,7 +17949,9 @@ function R3init(T) {
     const hy0 = bOcc ? (P.y + bOcc.y) * 0.5 : P.y;
     HEROW.value.set(W(hx0), hSol(hx0, hy0), W(hy0), ok ? (bOcc ? 4.6 : 3.2) : 0); 
     const hx = W(P.x), hz = W(P.y);
-    for (const im of JUMEAUX) if (!im.userData.cull) remplirJumeau(im, im.instanceMatrix.array, im.instanceColor && im.instanceColor.array, im.count, hx, hz);
+    
+    
+    for (const im of JUMEAUX) { const u = im.userData.cull; if (u) remplirJumeau(im, u.M, u.C, u.n, hx, hz, true); else remplirJumeau(im, im.instanceMatrix.array, im.instanceColor && im.instanceColor.array, im.count, hx, hz); }
     updatePaifangToits();
   }
   
@@ -18218,7 +18277,7 @@ function R3init(T) {
     });
     for (const st of R3.statics || []) { if (st.mats) st.mats.forEach((m) => m.dispose()); if (st.md) { disposeModel(st.md.m); disposeInk(st.md.ink); } } 
     for (const m of grassMats) { try { m.dispose(); } catch (e) {   } }
-    world = null; water = null; floaters = []; wheels = []; papers = []; steams = []; lanternes = []; rubans = []; coupes = []; brumes = []; collets = []; tablettes = []; outres = []; lances = []; manteaux = []; bols = []; bannieres = []; lettres = []; oiseaux = []; poules = []; sky = null; landmark3d = null; riviere3d = null; bateauxIM = []; cerfsIM = []; pluie = null; brumeV = []; cannes = []; CULLI.length = 0; ARB.clear(); ARBGEN++; JUMEAUX.length = 0; cullKey = ''; BATIMENTS.length = 0; sceneLights = []; grassMats.length = 0; grassLive = null; groundMats.length = 0;
+    world = null; water = null; floaters = []; wheels = []; papers = []; steams = []; lanternes = []; PENDUS.length = 0; rubans = []; coupes = []; brumes = []; collets = []; tablettes = []; outres = []; lances = []; manteaux = []; bols = []; bannieres = []; lettres = []; oiseaux = []; poules = []; sky = null; landmark3d = null; riviere3d = null; bateauxIM = []; cerfsIM = []; pluie = null; brumeV = []; cannes = []; CULLI.length = 0; ARB.clear(); ARBGEN++; JUMEAUX.length = 0; cullKey = ''; BATIMENTS.length = 0; sceneLights = []; grassMats.length = 0; grassLive = null; groundMats.length = 0;
   }
   function bakeGround(sc) {
     
@@ -18938,15 +18997,30 @@ function R3init(T) {
   
   function placeEnseigne(sc, root) {
     const s = sc.safe, yL = s.y + 6, kind = sc.placeEnseigne;
+    
+    
+    
+    
+    const lots = new Map(), E0 = new T.Euler(), Q0 = new T.Quaternion();
+    const poser = (parent, g, m, px = 0, py = 0, pz = 0, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0, shadow = true) => {
+      if (m.transparent || !(m.isMeshToonMaterial || m.isMeshBasicMaterial)) return mesh(parent, g, m, px, py, pz, sx, sy, sz, rx, ry, rz, shadow);
+      const surf = m.isMeshToonMaterial && m.map ? Object.keys(SURF).find((k) => SURF[k] === m.map) || null : '';
+      if (surf === null) return mesh(parent, g, m, px, py, pz, sx, sy, sz, rx, ry, rz, shadow);
+      const key = g + '|' + (m.isMeshBasicMaterial ? 'b' : 't') + '|' + (shadow ? 1 : 0) + '|' + surf;
+      let L = lots.get(key); if (!L) { L = { g, mat: m.isMeshBasicMaterial ? whiteBasic : surf ? surfacedToon(surf) : whiteToon, basic: !!m.isMeshBasicMaterial, shadow, items: [] }; lots.set(key, L); }
+      const local = new T.Matrix4().compose(new T.Vector3(px, py, pz), Q0.setFromEuler(E0.set(rx, ry, rz)), new T.Vector3(sx, sy, sz));
+      L.items.push({ pivot: parent === root ? null : parent, local, c: m.color });
+      return null;
+    };
     const corde = sharedToon('#3a2a22', 'wood');
-    const mat = (x, h, r) => mesh(root, 'cyl', sharedToon('#4a3424', 'wood'), W(x), h / 2, W(yL), r || 0.07, h, r || 0.07);
+    const mat = (x, h, r) => poser(root, 'cyl', sharedToon('#4a3424', 'wood'), W(x), h / 2, W(yL), r || 0.07, h, r || 0.07);
     
     const tendre = (xa, xb, haut, creux, n) => {
       const hy = (t) => haut - Math.sin(t * Math.PI) * creux;
       for (let i = 0; i < n; i++) {
         const t0 = i / n, t1 = (i + 1) / n, xa0 = xa + (xb - xa) * t0, xb0 = xa + (xb - xa) * t1;
         const dy = hy(t1) - hy(t0), L = Math.hypot(W(xb0 - xa0), dy);
-        mesh(root, 'box', corde, W((xa0 + xb0) / 2), (hy(t0) + hy(t1)) / 2, W(yL), L, 0.02, 0.02, 0, 0, Math.atan2(dy, W(xb0 - xa0)), false);
+        poser(root, 'box', corde, W((xa0 + xb0) / 2), (hy(t0) + hy(t1)) / 2, W(yL), L, 0.02, 0.02, 0, 0, Math.atan2(dy, W(xb0 - xa0)), false);
       }
       return hy;
     };
@@ -18961,7 +19035,7 @@ function R3init(T) {
         for (let i = 0; i < n; i++) {
           const t = (i + 0.5) / n, x = xa + (xb - xa) * t;
           const g = group(root, W(x), hy(t) - 0.02, W(yL));
-          mesh(g, 'box', sharedToon(tons[(i + r * 2) % 5], 'cloth'), 0, -0.22, 0, 0.36, 0.42, 0.014, 0, 0, 0, false);
+          poser(g, 'box', sharedToon(tons[(i + r * 2) % 5], 'cloth'), 0, -0.22, 0, 0.36, 0.42, 0.014, 0, 0, 0, false);
           lanternes.push({ lamp: g, v: i * 0.9 + r }); 
         }
       });
@@ -18969,18 +19043,18 @@ function R3init(T) {
       
       for (const [cx, ton] of [[s.x - 92, '#c8692e'], [s.x + 92, '#2f4f7a']]) {
         const hw = 1.25, hd = 1.0, x = W(cx), z = W(yL);
-        for (const [dx, dz, h] of [[-hw, -hd, 3.3], [hw, -hd, 3.3], [-hw, hd, 2.8], [hw, hd, 2.8]]) mesh(root, 'cyl', sharedToon('#5a4030', 'wood'), x + dx, h / 2, z + dz, 0.05, h, 0.05);
-        mesh(root, 'box', sharedToon(ton, 'cloth'), x, 3.05, z, hw * 2 + 0.2, 0.03, hd * 2 + 0.2, Math.atan2(0.5, hd * 2), 0, 0);
-        mesh(root, 'box', sharedToon('#e8d6b0', 'cloth'), x, 2.84, z + hd + 0.1, hw * 2 + 0.2, 0.3, 0.02, 0, 0, 0, false); 
+        for (const [dx, dz, h] of [[-hw, -hd, 3.3], [hw, -hd, 3.3], [-hw, hd, 2.8], [hw, hd, 2.8]]) poser(root, 'cyl', sharedToon('#5a4030', 'wood'), x + dx, h / 2, z + dz, 0.05, h, 0.05);
+        poser(root, 'box', sharedToon(ton, 'cloth'), x, 3.05, z, hw * 2 + 0.2, 0.03, hd * 2 + 0.2, Math.atan2(0.5, hd * 2), 0, 0);
+        poser(root, 'box', sharedToon('#e8d6b0', 'cloth'), x, 2.84, z + hd + 0.1, hw * 2 + 0.2, 0.3, 0.02, 0, 0, 0, false); 
       }
     } else if (kind === 'ombrelles') {
       
       const tons = ['#c8483a', '#e6b04a', '#3a7a8a', '#d86a8a', '#e8dcc0'];
       for (let i = 0; i < 5; i++) {
         const t = i / 4, x = s.x - 120 + 240 * t, z = W(yL) - 0.6 * Math.sin(t * Math.PI), h = 2.9 + 0.35 * Math.sin(t * Math.PI);
-        mesh(root, 'cyl', sharedToon('#5a4030', 'wood'), W(x), h / 2, z, 0.035, h, 0.035);
-        mesh(root, 'cone', sharedToon(tons[i], 'cloth'), W(x), h + 0.12, z, 0.95, 0.32, 0.95, 0, i * 0.7, 0, false);
-        mesh(root, 'sph', sharedToon('#3a2a22', 'wood'), W(x), h + 0.3, z, 0.05, 0.05, 0.05, 0, 0, 0, false);
+        poser(root, 'cyl', sharedToon('#5a4030', 'wood'), W(x), h / 2, z, 0.035, h, 0.035);
+        poser(root, 'cone', sharedToon(tons[i], 'cloth'), W(x), h + 0.12, z, 0.95, 0.32, 0.95, 0, i * 0.7, 0, false);
+        poser(root, 'sph', sharedToon('#3a2a22', 'wood'), W(x), h + 0.3, z, 0.05, 0.05, 0.05, 0, 0, 0, false);
       }
     } else if (kind === 'banderoles') {
       
@@ -18992,32 +19066,32 @@ function R3init(T) {
       for (let i = 0; i < n; i++) {
         const t = (i + 0.5) / n, x = xa + (xb - xa) * t, L = 1.0 + 0.35 * ((i * 7) % 3);
         const g = group(root, W(x), hy(t) - 0.02, W(yL));
-        mesh(g, 'box', sharedToon(tons[i % 4], 'cloth'), 0, -L / 2, 0, 0.24, L, 0.012, 0, 0, 0, false);
+        poser(g, 'box', sharedToon(tons[i % 4], 'cloth'), 0, -L / 2, 0, 0.24, L, 0.012, 0, 0, 0, false);
         lanternes.push({ lamp: g, v: i * 0.8 });
       }
     } else if (kind === 'bannieres') {
       
       for (const dx of [-80, -55, 55, 80]) { 
         const x = W(s.x + dx), z = W(yL), H = 4.2;
-        mesh(root, 'cyl', sharedToon('#3a2a22', 'wood'), x, H / 2, z, 0.06, H, 0.06);
-        mesh(root, 'box', sharedToon('#3a2a22', 'wood'), x, H - 0.05, z, 0.8, 0.05, 0.05, 0, 0, 0, false);
-        mesh(root, 'box', sharedToon('#ece2c8', 'cloth'), x, H - 1.05, z + 0.02, 0.7, 1.9, 0.02, 0, 0, 0, false);
+        poser(root, 'cyl', sharedToon('#3a2a22', 'wood'), x, H / 2, z, 0.06, H, 0.06);
+        poser(root, 'box', sharedToon('#3a2a22', 'wood'), x, H - 0.05, z, 0.8, 0.05, 0.05, 0, 0, 0, false);
+        poser(root, 'box', sharedToon('#ece2c8', 'cloth'), x, H - 1.05, z + 0.02, 0.7, 1.9, 0.02, 0, 0, 0, false);
       }
     } else if (kind === 'dragon') {
       
       const n = 13, y0 = (t) => 2.45 + 0.4 * Math.sin(t * Math.PI * 2 + 0.6), z0 = (t) => W(yL) + 0.45 * Math.sin(t * Math.PI * 2);
       for (let i = 0; i < n; i++) {
         const t = i / (n - 1), x = s.x - 75 + 150 * t, z = z0(t), h = y0(t);
-        if (i % 2 === 0) mesh(root, 'cyl', sharedToon('#4a3424', 'wood'), W(x), h / 2, z, 0.03, h, 0.03);
+        if (i % 2 === 0) poser(root, 'cyl', sharedToon('#4a3424', 'wood'), W(x), h / 2, z, 0.03, h, 0.03);
         const g = group(root, W(x), h + 0.22, z);
-        mesh(g, 'sph', sharedToon(i % 3 === 1 ? '#e0b23a' : '#c23a2e', 'cloth'), 0, 0, 0, 0.36, 0.32, 0.32, 0, 0, 0, false);
+        poser(g, 'sph', sharedToon(i % 3 === 1 ? '#e0b23a' : '#c23a2e', 'cloth'), 0, 0, 0, 0.36, 0.32, 0.32, 0, 0, 0, false);
         lanternes.push({ lamp: g, v: i * 0.45 });
       }
       
       const xt = s.x + 75 + 16, ht = y0(1) + 0.4;
-      mesh(root, 'box', sharedToon('#e0b23a', 'cloth'), W(xt), ht, z0(1), 0.66, 0.46, 0.46, 0, 0, 0, false);
-      mesh(root, 'cone', sharedToon('#c23a2e', 'cloth'), W(xt) + 0.08, ht + 0.36, z0(1) - 0.12, 0.08, 0.34, 0.08, 0, 0, -0.4, false);
-      mesh(root, 'cone', sharedToon('#c23a2e', 'cloth'), W(xt) + 0.08, ht + 0.36, z0(1) + 0.12, 0.08, 0.34, 0.08, 0, 0, -0.4, false);
+      poser(root, 'box', sharedToon('#e0b23a', 'cloth'), W(xt), ht, z0(1), 0.66, 0.46, 0.46, 0, 0, 0, false);
+      poser(root, 'cone', sharedToon('#c23a2e', 'cloth'), W(xt) + 0.08, ht + 0.36, z0(1) - 0.12, 0.08, 0.34, 0.08, 0, 0, -0.4, false);
+      poser(root, 'cone', sharedToon('#c23a2e', 'cloth'), W(xt) + 0.08, ht + 0.36, z0(1) + 0.12, 0.08, 0.34, 0.08, 0, 0, -0.4, false);
     } else if (kind === 'peaux') {
       
       const tons = ['#8a5a36', '#a87a4a', '#6e4a30'];
@@ -19025,10 +19099,10 @@ function R3init(T) {
         const x = W(s.x + dx), z = W(yL), H = 2.3;
         const g = group(root, x, 0, z);
         g.rotation.y = (i - 1) * 0.35;
-        mesh(g, 'cyl', sharedToon('#4a3424', 'wood'), -0.62, H / 2, 0, 0.04, H, 0.04);
-        mesh(g, 'cyl', sharedToon('#4a3424', 'wood'), 0.62, H / 2, 0, 0.04, H, 0.04);
-        mesh(g, 'box', sharedToon('#4a3424', 'wood'), 0, H - 0.05, 0, 1.36, 0.05, 0.05, 0, 0, 0, false);
-        mesh(g, 'box', sharedToon(tons[i], 'cloth'), 0, H - 0.75, 0.02, 1.05, 1.15, 0.03, -0.18, 0, 0, false);
+        poser(g, 'cyl', sharedToon('#4a3424', 'wood'), -0.62, H / 2, 0, 0.04, H, 0.04);
+        poser(g, 'cyl', sharedToon('#4a3424', 'wood'), 0.62, H / 2, 0, 0.04, H, 0.04);
+        poser(g, 'box', sharedToon('#4a3424', 'wood'), 0, H - 0.05, 0, 1.36, 0.05, 0.05, 0, 0, 0, false);
+        poser(g, 'box', sharedToon(tons[i], 'cloth'), 0, H - 0.75, 0.02, 1.05, 1.15, 0.03, -0.18, 0, 0, false);
       });
     } else if (kind === 'etoiles') {
       
@@ -19039,8 +19113,8 @@ function R3init(T) {
       for (let i = 0; i < n; i++) {
         const t = (i + 0.5) / n, x = xa + (xb - xa) * t;
         const g = group(root, W(x), hy(t) - 0.02, W(yL));
-        mesh(g, 'box', corde, 0, -0.18, 0, 0.012, 0.36, 0.012, 0, 0, 0, false);
-        mesh(g, 'oct', sharedBasic(i % 2 ? '#dbe8ff' : '#f6e7b0'), 0, -0.52, 0, 0.3, 0.38, 0.3, 0, 0, 0, false);
+        poser(g, 'box', corde, 0, -0.18, 0, 0.012, 0.36, 0.012, 0, 0, 0, false);
+        poser(g, 'oct', sharedBasic(i % 2 ? '#dbe8ff' : '#f6e7b0'), 0, -0.52, 0, 0.3, 0.38, 0.3, 0, 0, 0, false);
         lanternes.push({ lamp: g, v: i * 0.7 });
       }
     } else if (kind === 'anneaux') {
@@ -19048,8 +19122,8 @@ function R3init(T) {
       [[-55, 2.9, 0.62], [0, 3.4, 0.8], [55, 2.9, 0.62]].forEach(([dx, h, r]) => {
         const g = group(root, W(s.x + dx), h, W(yL));
         
-        mesh(g, 'cyl', sharedBasic('#e2b443'), 0, 0, 0, r, 0.03, r, 0, 0, 0, false);
-        mesh(g, 'cyl', sharedBasic('#fbf3dc'), 0, 0.02, 0, r * 0.7, 0.03, r * 0.7, 0, 0, 0, false);
+        poser(g, 'cyl', sharedBasic('#e2b443'), 0, 0, 0, r, 0.03, r, 0, 0, 0, false);
+        poser(g, 'cyl', sharedBasic('#fbf3dc'), 0, 0.02, 0, r * 0.7, 0.03, r * 0.7, 0, 0, 0, false);
         lanternes.push({ lamp: g, v: dx * 0.02 });
       });
     } else if (kind === 'filets') {
@@ -19061,13 +19135,35 @@ function R3init(T) {
       for (let i = 0; i < n; i++) { 
         const t = (i + 0.5) / n, x0 = xa + (xb - xa) * i / n, x1 = xa + (xb - xa) * (i + 1) / n;
         const fond = chute * (0.6 + 0.4 * Math.sin(t * Math.PI));
-        mesh(root, 'box', voile, W((x0 + x1) / 2), hy(t) - fond / 2, W(yL), W(x1 - x0) + 0.02, fond, 0.01, 0, 0, 0, false);
+        poser(root, 'box', voile, W((x0 + x1) / 2), hy(t) - fond / 2, W(yL), W(x1 - x0) + 0.02, fond, 0.01, 0, 0, 0, false);
       }
       const bas = (t) => hy(t) - chute * (0.6 + 0.4 * Math.sin(t * Math.PI));
       for (let i = 0; i < 8; i++) {
         const t = (i + 0.5) / 8, x = xa + (xb - xa) * t;
-        mesh(root, 'sph', sharedToon(i % 2 ? '#e0b878' : '#d0602c'), W(x), bas(t) - 0.04, W(yL), 0.14, 0.11, 0.14, 0, 0, 0, false);
+        poser(root, 'sph', sharedToon(i % 2 ? '#e0b878' : '#d0602c'), W(x), bas(t) - 0.04, W(yL), 0.14, 0.11, 0.14, 0, 0, 0, false);
       }
+    }
+
+    const balances = new Set(lanternes.map((l) => l.lamp)), M0 = new T.Matrix4();
+    for (const L of lots.values()) for (const dyn of [false, true]) {
+      const items = L.items.filter((it) => !!(it.pivot && balances.has(it.pivot)) === dyn);
+      if (!items.length) continue;
+      const im = new T.InstancedMesh(geo(L.g), L.mat, items.length);
+      items.forEach((it, i) => { if (it.pivot) { it.pivot.updateMatrix(); M0.multiplyMatrices(it.pivot.matrix, it.local); } else M0.copy(it.local); im.setMatrixAt(i, M0); im.setColorAt(i, it.c); });
+      im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      
+      
+      im.castShadow = L.shadow; im.receiveShadow = !L.basic;
+      if (dyn) { im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.frustumCulled = false; PENDUS.push({ im, items }); } else im.computeBoundingSphere();
+      root.add(im);
+    }
+  }
+  
+  const PENDUS = [], PEND_M = new T.Matrix4();
+  function majPendus() {
+    for (const p of PENDUS) {
+      for (let i = 0; i < p.items.length; i++) { const it = p.items[i]; it.pivot.updateMatrix(); p.im.setMatrixAt(i, PEND_M.multiplyMatrices(it.pivot.matrix, it.local)); }
+      p.im.instanceMatrix.needsUpdate = true;
     }
   }
   function bourgEnseignes(sc, root) {
@@ -22244,8 +22340,7 @@ function R3init(T) {
         if (CA) { im.instanceColor.clearUpdateRanges(); im.instanceColor.addUpdateRange(0, k * 3); im.instanceColor.needsUpdate = true; }
       } else im.count = 0;
       im.visible = k > 0; vis += k;
-      if (im.userData.jumeau && hero) remplirJumeau(im, u.M, u.C, u.n, W(P.x), W(P.y));
-      else if (im.userData.jumeau) {
+      if (im.userData.jumeau && !hero) { 
         im.userData.jumeau.count = 0; im.userData.jumeau.visible = false;
         if (im.userData.jumeauProf) { im.userData.jumeauProf.count = 0; im.userData.jumeauProf.visible = false; }
       }
@@ -22301,10 +22396,16 @@ function R3init(T) {
   const INV = new T.Matrix4();
   function syncInk(ink) {
     ink.root.updateMatrixWorld(true); INV.copy(ink.root.matrixWorld).invert();
-    for (const ch of ink.chunks) ch.parts.forEach((o, i) => {
-      let vis = true; for (let q = o; q && q !== ink.root; q = q.parent) if (!q.visible) { vis = false; break; }
-      if (vis) ch.mats[i].multiplyMatrices(INV, o.matrixWorld); else ch.mats[i].copy(INK_HIDE);
-    });
+    for (const ch of ink.chunks) {
+      let vues = 0;
+      ch.parts.forEach((o, i) => {
+        let vis = true; for (let q = o; q && q !== ink.root; q = q.parent) if (!q.visible) { vis = false; break; }
+        if (vis) { ch.mats[i].multiplyMatrices(INV, o.matrixWorld); vues++; } else ch.mats[i].copy(INK_HIDE);
+      });
+      
+      
+      ch.k.visible = vues > 0;
+    }
   }
   function showInk(ink, on) { if (!ink) return; for (const ch of ink.chunks) ch.k.visible = on; if (on) syncInk(ink); }
   function disposeInk(ink) { if (ink) for (const ch of ink.chunks) { ch.k.geometry.dispose(); ch.k.material.dispose(); } }
@@ -27882,15 +27983,18 @@ function R3init(T) {
     if (n.role === 'autel') {
       
       
-      mesh(root, 'box', sharedToon('#5e5852'), 0, 0.07, 0, 2.6, 0.14, 1.4);
-      mesh(root, 'box', sharedToon('#6e6860'), 0, 0.32, 0, 2.0, 0.36, 1.0);
-      mesh(root, 'box', sharedToon('#7e766c'), 0, 0.56, 0, 2.2, 0.12, 1.16);
-      mesh(root, 'box', sharedToon('#9a9288'), 0, 0.66, 0, 1.9, 0.08, 0.9);
-      mesh(root, 'cyl18', sharedToon('#5a4a34'), 0, 0.78, 0, 0.3, 0.16, 0.3);
-      mesh(root, 'cyl18', sharedToon('#7a6646'), 0, 0.88, 0, 0.34, 0.06, 0.34);
-      for (const a of [0, 2.1, 4.2]) mesh(root, 'cyl', sharedToon('#5a4a34'), Math.cos(a) * 0.22, 0.72, Math.sin(a) * 0.22, 0.04, 0.1, 0.04);
-      for (let i = 0; i < 3; i++) mesh(root, 'cyl', sharedBasic('#ff9a5a'), (i - 1) * 0.08, 1.02, 0, 0.012, 0.28, 0.012, 0, 0, 0, false);
-      for (const sx of [-1, 1]) { mesh(root, 'box', sharedToon('#6e6860'), sx * 0.8, 0.8, 0, 0.16, 0.28, 0.16); mesh(root, 'box', sharedToon('#5e5852'), sx * 0.8, 0.99, 0, 0.26, 0.1, 0.26); mesh(root, 'sph', sharedBasic('#f6d890'), sx * 0.8, 0.85, 0, 0.055, 0.07, 0.055, 0, 0, 0, false); }
+      
+      const tmp = new T.Group();
+      mesh(tmp, 'box', sharedToon('#5e5852'), 0, 0.07, 0, 2.6, 0.14, 1.4);
+      mesh(tmp, 'box', sharedToon('#6e6860'), 0, 0.32, 0, 2.0, 0.36, 1.0);
+      mesh(tmp, 'box', sharedToon('#7e766c'), 0, 0.56, 0, 2.2, 0.12, 1.16);
+      mesh(tmp, 'box', sharedToon('#9a9288'), 0, 0.66, 0, 1.9, 0.08, 0.9);
+      mesh(tmp, 'cyl18', sharedToon('#5a4a34'), 0, 0.78, 0, 0.3, 0.16, 0.3);
+      mesh(tmp, 'cyl18', sharedToon('#7a6646'), 0, 0.88, 0, 0.34, 0.06, 0.34);
+      for (const a of [0, 2.1, 4.2]) mesh(tmp, 'cyl', sharedToon('#5a4a34'), Math.cos(a) * 0.22, 0.72, Math.sin(a) * 0.22, 0.04, 0.1, 0.04);
+      for (let i = 0; i < 3; i++) mesh(tmp, 'cyl', sharedBasic('#ff9a5a'), (i - 1) * 0.08, 1.02, 0, 0.012, 0.28, 0.012, 0, 0, 0, false);
+      for (const sx of [-1, 1]) { mesh(tmp, 'box', sharedToon('#6e6860'), sx * 0.8, 0.8, 0, 0.16, 0.28, 0.16); mesh(tmp, 'box', sharedToon('#5e5852'), sx * 0.8, 0.99, 0, 0.26, 0.1, 0.26); mesh(tmp, 'sph', sharedBasic('#f6d890'), sx * 0.8, 0.85, 0, 0.055, 0.07, 0.055, 0, 0, 0, false); }
+      souderPieces(root, tmp, 'autel');
       o.update = (t) => { for (let i = 0; i < 3; i++) { const hh = (t * 0.5 + i / 3) % 1; parts3.push([W(n.x) + Math.sin(t + i) * 0.12, 1.05 + hh * 1.4, W(n.y), 0.5 + hh * 0.7, pc('#e6dcc8'), (1 - hh) * 0.35]); } };
     } else if (n.role === 'relais') {
       
@@ -28974,6 +29078,7 @@ function R3init(T) {
       const m = st.puffs[i]; m.position.set(st.x + Math.sin(t + i) * 0.08, (st.y0 != null ? st.y0 : 2.15 * st.s) + u * 1.05, st.z); m.scale.set(sc, sc, sc);
     }
     for (const L of lanternes) L.lamp.rotation.z = typeof lanterneBal === 'function' ? lanterneBal(t, L.v) : Math.sin(t * 0.9 + L.v * 6) * 0.12;
+    majPendus();
     for (const r of rubans) r.g.rotation.z = (typeof papierSouffle === 'function' ? papierSouffle(t, r.v) : Math.sin(t * 2.2 + r.v * 9)) * 0.2;
     for (const c of coupes) c.rotation.y = t * 0.45;
     for (const br of brumes) for (let i = 0; i < br.puffs.length; i++) {
