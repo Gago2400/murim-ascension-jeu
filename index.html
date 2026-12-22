@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="9b2178347b74">
+<meta name="murim-build" content="75c80cbb5a1f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2388,7 +2388,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="9b2178347b74" aria-label="Identifiant de version">Version générée : 9b2178347b74</div>
+      <div class="meta" id="t-build" data-build="75c80cbb5a1f" aria-label="Identifiant de version">Version générée : 75c80cbb5a1f</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -18935,6 +18935,7 @@ function R3init(T) {
   
   
   
+  
   function placeEnseigne(sc, root) {
     const s = sc.safe, yL = s.y + 6, kind = sc.placeEnseigne;
     const corde = sharedToon('#3a2a22', 'wood');
@@ -19002,6 +19003,55 @@ function R3init(T) {
         mesh(root, 'box', sharedToon('#3a2a22', 'wood'), x, H - 0.05, z, 0.8, 0.05, 0.05, 0, 0, 0, false);
         mesh(root, 'box', sharedToon('#ece2c8', 'cloth'), x, H - 1.05, z + 0.02, 0.7, 1.9, 0.02, 0, 0, 0, false);
       }
+    } else if (kind === 'dragon') {
+      
+      const n = 13, y0 = (t) => 2.45 + 0.4 * Math.sin(t * Math.PI * 2 + 0.6), z0 = (t) => W(yL) + 0.45 * Math.sin(t * Math.PI * 2);
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1), x = s.x - 75 + 150 * t, z = z0(t), h = y0(t);
+        if (i % 2 === 0) mesh(root, 'cyl', sharedToon('#4a3424', 'wood'), W(x), h / 2, z, 0.03, h, 0.03);
+        const g = group(root, W(x), h + 0.22, z);
+        mesh(g, 'sph', sharedToon(i % 3 === 1 ? '#e0b23a' : '#c23a2e', 'cloth'), 0, 0, 0, 0.36, 0.32, 0.32, 0, 0, 0, false);
+        lanternes.push({ lamp: g, v: i * 0.45 });
+      }
+      
+      const xt = s.x + 75 + 16, ht = y0(1) + 0.4;
+      mesh(root, 'box', sharedToon('#e0b23a', 'cloth'), W(xt), ht, z0(1), 0.66, 0.46, 0.46, 0, 0, 0, false);
+      mesh(root, 'cone', sharedToon('#c23a2e', 'cloth'), W(xt) + 0.08, ht + 0.36, z0(1) - 0.12, 0.08, 0.34, 0.08, 0, 0, -0.4, false);
+      mesh(root, 'cone', sharedToon('#c23a2e', 'cloth'), W(xt) + 0.08, ht + 0.36, z0(1) + 0.12, 0.08, 0.34, 0.08, 0, 0, -0.4, false);
+    } else if (kind === 'peaux') {
+      
+      const tons = ['#8a5a36', '#a87a4a', '#6e4a30'];
+      [-70, -40, 62].forEach((dx, i) => {
+        const x = W(s.x + dx), z = W(yL), H = 2.3;
+        const g = group(root, x, 0, z);
+        g.rotation.y = (i - 1) * 0.35;
+        mesh(g, 'cyl', sharedToon('#4a3424', 'wood'), -0.62, H / 2, 0, 0.04, H, 0.04);
+        mesh(g, 'cyl', sharedToon('#4a3424', 'wood'), 0.62, H / 2, 0, 0.04, H, 0.04);
+        mesh(g, 'box', sharedToon('#4a3424', 'wood'), 0, H - 0.05, 0, 1.36, 0.05, 0.05, 0, 0, 0, false);
+        mesh(g, 'box', sharedToon(tons[i], 'cloth'), 0, H - 0.75, 0.02, 1.05, 1.15, 0.03, -0.18, 0, 0, false);
+      });
+    } else if (kind === 'etoiles') {
+      
+      const xa = s.x - 80, xb = s.x + 80, H = 3.7;
+      mat(xa, H, 0.06); mat(xb, H, 0.06);
+      const hy = tendre(xa, xb, H - 0.1, 0.55, 4);
+      const n = 7;
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n, x = xa + (xb - xa) * t;
+        const g = group(root, W(x), hy(t) - 0.02, W(yL));
+        mesh(g, 'box', corde, 0, -0.18, 0, 0.012, 0.36, 0.012, 0, 0, 0, false);
+        mesh(g, 'oct', sharedBasic(i % 2 ? '#dbe8ff' : '#f6e7b0'), 0, -0.52, 0, 0.3, 0.38, 0.3, 0, 0, 0, false);
+        lanternes.push({ lamp: g, v: i * 0.7 });
+      }
+    } else if (kind === 'anneaux') {
+      
+      [[-55, 2.9, 0.62], [0, 3.4, 0.8], [55, 2.9, 0.62]].forEach(([dx, h, r]) => {
+        const g = group(root, W(s.x + dx), h, W(yL));
+        
+        mesh(g, 'cyl', sharedBasic('#e2b443'), 0, 0, 0, r, 0.03, r, 0, 0, 0, false);
+        mesh(g, 'cyl', sharedBasic('#fbf3dc'), 0, 0.02, 0, r * 0.7, 0.03, r * 0.7, 0, 0, 0, false);
+        lanternes.push({ lamp: g, v: dx * 0.02 });
+      });
     } else if (kind === 'filets') {
       
       const xa = s.x - 125, xb = s.x + 125, H = 3.2;
@@ -22412,7 +22462,7 @@ function R3init(T) {
     
     const SOLS = { rue: ['paves', '0.72', 'vec3(1.0, 0.98, 0.94)', 0.05, '1.0'], cour: ['paves', '0.46', 'vec3(0.92, 0.88, 0.82)', 0.042, '0.92'], jardin: ['herbe', '0.55', 'vec3(0.82, 0.94, 0.66)', 0.046, '0.88'],
       terre: ['terre', '0.7', 'vec3(1.0, 0.96, 0.88)', 0.044, '0.95'], pierre: ['dalles', '0.11', 'vec3(0.72, 0.72, 0.7)', 0.048, '0.85'], bois: ['planches', '1.0', 'vec3(1.0)', 0.048, '1.0'], eau: ['dalles', '1.0', 'vec3(1.0)', 0.047, '1.0'], the: ['dalles', '1.0', 'vec3(1.0)', 0.048, '1.0'],
-      sable: ['terre', '0.4', 'vec3(1.18, 1.02, 0.78)', 0.044, '0.7'], jade: ['dalles', '0.11', 'vec3(0.6, 0.8, 0.68)', 0.048, '0.85'], neige: ['dalles', '0.2', 'vec3(1.3, 1.32, 1.36)', 0.044, '0.3'] }; 
+      sable: ['terre', '0.4', 'vec3(1.18, 1.02, 0.78)', 0.044, '0.7'], jade: ['dalles', '0.11', 'vec3(0.6, 0.8, 0.68)', 0.048, '0.85'], mousse: ['terre', '0.4', 'vec3(0.62, 0.8, 0.52)', 0.044, '0.7'], marbre: ['dalles', '0.08', 'vec3(1.12, 1.16, 1.24)', 0.048, '0.6'], neige: ['dalles', '0.2', 'vec3(1.3, 1.32, 1.36)', 0.044, '0.3'] }; 
     const SOL_LONGWAN_RUE = ['dalles', '0.5', 'vec3(0.96, 0.94, 0.9)', 0.05, '1.0']; 
     const SOL_LONGWAN_COUR = ['dalles', '0.17', 'vec3(0.62, 0.57, 0.5)', 0.042, '0.5']; 
     
@@ -62687,6 +62737,14 @@ const PLACES_ARRIVEE = {
   vallee: { sol: 'jardin', enseigne: 'banderoles' },
   
   plaines: { sol: 'jade', enseigne: 'bannieres' },
+  
+  montagnes: { sol: 'neige', enseigne: 'dragon' },
+  
+  foret: { sol: 'mousse', enseigne: 'peaux' },
+  
+  citadelle: { sol: 'marbre', enseigne: 'etoiles' },
+  
+  domaine: { sol: 'marbre', enseigne: 'anneaux' },
 };
 
 const PLACE_ARRIVEE_DIM = { hx: 260, hy: 230 };
