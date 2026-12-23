@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="1240b62c56b6">
+<meta name="murim-build" content="a2afc7273ae3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2388,7 +2388,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="1240b62c56b6" aria-label="Identifiant de version">Version générée : 1240b62c56b6</div>
+      <div class="meta" id="t-build" data-build="a2afc7273ae3" aria-label="Identifiant de version">Version générée : a2afc7273ae3</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -16839,10 +16839,12 @@ function trackFps() {
   if (is3D()) {
     FPS.low = FPS.val < 40 ? FPS.low + Math.min(span, 2) : 0; FPS.high = FPS.val > 56 ? FPS.high + span : 0;
     if (qualityMode() === 'auto') { 
+      const net = G.running && !G.paused && netteteMesure(FPS.val, span); 
       if (FPS.low >= 3 && R3.auto < 3) { R3.setAuto(R3.auto + 1); FPS.low = 0; FPS.high = 0; FPS.skip = true; }
       
       
       else if (FPS.high >= 12 && R3.auto > autoFloor()) { R3.setAuto(R3.auto - 1); FPS.low = 0; FPS.high = 0; FPS.skip = true; }
+      else if (net) { if (R3.setNet) R3.setNet(); FPS.low = 0; FPS.skip = true; } 
     }
   }
   const el = FPS.el || (FPS.el = document.getElementById('fps'));
@@ -16878,10 +16880,25 @@ function jourLift(sc) {
   const h = sc.pal.g, L = (0.2126 * parseInt(h.slice(1, 3), 16) + 0.7152 * parseInt(h.slice(3, 5), 16) + 0.0722 * parseInt(h.slice(5, 7), 16)) / 255;
   return clamp(JOUR.cible / Math.max(0.05, L), 1, sc.pal.mood === 'corrompu' ? JOUR.maxSombre : JOUR.max);
 }
+
+
+
+
+
+const NETT = { bonus: 0, haut: 0, bas: 0, gel: 0, max: 0.75, pas: 0.25, monte: 6, baisse: 2, attente: 300 };
+function netteteMesure(fps, span) {
+  NETT.gel = Math.max(0, NETT.gel - span);
+  if (fps >= 55) { NETT.haut += span; NETT.bas = 0; } else if (fps < 48) { NETT.bas += span; NETT.haut = 0; } else { NETT.haut = 0; NETT.bas = 0; }
+  if (NETT.bas >= NETT.baisse && NETT.bonus > 0) { NETT.bonus = Math.max(0, NETT.bonus - NETT.pas); NETT.bas = 0; NETT.haut = 0; NETT.gel = NETT.attente; return true; }
+  if (NETT.haut >= NETT.monte && !NETT.gel && NETT.bonus < NETT.max) { NETT.bonus = Math.min(NETT.max, NETT.bonus + NETT.pas); NETT.haut = 0; NETT.bas = 0; return true; }
+  return false;
+}
+R3.nett = NETT; 
+function netteteRatio(base, dpr) { return Math.max(0.5, Math.min(base + (qualityMode() === 'auto' ? NETT.bonus : 0), 2, dpr || 1)); }
 function autoFloor() { return typeof isTouch !== 'undefined' && isTouch ? 1 : 0; }
 function qualityMode() { const q = S && S.settings && S.settings.q; return QUAL[q] ? q : 'auto'; }
 function qualityPreset() { const q = qualityMode(); return q === 'auto' ? QUAL_AUTO[Math.min(3, Math.max(0, R3.auto | 0))] : QUAL[q]; }
-function qualityLabel() { const q = qualityMode(); return q === 'auto' ? 'Auto · ' + qualityPreset().label : QUAL[q].label[0].toUpperCase() + QUAL[q].label.slice(1); }
+function qualityLabel() { const q = qualityMode(); return q === 'auto' ? 'Auto · ' + qualityPreset().label + (NETT.bonus ? ' · net +' + NETT.bonus.toFixed(2).replace('.', ',') : '') : QUAL[q].label[0].toUpperCase() + QUAL[q].label.slice(1); }
 
 function renderFrame(dt) { drawFrame(dt); trackFps(); }
 function drawFrame(dt) {
@@ -29741,8 +29758,9 @@ function R3init(T) {
     const k = 1 - Math.exp(-dt * (foc ? 2.6 : (P.cast && P.cast.id === '__ult' ? 5 : 2.2))); CAM.dist += (want - CAM.dist) * k;
     avanceCamera(dt);
   }
-  let lastW = 0, lastH = 0, pxPerM = 30;
+  let lastW = 0, lastH = 0, pxPerM = 30, netDu = false;
   function resize() {
+    if (netDu) { netDu = false; if (G.running) { ren.setPixelRatio(netteteRatio(qualityPreset().ratio, window.devicePixelRatio)); lastW = 0; } }
     if (VW === lastW && VH === lastH) return;
     lastW = VW; lastH = VH; ren.setSize(VW, VH, false);
     const asp = VW / Math.max(1, VH); cam.aspect = asp;
@@ -29755,8 +29773,7 @@ function R3init(T) {
   function applyQuality() {
     const Q = qualityPreset();
     
-    const ratio = !G.running ? 2 : Q.ratio;
-    ren.setPixelRatio(Math.max(0.5, Math.min(ratio, window.devicePixelRatio || 1)));
+    ren.setPixelRatio(!G.running ? Math.max(0.5, Math.min(2, window.devicePixelRatio || 1)) : netteteRatio(Q.ratio, window.devicePixelRatio));
     const sh = !!Q.shadows;
     const px = Q.shadowPx || (sh ? 1024 : 512), demi = Q.shadowDemi || (sh ? 26 : 14);
     if (sun.shadow.mapSize.x !== px) {
@@ -30179,6 +30196,9 @@ function R3init(T) {
 
   R3.applyQuality = applyQuality;
   R3.setAuto = (lv) => { R3.auto = lv; applyQuality(); };
+  
+  
+  R3.setNet = () => { netDu = true; };
   
   
   
