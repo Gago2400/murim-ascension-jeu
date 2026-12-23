@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="a2afc7273ae3">
+<meta name="murim-build" content="157bcc9c0a61">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2092,6 +2092,9 @@ body:has(#vcour) #net-parler { display: none !important; }
   color: #d5ccba;
 }
 /* Le moment de niveau couvre le suivi : on le range pour ne pas lire une phrase coupée dessous. */
+/* [Claude] Toujours dans l'écran : sur un téléphone avec les barres du navigateur (550 à 660 px de haut), la carte
+   ne dépasse jamais la hauteur disponible ; au besoin son contenu défile. */
+#h-center.lv-moment { bottom: auto !important; max-height: calc(100dvh - var(--sat) - var(--sab) - 110px); overflow-y: auto; }
 #hud:has(#h-center.lv-moment) #h-quest,
 #hud:has(#h-center.lv-moment) #toasts { visibility: hidden; }
 @media (orientation: landscape) and (max-height: 430px) {
@@ -2321,6 +2324,11 @@ body:has(#vcour) #net-parler { display: none !important; }
   .create .cr-face button { font-size: 12.5px; padding-inline: 3px; }
 }
 @media (orientation: landscape) and (min-height: 560px) { .create h2 { font-size: 12.5px; letter-spacing: .2em; } .cr-pages { padding-top: 16px; } .create .fld { margin-bottom: 14px; } }
+/* [Claude] Paysage bas : le suivi de quête se pose sous la carte du joueur mesurée (--qt), pas à 64 px fixes.
+   Au niveau 1, le rang passe sur une deuxième ligne et le suivi recouvrait la barre de Qi. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #h-quest { top: calc(var(--sat) + max(64px, var(--qt, 64px))) !important; }
+}
 </style>
 
 <div id="app">
@@ -2388,7 +2396,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="a2afc7273ae3" aria-label="Identifiant de version">Version générée : a2afc7273ae3</div>
+      <div class="meta" id="t-build" data-build="157bcc9c0a61" aria-label="Identifiant de version">Version générée : 157bcc9c0a61</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -32027,6 +32035,10 @@ function notesEviteHud() {
   const hero = heroEcranRect();
   const nudge = (el, centre) => {
     if (!el || el.hidden || !el.offsetParent) return;
+    
+    
+    
+    if (el.classList.contains('lv-moment')) { for (const k of ['top', 'bottom', 'left', 'transform']) el.style.removeProperty(k); return; }
     if (el.id === 'toasts' && !el.childElementCount) {
       el.style.top = ''; el.style.maxHeight = ''; el.style.maxWidth = ''; el.style.overflow = '';
       return;
@@ -32242,6 +32254,11 @@ function layoutActions() {
   const pill = Math.max(40, 0.8 * u);
   place(ACT.php, pill, 0.4 * u, 4.0 * u);
   place(ACT.pqi, pill, 1.55 * u, 4.07 * u);
+  
+  
+  { const gene = ['#minimap', '#m-toggle', '#h-menu'].map((q) => $(q)).filter((n) => n && !n.hidden && n.offsetParent).map((n) => n.getBoundingClientRect());
+    const touche = (b) => { const r = b.getBoundingClientRect(); return gene.some((g) => g.width > 4 && r.left < g.right + 4 && r.right > g.left - 4 && r.top < g.bottom + 4 && r.bottom > g.top - 4); };
+    if (touche(ACT.php) || touche(ACT.pqi)) { place(ACT.php, pill, 5.05 * u, 0.62 * u); place(ACT.pqi, pill, 5.05 * u, 1.72 * u); } }
   if (UI.debugHit) debugHitDessiner();
 }
 UI.layoutActions = layoutActions;
