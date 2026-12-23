@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="c24ea48ac310">
+<meta name="murim-build" content="1240b62c56b6">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2388,7 +2388,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="c24ea48ac310" aria-label="Identifiant de version">Version générée : c24ea48ac310</div>
+      <div class="meta" id="t-build" data-build="1240b62c56b6" aria-label="Identifiant de version">Version générée : 1240b62c56b6</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -11268,7 +11268,7 @@ function updatePlayer(dt) {
   } else if (auto) {
     autoTarget = autoPick();
     
-    if (autoTarget && typeof autoVoyageQuete === 'function' && autoVoyageQuete()
+    if (autoTarget && ((typeof autoVoyageQuete === 'function' && autoVoyageQuete()) || autoLieuQuete())
         && !(G.scene && G.scene.type === 'dungeon')
         && !(typeof autoFactionDifferee === 'function' && autoFactionDifferee())
         && !autoTarget.aggro && !autoTarget.isBoss
@@ -11551,6 +11551,25 @@ function autoMarcheQuete() {
   const a = angTo(P.x, P.y, but.x, but.y) + (AUTO_NAV.slide || 0);
   return { mx: Math.cos(a), my: Math.sin(a) };
 }
+
+
+
+function autoLieuQuete() {
+  const sc = G.scene;
+  if (!sc || sc.type !== 'region' || typeof S === 'undefined' || !S || !S.story || typeof currentQuest !== 'function') return null;
+  const q = currentQuest(); if (!q) return null;
+  if (typeof MAIN_QUESTS !== 'undefined' && q === MAIN_QUESTS[1] && S.start === 'qinghe' && sc.id === 'qinghe'
+      && !S.story.seen['qinghe:moulin'] && typeof qhMoulinLieu === 'function') {
+    if (typeof QH_MOULIN !== 'undefined' && QH_MOULIN.pret && QH_MOULIN.sc === sc) return null;
+    const L = qhMoulinLieu(sc); return L ? { x: L.x, y: L.y, label: 'Moulin de la Rivière' } : null;
+  }
+  if (q.t === 'combat' && sc.id === S.start && !S.story.seen['combat:' + q.id] && typeof ch1Lieu === 'function') {
+    if (q.id === 'rival' && typeof CH1 !== 'undefined' && S.level < CH1.rivalNiv) return null;
+    if (typeof CH1_ETAT !== 'undefined' && CH1_ETAT.sc === sc && CH1_ETAT.foes.some((e) => e && !e.dead)) return null;
+    const L = ch1Lieu(q, sc); return L ? { x: L.x, y: L.y, label: q.id === 'rival' ? 'Défi sur la place' : 'Traces de cendre' } : null;
+  }
+  return null;
+}
 function autoVoyageQuete() {
   const q = typeof autoQueteEffective === 'function' ? autoQueteEffective()
     : (typeof currentQuest === 'function' ? currentQuest() : null);
@@ -11571,6 +11590,29 @@ function autoPorteBourg(but) {
   }
   if (!best) return null;
   return { x: best.ox != null ? best.ox : best.x, y: best.oy != null ? best.oy : best.y, label: but.label };
+}
+
+
+function autoRouteVers(tx, ty) {
+  const sc = G.scene;
+  if (!sc || !sc.paths || !sc.paths.length) return null;
+  let pts = null, i0 = 0, i1 = 0, cout = dist(P.x, P.y, tx, ty);
+  for (const c of sc.paths) {
+    if (!c || c.length < 2) continue;
+    let a = 0, da = Infinity, b = 0, db = Infinity;
+    for (let i = 0; i < c.length; i++) {
+      const dp = dist2(c[i].x, c[i].y, P.x, P.y), dt = dist2(c[i].x, c[i].y, tx, ty);
+      if (dp < da) { da = dp; a = i; }
+      if (dt < db) { db = dt; b = i; }
+    }
+    const k = Math.sqrt(da) + Math.sqrt(db);
+    if (k < cout) { cout = k; pts = c; i0 = a; i1 = b; }
+  }
+  if (!pts || i0 === i1) return null;
+  const pas = i1 > i0 ? 1 : -1, n = pts[i0 + pas];
+  
+  const k = (dist(P.x, P.y, pts[i0].x, pts[i0].y) < 3 * M || dist(P.x, P.y, n.x, n.y) < dist(pts[i0].x, pts[i0].y, n.x, n.y)) ? i0 + pas : i0;
+  return { x: pts[k].x, y: pts[k].y };
 }
 
 function autoPointChemin(tx, ty) {
@@ -11701,7 +11743,8 @@ function autoButQuete() {
   if (q && q.t === 'talk') { const n = autoMaitreQuete(); return n ? { x: n.x, y: n.y, label: 'Parler à ' + n.name } : null; }
   if (!q || q.t === 'alloc' || q.t === 'tech') return null;
   
-  if ((q.t === 'kill' || q.t === 'combat') && !(typeof autoRefuge === 'function' && autoRefuge())) return null;
+  const lieu = autoLieuQuete();
+  if ((q.t === 'kill' || q.t === 'combat') && !lieu && !(typeof autoRefuge === 'function' && autoRefuge())) return null;
   const g = typeof autoButStrict === 'function' ? autoButStrict() : null;
   if (!g || g.x == null || g.y == null) return null;
   const portail = typeof autoPortailVoyage === 'function' ? autoPortailVoyage() : null;
@@ -11747,8 +11790,27 @@ function autoButQuete() {
   if (portail && ((AUTO_NAV.tGel || 0) > 1.6 || (AUTO_NAV.tVoy || 0) > 4)) {
     return { x: portail.x, y: portail.y, label: portail.name || g.label };
   }
+  
+  if (lieu && R && inside && g.x > R.x0 && g.x < R.x1 && g.y > R.y0 && g.y < R.y1) return g;
   const porte = autoPorteBourg(g);
+  if (porte && lieu) {
+    
+    
+    
+    if ((AUTO_NAV.tLieu || 0) > 5 && !AUTO_NAV.sortiBourg) {
+      P.x = porte.x; P.y = porte.y;
+      if (typeof departLibre === 'function') departLibre(G.scene, P, typeof rayonSol === 'function' ? rayonSol() : 14);
+      AUTO_NAV.sortiBourg = true; AUTO_NAV.tLieu = 0;
+      return g;
+    }
+    
+    const lateral = porte.x <= R.x0 + 60 || porte.x >= R.x1 - 60;
+    const ey = Math.abs(P.y - porte.y), ex = Math.abs(P.x - porte.x);
+    if (lateral && ey > 1.2 * M && ex > ey) return { x: P.x + Math.sign(porte.x - P.x) * ey, y: porte.y, label: g.label };
+    if (!lateral && ex > 1.2 * M && ey > ex) return { x: porte.x, y: P.y + Math.sign(porte.y - P.y) * ex, label: g.label };
+  }
   if (porte) return porte;
+  if (lieu) { const route = autoRouteVers(g.x, g.y); return route ? { x: route.x, y: route.y, label: g.label } : g; }
   const via = autoPointChemin(g.x, g.y);
   if (via) return { x: via.x, y: via.y, label: g.label };
   return g;
@@ -12131,6 +12193,10 @@ function autoSuivi(dt, cible, moving) {
       N.stats.stuck++;
     }
   } else { N.xGel = P.x; N.yGel = P.y; N.tGel = 0; }
+  if (autoLieuQuete()) { 
+    if (N.xLieu != null && Math.hypot(P.x - N.xLieu, P.y - N.yLieu) < 90) N.tLieu = (N.tLieu || 0) + dt;
+    else { N.xLieu = P.x; N.yLieu = P.y; N.tLieu = 0; }
+  } else { N.tLieu = 0; N.xLieu = null; }
   if (typeof autoVoyageQuete === 'function' && autoVoyageQuete()) {
     if (Math.hypot(P.x - (N.xVoy || P.x), P.y - (N.yVoy || P.y)) < 90) N.tVoy = (N.tVoy || 0) + dt;
     else { N.xVoy = P.x; N.yVoy = P.y; N.tVoy = 0; }
