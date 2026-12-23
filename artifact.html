@@ -510,9 +510,11 @@ textarea { width: 100%; min-height: 70px; background: rgba(0,0,0,.4); color: var
   color: #f6edd8;
   text-shadow: 0 1px 1px rgba(0,0,0,.55);
 }
-.btn.primary { background-image: var(--ui-or); color: #2a1a08; text-shadow: none; }
+/* [Claude] background-size et repeat redits ici : le raccourci `background:` de .btn.primary (plus haut) les annulait,
+   le fond doré se répétait et le bouton semblait coupé en deux. */
+.btn.primary { background-color: transparent; background-image: var(--ui-or); background-size: 100% 100%; background-repeat: no-repeat; color: #2a1a08; text-shadow: none; }
 /* Un bouton doré verrouillé (percée hors conditions) reprend le bouton sombre : il ne doit pas sembler actif. */
-.btn.primary:disabled { background-image: var(--ui-bouton); color: #f6edd8; text-shadow: 0 1px 1px rgba(0,0,0,.55); opacity: .45; filter: grayscale(.6); }
+.btn.primary:disabled { background-image: var(--ui-bouton); background-size: 100% 100%; background-repeat: no-repeat; color: #f6edd8; text-shadow: 0 1px 1px rgba(0,0,0,.55); opacity: .45; filter: grayscale(.6); }
 .btn.danger {
   background-image: none;
   background: rgba(201,67,47,.22);
@@ -2313,6 +2315,12 @@ body:has(#vcour) #net-parler { display: none !important; }
 @media (orientation: landscape) and (max-height: 500px) {
   #h-quest { top: calc(var(--sat) + max(64px, var(--qt, 64px))) !important; }
 }
+/* [Claude] Portrait : « Automatique » a une largeur fixe, et le rond des techniques se pose juste à sa gauche.
+   Avant : rond à 100 px fixes du bord, bouton de largeur variable, 12,5 px de recouvrement sur tous les téléphones. */
+@media (max-width: 560px) and (orientation: portrait) {
+  #b-auto { width: 112px; min-width: 112px; box-sizing: border-box; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+  #roue-btn { right: calc(var(--sar) + 10px + 112px + 8px); }
+}
 </style>
 
 <div id="app">
@@ -2380,7 +2388,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="157bcc9c0a61" aria-label="Identifiant de version">Version générée : 157bcc9c0a61</div>
+      <div class="meta" id="t-build" data-build="2498b870afa4" aria-label="Identifiant de version">Version générée : 2498b870afa4</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -30005,7 +30013,8 @@ function R3init(T) {
       const ph = project(P.x, hh, P.y);
       if (plate && ph.vis && (plate.title || plate.name || plate.cadre)) {
         const lines = [];
-        if (plate.title) lines.push({ txt: plate.title, size: 10, color: S.elu ? '#ffe08a' : '#e8d8a8' });
+        
+        if (plate.title) lines.push({ txt: '· ' + plate.title + ' ·', size: 9.5, color: S.elu ? '#ffe08a' : '#d9b45e' });
         if (plate.name) lines.push({ txt: plate.name, size: 11, color: '#f4efe4', cadre: plate.cadre });
         if (lines.length) stackPlate(lines, ph.x, ph.y, 1);
         heroBox = PLATE_TAKEN.length ? PLATE_TAKEN[PLATE_TAKEN.length - 1] : null;
@@ -30025,8 +30034,13 @@ function R3init(T) {
       if (o.n) {
         const n = o.n; const st = NPC_STYLE[n.role] || NPC_STYLE.voix; const p = project(n.x, o.top + 0.45, n.y); if (!p.vis || n.crowd) continue; 
         const surBouton = labelUnderUi(p.x, p.y) || hudCoupe(p.x - 12, p.y - 12, 24, 24)
-          || (heroBox && plateOverlap({ x: p.x - 11, y: p.y - 11, w: 22, h: 22 }, heroBox));
+          || (heroBox && plateOverlap({ x: p.x - 11, y: p.y - 11, w: 22, h: 22 }, heroBox))
+          
+          || PLATE_TAKEN.some((r) => plateOverlap({ x: p.x - 11, y: p.y - 11, w: 22, h: 22 }, r));
         if (!surBouton) {
+          
+          
+          PLATE_TAKEN.push({ x: p.x - 13, y: p.y - 13, w: 26, h: 26 });
           ctx.fillStyle = 'rgba(12,10,12,0.75)'; ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, TAU); ctx.fill(); ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 1.2; ctx.stroke();
           ctx.fillStyle = '#f1e9d6'; ctx.font = '14px ' + HAN_FONT; ctx.textBaseline = 'middle'; ctx.fillText(st.glyph, p.x, p.y + 1); ctx.textBaseline = 'alphabetic';
         }
@@ -32904,7 +32918,7 @@ function openPanel(tab) {
   
   
   const neuf = $('#panel').hidden || (tab && tab !== UI.tab);
-  UI.tab = tab || UI.tab; UI.pend = null; UI.pickTech = null;
+  UI.tab = tab || UI.tab; UI.pickTech = null; 
   if (tab === 'equip') { $('#m-equip').classList.remove('flag'); menuFlag(); }
   const nav = $('#tabs'); nav.innerHTML = '';
   const tabs = TABS.concat(Array.isArray(UI.extraTabs) ? UI.extraTabs : []);
@@ -33003,7 +33017,10 @@ function tabsEntiers(caler) {
 }
 UI.tabsEntiers = () => tabsEntiers(true);
 function closePanel() {
-  const p = $('#panel'); p.classList.remove('out'); p.hidden = true; UI.confirmReset = false; UI.selJump = false; saveState();
+  const p = $('#panel'); const ouvert = !p.hidden; p.classList.remove('out'); p.hidden = true; UI.confirmReset = false; UI.selJump = false; saveState();
+  
+  { const n = UI.pend ? Object.values(UI.pend).reduce((a, c) => a + c, 0) : 0;
+    if (ouvert && n > 0 && typeof toast === 'function') toast(n + ' point' + (n > 1 ? 's' : '') + ' à valider : rouvre Personnage et touche « Valider »', 'info'); }
   uiPauseSiBesoin();
 }
 
@@ -33096,6 +33113,7 @@ function ficheVoies() {
 function renderPerso(b) {
   recomputeStats(); const st = P.st;
   if (!UI.pend) UI.pend = { FOR: 0, POW: 0, END: 0, VIE: 0, SWD: 0 };
+  if (Object.values(UI.pend).reduce((a, c) => a + c, 0) > S.points) UI.pend = { FOR: 0, POW: 0, END: 0, VIE: 0, SWD: 0 }; 
   const used = Object.values(UI.pend).reduce((a, c) => a + c, 0); const left = S.points - used;
   const fac = S.faction ? FACTIONS[S.faction].short : 'Aucune faction';
   
