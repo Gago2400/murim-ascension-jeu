@@ -2407,7 +2407,7 @@ html[data-grand] #story { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="50c69fd16cdf" aria-label="Identifiant de version">Version générée : 50c69fd16cdf</div>
+      <div class="meta" id="t-build" data-build="602556e9894d" aria-label="Identifiant de version">Version générée : 602556e9894d</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -37986,6 +37986,26 @@ function placePois(sc) {
     }
   }
   
+  
+  
+  
+  
+  if (R.start) { const ECART = 24 * M;
+    const proche = (q) => { let best = null; for (const c of sc.paths || []) for (let i = 1; i < c.length; i++) {
+      const a = c[i - 1], b = c[i], vx = b.x - a.x, vy = b.y - a.y, L = vx * vx + vy * vy || 1;
+      const t = clamp(((q.x - a.x) * vx + (q.y - a.y) * vy) / L, 0, 1), hx = a.x + t * vx, hy = a.y + t * vy, d = Math.hypot(q.x - hx, q.y - hy);
+      if (!best || d < best.d) best = { d, hx, hy, nx: -vy / Math.sqrt(L), ny: vx / Math.sqrt(L) }; } return best; };
+    for (const p of pois) { if (p.k !== 'rare') continue;
+      const r = proche(p); if (!r || r.d >= ECART) continue;
+      const cote = ((p.x - r.hx) * r.nx + (p.y - r.hy) * r.ny) >= 0 ? 1 : -1;
+      essais: for (const sg of [cote, -cote]) for (const k of [1.1, 1.5, 2]) {
+        const x = r.hx + r.nx * sg * ECART * k, y = r.hy + r.ny * sg * ECART * k;
+        if (x < 260 || y < 180 || x > sc.w - 260 || y > sea - 200) continue;
+        const r2 = proche({ x, y }); if (r2 && r2.d < ECART) continue;
+        if (!block.every((b) => dist2(b.x, b.y, x, y) > b.r * b.r) || !pois.every((o) => o === p || dist2(o.x, o.y, x, y) > 300 * 300)) continue;
+        p.x = x; p.y = y; p.lvl = poiLevel(sc, x); break essais;
+      } } }
+  
   const solidNear = (d) => d.r > 0 && !d.lm && pois.some((p) => dist2(p.x, p.y, d.x, d.y) < (90 + d.r) ** 2);
   sc.decor = sc.decor.filter((d) => !solidNear(d));
   const put = (type, x, y, s = 1) => sc.decor.push({ type, x, y, s, v: rng(), r: (COLLIDE_R[type] || 0) * s, poi: true });
@@ -57191,7 +57211,18 @@ function guideEtape(n) {
     GUIDE_CH.cle = cle; GUIDE_CH.sc = sc; GUIDE_CH.t = t; GUIDE_CH.x = P.x; GUIDE_CH.y = P.y; GUIDE_CH.te = -1;
     GUIDE_CH.pts = guideVoit(P, n) ? null : guideChercher(P, n);
   }
-  const pts = GUIDE_CH.pts; if (!pts || !pts.length) return n;
+  const pts = GUIDE_CH.pts;
+  
+  
+  if ((!pts || !pts.length) && vieux) GUIDE_CH.route = GUIDE_CH.pts === null && !guideVoit(P, n);
+  if (!pts || !pts.length) {
+    if (!GUIDE_CH.route) return n;
+    const R = sc.bourg && sc.bourg.rect, dans = (q) => R && q.x > R.x0 && q.x < R.x1 && q.y > R.y0 && q.y < R.y1;
+    let via = dans(P) && !dans(n) && typeof autoPorteBourg === 'function' ? autoPorteBourg(n) : null;
+    if (via && Math.hypot(via.x - P.x, via.y - P.y) < 40) via = null;
+    if (!via && typeof autoRouteVers === 'function') via = autoRouteVers(n.x, n.y);
+    return via ? { x: via.x, y: via.y, label: n.label, vrai: n } : n;
+  }
   if (!(t - GUIDE_CH.te < 0.4) || !GUIDE_CH.et) {
     GUIDE_CH.te = t;
     let best = null; 
