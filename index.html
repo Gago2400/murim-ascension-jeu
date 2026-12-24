@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="d98351c563a8">
+<meta name="murim-build" content="50c69fd16cdf">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2352,6 +2352,10 @@ body:has(#vcour) #net-parler { display: none !important; }
 #h-exp i { height: 16px; }
 #h-exp span { height: 16px; line-height: 16px; font-size: 12px; }
 #h-expg { bottom: calc(19px + var(--sab)); }
+/* [Claude] Grand écran d'ordinateur : le HUD et le bandeau de récit grossissent avec l'écran (--k, posé par
+   uiEchelleAppliquer). `zoom` garde la boîte à la taille de la fenêtre : seuls les contenus grossissent. */
+html[data-grand] #hud { zoom: var(--k, 1); }
+html[data-grand] #story { zoom: var(--k, 1); }
 </style>
 
 <div id="app">
@@ -2419,7 +2423,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="d98351c563a8" aria-label="Identifiant de version">Version générée : d98351c563a8</div>
+      <div class="meta" id="t-build" data-build="50c69fd16cdf" aria-label="Identifiant de version">Version générée : 50c69fd16cdf</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -32056,7 +32060,22 @@ function rectsSeCoupe(a, b, pad) {
   return !!(a && b && a.left < b.right - g && a.right > b.left + g && a.top < b.bottom - g && a.bottom > b.top + g);
 }
 
+
+
+function uiEchelle() {
+  const w = window.innerWidth || 0, h = window.innerHeight || 0;
+  if (w < 1100 || h < 620) return 1;
+  return Math.max(1, Math.min(2, Math.round(Math.min(w / 1280, h / 720) * 20) / 20));
+}
+function uiEchelleAppliquer() {
+  const k = uiEchelle(), d = document.documentElement;
+  if (UI.k === k) return;
+  UI.k = k; d.style.setProperty('--k', String(k));
+  if (k > 1) d.setAttribute('data-grand', ''); else d.removeAttribute('data-grand');
+}
+
 function notesEviteHud() {
+  const K = UI.k || 1; 
   const toasts = document.getElementById('toasts');
   const center = document.getElementById('h-center');
   const banner = document.getElementById('h-banner');
@@ -32081,7 +32100,7 @@ function notesEviteHud() {
       if (rectsSeCoupe(r, c, 2)) bas = Math.max(bas, c.bottom + 8);
     }
     if (bas) {
-      el.style.setProperty('top', Math.round(bas) + 'px', 'important');
+      el.style.setProperty('top', Math.round(bas / K) + 'px', 'important');
       el.style.setProperty('bottom', 'auto', 'important');
     }
     if (centre) {
@@ -32118,8 +32137,8 @@ function notesEviteHud() {
       if (bordD < innerWidth - 4) {
         const jusqua = Math.floor(bordD - r0.left - 18);
         if (jusqua > 120) {
-          el.style.setProperty('max-width', jusqua + 'px', 'important');
-          for (let i = 0; i < kids0.length; i++) kids0[i].style.setProperty('max-width', jusqua + 'px', 'important');
+          el.style.setProperty('max-width', Math.floor(jusqua / K) + 'px', 'important');
+          for (let i = 0; i < kids0.length; i++) kids0[i].style.setProperty('max-width', Math.floor(jusqua / K) + 'px', 'important');
         }
       }
     }
@@ -32128,13 +32147,13 @@ function notesEviteHud() {
     let r2 = el.getBoundingClientRect();
     if (r2.bottom > hero.top + 4 && r2.left < hero.left && rectsSeCoupe(r2, hero, 4)) {
       const maxW = Math.floor(hero.left - r2.left - gap);
-      const cur = parseFloat(el.style.maxWidth) || 1e9;
-      if (maxW > 80 && maxW < cur) el.style.setProperty('max-width', maxW + 'px', 'important');
+      const cur = (parseFloat(el.style.maxWidth) || 1e9) * K;
+      if (maxW > 80 && maxW < cur) el.style.setProperty('max-width', Math.floor(maxW / K) + 'px', 'important');
     }
     r2 = el.getBoundingClientRect();
     if (rectsSeCoupe(r2, hero, 4)) {
       const haut = Math.max(8, hero.top - r2.height - gap);
-      el.style.setProperty('top', Math.round(haut) + 'px', 'important');
+      el.style.setProperty('top', Math.round(haut / K) + 'px', 'important');
       el.style.setProperty('bottom', 'auto', 'important');
       el.style.overflow = 'visible';
       el.style.maxHeight = '';
@@ -34115,6 +34134,7 @@ function crLier() {
   if (window.visualViewport) { visualViewport.addEventListener('resize', clavier); visualViewport.addEventListener('scroll', clavier); }
   setTimeout(() => $('#cr-geste').classList.add('vu'), 7000); 
   addEventListener('resize', () => { CRV.rt = 0; if (!$('#create-screen').hidden) drawPreview(); });
+  uiEchelleAppliquer(); addEventListener('resize', uiEchelleAppliquer);
 }
 
 function crVue(dt) {
