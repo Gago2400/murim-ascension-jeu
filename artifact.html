@@ -2321,6 +2321,21 @@ body:has(#vcour) #net-parler { display: none !important; }
   #b-auto { width: 112px; min-width: 112px; box-sizing: border-box; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
   #roue-btn { right: calc(var(--sar) + 10px + 112px + 8px); }
 }
+/* [Claude] Onglets du menu : les sept tiennent toujours dans la barre. Avant, « Quêtes » et « Options » étaient hors champ
+   de 320 à 375 px de large (défilement horizontal sans indice) et « Options » sur tablette en portrait. */
+@media (max-width: 389px) {
+  #panel[data-onglet] header #tabs button { min-width: 0; }
+  #panel header #tabs button .court { font-size: 9.5px; letter-spacing: -.01em; }
+}
+@media (min-width: 561px) and (max-width: 900px) and (orientation: portrait) {
+  #panel header #tabs button { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 2px 5px; }
+  #panel header #tabs button .nom { font-size: 12.5px; }
+}
+/* [Claude] Ligne d'expérience : 10,5 px dans une bande de 13 px, illisible sur téléphone. */
+#h-exp { height: calc(16px + var(--sab)); }
+#h-exp i { height: 16px; }
+#h-exp span { height: 16px; line-height: 16px; font-size: 12px; }
+#h-expg { bottom: calc(19px + var(--sab)); }
 </style>
 
 <div id="app">
@@ -2388,7 +2403,7 @@ body:has(#vcour) #net-parler { display: none !important; }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="2498b870afa4" aria-label="Identifiant de version">Version générée : 2498b870afa4</div>
+      <div class="meta" id="t-build" data-build="d98351c563a8" aria-label="Identifiant de version">Version générée : d98351c563a8</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
