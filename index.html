@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="4587e626513a">
+<meta name="murim-build" content="e6ec5fd71eed">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1854,7 +1854,7 @@ body:has(#vcour) #net-parler { display: none !important; }
   #minimap { width: 100px; }
   #h-region { font-size: 10.5px; max-width: 88px; }
   #h-region small { font-size: 10.5px; }
-  #h-boss { left: calc(var(--sal) + 216px); right: calc(var(--sar) + 250px); width: auto; } /* [Claude] 250 px : le bouton Auto (right ≤ 168 px + 68 px de large) reste dégagé */
+  #h-boss { left: calc(var(--sal) + 216px); right: calc(var(--sar) + 264px); width: auto; } /* [Claude] 264 px (cadre de la barre compris) : le bouton Auto (right ≤ 168 px + 68 px de large) reste dégagé */
   #h-boss .bn { font-size: 11px; flex-direction: column; align-items: center; }
   #h-boss .bn small { font-size: 10.5px; margin-left: 0; }
   #h-boss .ph { font-size: 10.5px; }
@@ -2375,6 +2375,25 @@ html[data-grand] #story { zoom: var(--k, 1); }
    24 décembre : « PAUME DE QI » barrait « NIVEAU 2 »). Sur grand écran, il suit l'échelle du HUD. */
 body:has(#h-center.lv-moment) #tcri { visibility: hidden; }
 html[data-grand] #tcri { zoom: var(--k, 1); }
+/* [Claude] Journal serré entre le bord et le héros (320 px, combat de boss) : le mot était coupé en « Équipe / ment… ». */
+#hud:not(.prem) #toasts.serre .toast, #toasts.serre .toast { position: relative; padding: 4px 16px 4px 7px; font-size: 11.5px; line-height: 1.2; }
+#hud:not(.prem) #toasts.serre .toast > span:first-child, #toasts.serre .toast > span:first-child { display: block; -webkit-line-clamp: none; max-height: none; overflow: visible; overflow-wrap: break-word; }
+#toasts.serre .toast .toast-x { position: absolute; top: 0; right: 0; margin: 0; }
+/* [Claude] Légendes du HUD : 7,5 px ne se lisait sur aucun écran. Étiquette sombre à cheval sur le bas du cercle, touche du clavier en haut. */
+#actions .act { overflow: visible; }
+#actions .act .nm { bottom: -5px; max-width: none; overflow: visible; font-size: 10px; line-height: 12px; padding: 0 4px; border-radius: 6px; background: rgba(14,10,12,.82); color: #fff8ea; }
+#actions .act .nm, #actions .act .key { z-index: 6; } /* au-dessus de l'anneau d'endurance (z 5) */
+#actions .act.big .nm { bottom: -2px; font-size: 11px; line-height: 13px; }
+#actions .act .key { top: -5px; left: 50%; transform: translateX(-50%); font-size: 10px; line-height: 12px; padding: 0 4px; border-radius: 6px; background: rgba(14,10,12,.82); color: #e8d6ac; }
+#actions .act .lv { font-size: 10px; }
+#h-menu button span { font-size: 10px; }
+@media (min-width: 900px) and (min-height: 600px) {
+  #actions .act .nm { font-size: 12px; line-height: 15px; bottom: -6px; }
+  #actions .act.big .nm { font-size: 13px; line-height: 16px; bottom: 0; }
+  #actions .act .key { font-size: 11px; line-height: 14px; }
+  #h-menu button span { font-size: 11px; bottom: -13px; }
+}
+@media (min-width: 561px) and (max-width: 900px) and (orientation: portrait) { #h-boss { top: calc(var(--sat) + 214px); width: 62vw; } } /* [Claude] tablette : sous le menu, elle mordait sur la vie du joueur et sur Automatique */
 </style>
 
 <div id="app">
@@ -2442,7 +2461,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="4587e626513a" aria-label="Identifiant de version">Version générée : 4587e626513a</div>
+      <div class="meta" id="t-build" data-build="e6ec5fd71eed" aria-label="Identifiant de version">Version générée : e6ec5fd71eed</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -33594,13 +33613,14 @@ function notesEviteHud() {
         }
       }
     }
+    el.classList.remove('serre');
     if (!hero) return;
     const gap = 12;
     let r2 = el.getBoundingClientRect();
     if (r2.bottom > hero.top + 4 && r2.left < hero.left && rectsSeCoupe(r2, hero, 4)) {
-      const maxW = Math.floor(hero.left - r2.left - gap);
+      const maxW = Math.floor((hero.left - r2.left - gap) / 8) * 8; 
       const cur = (parseFloat(el.style.maxWidth) || 1e9) * K;
-      if (maxW > 80 && maxW < cur) el.style.setProperty('max-width', Math.floor(maxW / K) + 'px', 'important');
+      if (maxW > 80 && maxW < cur) { el.style.setProperty('max-width', Math.floor(maxW / K) + 'px', 'important'); if (maxW < 170) el.classList.add('serre'); } 
     }
     r2 = el.getBoundingClientRect();
     if (rectsSeCoupe(r2, hero, 4)) {
@@ -34283,7 +34303,12 @@ function updateHud(dt) {
     if (UI.qt !== qt) { UI.qt = qt; hudEl.style.setProperty('--qt', qt); }
     
     if (qEl && hudEl) {
-      const qbot = Math.ceil(qEl.getBoundingClientRect().bottom - hudEl.getBoundingClientRect().top) + 'px';
+      let bas = qEl.getBoundingClientRect().bottom;
+      
+      
+      const bEl = hEl('#h-boss');
+      if (bEl && !bEl.hidden && innerHeight > innerWidth) { const br = bEl.getBoundingClientRect(); if (br.height > 4 && br.left < innerWidth * 0.3) bas = Math.max(bas, br.bottom); }
+      const qbot = Math.ceil(bas - hudEl.getBoundingClientRect().top) + 'px';
       if (UI.qbot !== qbot) { UI.qbot = qbot; hudEl.style.setProperty('--qbot', qbot); }
     }
     
