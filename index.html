@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="e702faf8363c">
+<meta name="murim-build" content="2e248aad15fa">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2472,7 +2472,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="e702faf8363c" aria-label="Identifiant de version">Version générée : e702faf8363c</div>
+      <div class="meta" id="t-build" data-build="2e248aad15fa" aria-label="Identifiant de version">Version générée : 2e248aad15fa</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -24457,19 +24457,55 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       }
       x.lineTo(LX, y(0)); x.fill();
     }
+    
+    
+    { const q = x.createLinearGradient(0, y(3.4), 0, y(0)); for (const [k, o] of [[0, 0], [0.35, 0.16], [0.6, 0.48], [0.82, 0.84], [1, 1]]) q.addColorStop(k, rgba(hor, o)); x.fillStyle = q; x.fillRect(0, y(3.4), LX, y(0) - y(3.4)); }
     x.fillStyle = hor; x.fillRect(0, y(0), LX, LY);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t;
+  }
+  
+  
+  
+  const LOINTAIN = { m: null, k: '' };
+  function lointainForme(id) {
+    const hor = brumeCine(id, CIEL_REGION[id]), L = CIEL_REGION[id], encre = id === 'abysses' ? '#6a3ab0' : mixHex(mixHex(L.sky, L.ground, 0.55), '#20382e', 0.4);
+    const arbres = { desert: 0, abysses: 0, plaines: 0.35, longwan: 0.4, citadelle: 0.3, domaine: 0.3 }[id], bois = arbres === undefined ? 1 : arbres, cr = id === 'abysses';
+    let g0 = 7 + id.length * 53 + id.charCodeAt(1) * 29; const rnd = () => (g0 = (g0 * 16807) % 2147483647) / 2147483647, ph = Array.from({ length: 12 }, () => rnd() * TAU);
+    const pos = [], cl = [], idx = [], N = 300, A0 = -1.35, A1 = 1.35;
+    for (const [ray, haut, force, q] of [[1.0, 6.4, 0.2, 0], [0.86, 4.0, 0.34, 6]]) {
+      const c = col(mixHex(hor, encre, force)), b0 = pos.length / 3;
+      for (let i = 0; i <= N; i++) {
+        const a = A0 + (A1 - A0) * i / N; let h = 0.5 + 0.28 * Math.sin(a * 5.3 + ph[q]) + 0.16 * Math.sin(a * 11.7 + ph[q + 1]) + 0.08 * Math.sin(a * 23 + ph[q + 2]);
+        if (cr) h = Math.max(0.08, h * 0.5 + 0.7 * Math.max(0, 1 - Math.abs(((a * 7 + ph[q + 3]) % 1 + 1) % 1 - 0.5) * 5));
+        else if (bois) h += bois * (0.12 * Math.abs(Math.sin(a * 41 + ph[q + 3])) + 0.09 * Math.abs(Math.sin(a * 67 + ph[q + 4])) + 0.04 * rnd()); 
+        h = Math.max(0.1, h) * haut;
+        for (const [k, o] of [[-0.12, 0], [0.45, 0.55], [1, 0.92]]) { pos.push(Math.sin(a) * ray, h * k, -Math.cos(a) * ray); cl.push(c.r, c.g, c.b, o); }
+        if (i < N) for (const v of [0, 1]) { const p = b0 + i * 3 + v; idx.push(p, p + 3, p + 1, p + 1, p + 3, p + 4); }
+      }
+    }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(cl, 4)); g.setIndex(idx); return g;
+  }
+  function lointainPoser(id, visible) {
+    if (!LOINTAIN.m) {
+      if (!visible) return;
+      LOINTAIN.m = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: T.DoubleSide }));
+      LOINTAIN.m.name = 'lointain'; LOINTAIN.m.frustumCulled = false; LOINTAIN.m.renderOrder = -20; scn.add(LOINTAIN.m);
+    }
+    const m = LOINTAIN.m; m.visible = visible; if (!visible) return;
+    if (LOINTAIN.k !== id) { LOINTAIN.k = id; m.geometry.dispose(); m.geometry = lointainForme(id); }
+    const R = fog.far * 0.98; m.position.set(cam.position.x, 0, cam.position.z); m.scale.set(R, 1, R); m.material.color.copy(VOUTE.m.material.color);
   }
   function voutePoser() {
     if (!VOUTE.m) {
       VOUTE.m = new T.Mesh(new T.SphereGeometry(40, 48, 8, 0, TAU, 50 * Math.PI / 180, 45 * Math.PI / 180), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, depthWrite: false, depthTest: false, toneMapped: false }));
       VOUTE.m.renderOrder = -30; VOUTE.m.frustumCulled = false; VOUTE.m.name = 'voute'; scn.add(VOUTE.m);
     }
-    const m = VOUTE.m; m.visible = !!vueCine && !themeDonjon(curScene) && !themeSalle(curScene); if (!m.visible || !curScene) return;
+    const m = VOUTE.m; m.visible = !!vueCine && !themeDonjon(curScene) && !themeSalle(curScene); if (!m.visible || !curScene) { lointainPoser('', false); return; }
     const id = CIEL_REGION[curScene.id] ? curScene.id : CIEL_REGION[curScene.region && curScene.region.id] ? curScene.region.id : 'qinghe';
     if (VOUTE.k !== id) { VOUTE.k = id; if (m.material.map) m.material.map.dispose(); m.material.map = voutePeindre(id); m.material.needsUpdate = true; VOUTE.hor = col(brumeCine(id, CIEL_REGION[id])).clone(); } 
     m.position.copy(cam.position); const H = VOUTE.hor, v = (a, b) => Math.min(1.5, a / Math.max(0.004, b));
     m.material.color.setRGB(v(fog.color.r, H.r), v(fog.color.g, H.g), v(fog.color.b, H.b)); 
+    lointainPoser(id, !PROLO.on);
     if (world && VOUTE.id !== world.id) { VOUTE.id = world.id; for (const n of ['ciel', 'horizon']) { const v = world.getObjectByName(n); if (v) v.visible = false; } } 
   }
   function buildCiel(sc, pal, mood, gw, gh, look) {
@@ -31243,7 +31279,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       pxPerM = VH / (2 * d * Math.tan(cam.fov * Math.PI / 360));
       return { tx, tz, gx, gz };
     }
-    if (VOUTE.m) VOUTE.m.visible = false;
+    if (VOUTE.m) VOUTE.m.visible = false; lointainPoser('', false);
     const d = CAM.dist, fogD = CAM.fogD != null ? CAM.fogD : d; fog.near = fogD + 12; fog.far = fogD + 75; cam.position.set(tx, Math.sin(CAM.pitch) * d + 0.8, tz + Math.cos(CAM.pitch) * d);
     cam.lookAt(tx, 0.8, tz);
     sun.position.set(tx - 14, 30, tz + 10); sun.target.position.set(tx, 0, tz); sun.target.updateMatrixWorld();
