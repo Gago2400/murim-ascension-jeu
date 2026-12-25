@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="98681d0e94d2">
+<meta name="murim-build" content="58a873ae396a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2427,7 +2427,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="98681d0e94d2" aria-label="Identifiant de version">Version générée : 98681d0e94d2</div>
+      <div class="meta" id="t-build" data-build="58a873ae396a" aria-label="Identifiant de version">Version générée : 58a873ae396a</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -18443,6 +18443,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   
   const ROUTE_LARG = 58; 
   const ROUTE_UV = 1.72; 
+  const ROUTE_NUIT = { value: 0 }; 
   function roadRibbons(sc) {
     if (sc.type === 'interior' || sc.type === 'dungeon' || !sc.paths || !sc.paths.length) return null;
     
@@ -18518,9 +18519,9 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     mat.onBeforeCompile = (sh) => {
       
       
-      sh.uniforms.tDirt = { value: GROUND_RGB.seche }; sh.uniforms.uTint = { value: tint };
+      sh.uniforms.tDirt = { value: GROUND_RGB.seche }; sh.uniforms.uTint = { value: tint }; sh.uniforms.uNuit = ROUTE_NUIT;
       sh.vertexShader = 'varying vec2 vRW; varying vec2 vRU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vRW = (modelMatrix * vec4(position, 1.0)).xz; vRU = uv;');
-      sh.fragmentShader = 'varying vec2 vRW; varying vec2 vRU; uniform sampler2D tDirt; uniform vec3 uTint;\n'
+      sh.fragmentShader = 'varying vec2 vRW; varying vec2 vRU; uniform sampler2D tDirt; uniform vec3 uTint; uniform float uNuit;\n'
         + 'float rBh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n'
         + 'float rBv(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);\n'
         + '  return mix(mix(rBh(i), rBh(i + vec2(1.0, 0.0)), f.x), mix(rBh(i + vec2(0.0, 1.0)), rBh(i + vec2(1.0, 1.0)), f.x), f.y); }\n'
@@ -18528,10 +18529,15 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         
         '#include <colorspace_fragment>\n { vec3 d = mix(texture2D(tDirt, vRW * 0.42).rgb, texture2D(tDirt, vRW * 0.12 + vec2(2.0, 5.0)).rgb, 0.4);\n'
         + ' float lum = dot(d, vec3(0.299, 0.587, 0.114));\n'
-        + ' d = mix(d, lum * uTint, 0.35) * vec3(1.14, 1.02, 0.84);\n'
-        + ' float a = abs(vRU.y);\n'
-        + ' float orn = smoothstep(0.09, 0.0, abs(a - 0.4)) * (0.75 + 0.25 * sin(vRU.x * 1.7));\n' 
-        + ' d *= (1.0 - orn * 0.18) * (1.0 + smoothstep(0.3, 0.0, a) * 0.1);\n'
+        
+        
+        + ' d = mix(d, lum * uTint, 0.35); lum = dot(d, vec3(0.299, 0.587, 0.114)); d = mix(lum * vec3(1.06, 1.0, 0.9), d * vec3(1.06, 1.0, 0.86), 0.55);\n'
+        + ' float nL = rBv(vRW * 0.33), nM = rBv(vRW * 1.3 + 3.1), nF = rBv(vRW * 7.5); d *= 0.80 + 0.26 * nL + 0.14 * nM;\n'
+        + ' float a = abs(vRU.y), co = a - 0.4 + (nL - 0.5) * 0.10 + (nM - 0.5) * 0.05;\n'
+        + ' float orn = smoothstep(0.10, 0.02, abs(co)) * (0.55 + 0.45 * nM), lev = smoothstep(0.06, 0.0, abs(abs(co) - 0.13));\n'
+        + ' d *= (1.0 - orn * 0.22) * (1.0 + lev * 0.07) * (1.0 + smoothstep(0.70, 0.80, nF) * 0.22 - smoothstep(0.30, 0.18, nF) * 0.14);\n'
+        + ' float rase = smoothstep(0.24, 0.06, a + (nM - 0.5) * 0.22) * smoothstep(0.42, 0.66, rBv(vRW * 2.6 + 9.0));\n'
+        + ' d = mix(d, lum * vec3(0.72, 0.84, 0.34) * (0.7 + 0.6 * nF), rase * 0.62);\n'
         
         
         
@@ -18539,9 +18545,10 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         
         + ' float bord = 0.91 + 0.13 * rBv(vRW * 0.55) - 0.08 * rBv(vRW * 1.9 + 7.3);\n'
         + ' d *= mix(1.0, 0.88, smoothstep(bord - 0.22, bord - 0.02, a));\n'
+        + ' d *= mix(vec3(1.0), vec3(0.3, 0.34, 0.46), uNuit);\n#ifdef TONE_MAPPING\n d = sqrt(murimGrade(d * d));\n#endif\n'
         + ' gl_FragColor = vec4(d, 1.0 - smoothstep(bord - 0.03, bord + 0.06, a)); }');
     };
-    mat.customProgramCacheKey = () => 'route-lisiere3';
+    mat.customProgramCacheKey = () => 'route-lisiere4';
     const m = new T.Mesh(geo, mat);
     m.position.y = 0.03; m.receiveShadow = true; m.renderOrder = -1;
     m.userData.ownGeo = true; m.userData.ownMat = true;
@@ -18549,7 +18556,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   }
   
   
-  const EAU_T = { value: 0 };
+  const EAU_T = { value: 0 }, EAU_CIEL = { value: new T.Color(1, 1, 1) }, EAU_SOL = { value: new T.Color(0, 0, 0) }; 
   const EAU_PILES = { pts: [], u: Array.from({ length: 8 }, () => new T.Vector2(1e6, 1e6)) };
   
   let embouchure = null;
@@ -18570,7 +18577,18 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   float crete = pow(0.5 + 0.5 * sin(vW.x * 0.31 + vW.y * 0.23 + uT * 0.45), 8.0);
   float lavis = smoothstep(0.35, 0.9, sin(vW.x * 0.19 + vW.y * 0.13 + uT * 0.12) * 0.5 + 0.5); // [Claude] grandes nappes plus claires (ciel)
   col += vec3(0.82, 0.93, 0.97) * (reflet * 0.05 + crete * 0.04 + lavis * 0.035);
-  diffuseColor.rgb = col;
+  // [Claude] l'eau reflète le ciel, d'autant plus qu'on la voit de biais, et le soleil bas y accroche des éclats. Des rides
+  // fines inclinent la surface ; elles s'éteignent au loin (sinon elles scintillent). Émis : la lumière ne multiplie pas le reflet.
+  vec3 versW = vec3(vW.x, 0.0, vW.y) - cameraPosition; float loinW = length(versW); versW /= loinW;
+  float ride = 0.06 / (1.0 + loinW * loinW * 0.0016);
+  vec2 pn = vec2(cos(vW.x * 2.3 + vW.y * 1.1 + uT * 1.3) + 0.7 * cos(vW.x * -1.4 + vW.y * 3.1 - uT * 1.1) + 0.6 * cos(vW.x * 5.3 + vW.y * 4.1 + uT * 2.1),
+                 0.6 * cos(vW.x * 1.9 - vW.y * 2.7 + uT * 1.2) + cos(vW.x * 0.9 + vW.y * 3.7 + uT * 1.5) + 0.6 * cos(vW.x * -4.4 + vW.y * 5.7 - uT * 1.9)) * ride;
+  vec3 nW = normalize(vec3(pn.x, 1.0, pn.y));
+  float frW = clamp(0.04 + 1.05 * pow(1.0 - max(dot(-versW, nW), 0.0), 3.6), 0.0, 0.8);
+  vec3 rW = reflect(versW, nW);
+  float eclat = pow(max(dot(rW, normalize(vec3(-17.0, 19.0, -13.0))), 0.0), 70.0);
+  totalEmissiveRadiance += mix(uCielEau, uCielEau * vec3(0.42, 0.66, 0.92), clamp(rW.y * 1.7, 0.0, 1.0)) * frW * 0.62 + uSolEau * eclat * 0.8;
+  diffuseColor.rgb = col * (1.0 - frW);
 `;
   
   const EAU_RIV = `
@@ -18669,7 +18687,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     
     if (m.specular && m.specular.isColor) m.specular.setHex(0);
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uT = EAU_T;
+      sh.uniforms.uT = EAU_T; sh.uniforms.uCielEau = EAU_CIEL; sh.uniforms.uSolEau = EAU_SOL;
       sh.uniforms.uPiles = { value: EAU_PILES.u };
       
       
@@ -18711,14 +18729,14 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           
           + ' transformed.y += ((0.5 + 0.5 * sin(vW.x * 0.66 + vW.y * 0.48 + uT * 0.55)) * 0.028'
           + ' + (0.5 + 0.5 * sin(vW.x * 0.39 - vW.y * 0.57 + uT * 0.33)) * 0.016) * ' + houle + ';');
-      sh.fragmentShader = 'varying vec2 vW;\nvarying vec2 vL;\nvarying float vBord;\nvarying float vMer;\nuniform float uT;\nuniform vec2 uPiles[8];\n'
+      sh.fragmentShader = 'varying vec2 vW;\nvarying vec2 vL;\nvarying float vBord;\nvarying float vMer;\nuniform float uT;\nuniform vec3 uCielEau, uSolEau;\nuniform vec2 uPiles[8];\n'
         + (mode === 'riviere' ? 'uniform float uLar;\nuniform float uSea;\nuniform float uM;\n' : '')
         + (mode === 'mer' ? 'uniform float uM;\nuniform float uCx;\nuniform float uHw;\n' : '')
         + sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', '#include <color_fragment>\n' + EAU_CORPS.replaceAll('SHORE', shore).replaceAll('FOND', fond).replaceAll('TEINTE', teinte));
       m.userData.sh = sh;
     };
     
-    m.customProgramCacheKey = () => 'eau-vive-' + mode + (m.userData.seaY ? '-greve' : '');
+    m.customProgramCacheKey = () => 'eau-ciel-' + mode + (m.userData.seaY ? '-greve' : '');
   }
   
   function eauRecueille(sc) {
@@ -19136,6 +19154,36 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   
   
   
+  
+  function fusionTeinte(parts) {
+    const P0 = [], N0 = [], C0 = [], v = new T.Vector3(), nm = new T.Matrix3();
+    for (const p of parts) {
+      const g0 = geo(p.geo), g = g0.index ? g0.toNonIndexed() : g0, A = g.attributes, c = col(p.c); nm.getNormalMatrix(p.m);
+      for (let i = 0; i < A.position.count; i++) {
+        v.fromBufferAttribute(A.position, i).applyMatrix4(p.m); P0.push(v.x, v.y, v.z);
+        v.fromBufferAttribute(A.normal, i).applyMatrix3(nm).normalize(); N0.push(v.x, v.y, v.z); C0.push(c.r, c.g, c.b);
+      }
+      if (g !== g0) g.dispose();
+    }
+    const o = new T.BufferGeometry();
+    o.setAttribute('position', new T.Float32BufferAttribute(P0, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(N0, 3)); o.setAttribute('color', new T.Float32BufferAttribute(C0, 3));
+    return o;
+  }
+  
+  const LANT_GEO = [null, null], lanterneMat = new T.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, toneMapped: false });
+  function lanterneGeo(k) {
+    if (LANT_GEO[k]) return LANT_GEO[k];
+    const pr = [[0.008, 0], [0.008, -0.12], [0.10, -0.13], [0.11, -0.18], [0.15, -0.19], [0.225, -0.26], [0.255, -0.36], [0.225, -0.46], [0.15, -0.53], [0.11, -0.54], [0.10, -0.59], [0.012, -0.60], [0.022, -0.64], [0.03, -0.86], [0.001, -0.87]];
+    const g = new T.LatheGeometry(pr.map(([x, y]) => new T.Vector2(x, y)), 16), A = g.attributes.position, C = new Float32Array(A.count * 3);
+    const or = col('#c8922e'), bas = col(k ? '#c86a1c' : '#8e1a16'), haut = col(k ? '#ffd98a' : '#ff6a48');
+    for (let i = 0; i < A.count; i++) {
+      const j = i % pr.length, u = Math.floor(i / pr.length), y = -A.getY(i), c = new T.Color();
+      if (j >= 4 && j <= 8) { const e = 1 - Math.abs(y - 0.40) / 0.21; c.copy(bas).lerp(haut, Math.max(0, e) * (u % 2 ? 1 : 0.72)); } 
+      else if (j >= 11) c.copy(bas); else c.copy(or);
+      C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b;
+    }
+    g.setAttribute('color', new T.BufferAttribute(C, 3)); return (LANT_GEO[k] = g);
+  }
   function placeEnseigne(sc, root) {
     const s = sc.safe, yL = s.y + 6, kind = sc.placeEnseigne;
     
@@ -20802,20 +20850,20 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           const prof = (x) => { const f = x < 0 ? -f0 : f1, Lr = L / 2 - f; return Lr <= 0 || !gy ? 0 : -gy * (1 - Math.max(0, Math.min(1, (L / 2 - Math.abs(x)) / Lr))); }; 
           const S = f1 - f0;
           paint = 'wood';
-          put('box', 't', '#6a4a30', (f0 + f1) / 2, -ep / 2, 0, S, ep, B);
-          for (const sz of [-1, 1]) put('box', 't', '#5a3a22', (f0 + f1) / 2, -0.06, sz * (hb - 0.1), S, 0.1, 0.18); 
+          put('box', 't', '#8a6444', (f0 + f1) / 2, -ep / 2, 0, S, ep, B);
+          for (const sz of [-1, 1]) put('box', 't', '#7c5638', (f0 + f1) / 2, -0.06, sz * (hb - 0.1), S, 0.1, 0.18); 
           const nL = Math.max(3, Math.round(S / 0.55));
           
-          for (let i = 0; i < nL; i++) put('box', 't', i % 2 ? '#7a5638' : '#64462e', f0 + (i + 0.5) * S / nL, -0.015, 0, S / nL * 0.92, 0.03, B - 0.08);
+          for (let i = 0; i < nL; i++) put('box', 't', i % 2 ? '#a87c54' : '#93693f', f0 + (i + 0.5) * S / nL, -0.015, 0, S / nL * 0.92, 0.03, B - 0.08);
           
           for (const sz of [-1, 1]) {
             const z = sz * (hb - 0.07), nR = Math.max(2, Math.round(L / 1.6));
-            for (let i = 0; i <= nR; i++) { const x = -L / 2 + L * i / nR; put('box', 't', '#4a3020', x, prof(x) + 0.5, z, 0.12, 1.0, 0.12); }
+            for (let i = 0; i <= nR; i++) { const x = -L / 2 + L * i / nR; put('box', 't', '#7a4a30', x, prof(x) + 0.5, z, 0.12, 1.0, 0.12); }
             for (const [a, b] of [[-L / 2, f0], [f0, f1], [f1, L / 2]]) {
               if (b - a < 0.3) continue;
               const ya = prof(a), yb = prof(b), rz = Math.atan2(yb - ya, b - a), len = Math.hypot(b - a, yb - ya);
-              put('box', 't', '#5a3a26', (a + b) / 2, (ya + yb) / 2 + 0.96, z, len, 0.1, 0.1, 0, 0, rz);
-              put('box', 't', '#5a3a26', (a + b) / 2, (ya + yb) / 2 + 0.52, z, len, 0.08, 0.08, 0, 0, rz);
+              put('box', 't', '#8c5636', (a + b) / 2, (ya + yb) / 2 + 0.96, z, len, 0.1, 0.1, 0, 0, rz);
+              put('box', 't', '#8c5636', (a + b) / 2, (ya + yb) / 2 + 0.52, z, len, 0.08, 0.08, 0, 0, rz);
             }
           }
           paint = 'stone';
@@ -21706,19 +21754,26 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     }
     if (sc.safe && sc.type === 'region' && pal.mood !== 'corrompu' && sc.placeEnseigne) placeEnseigne(sc, root);
     else if (sc.safe && sc.type === 'region' && pal.mood !== 'corrompu' && !(sc.region && sc.region.type === 'transcendante')) {
-      const nL = 8, x0 = sc.safe.x - 120, x1 = sc.safe.x + 120, yL = sc.safe.y + 6;
+      
+      
+      const nL = 8, x0 = sc.safe.x - 120, x1 = sc.safe.x + 120, yL = sc.safe.y + 6, zL = W(yL), H = 3.75;
+      const hc = (t) => H - Math.sin(t * Math.PI) * 0.85, xt = (t) => W(x0 + (x1 - x0) * t), parts = [];
+      const piece = (g, x, y, sx, sy, sz, rz, c) => parts.push({ geo: g, m: new T.Matrix4().compose(new T.Vector3(x, y, zL), new T.Quaternion().setFromEuler(new T.Euler(0, 0, rz)), new T.Vector3(sx, sy, sz)), c });
+      for (const t of [0, 1]) {
+        const x = xt(t) + (t ? 0.25 : -0.25);
+        piece('cyl', x, H / 2 + 0.1, 0.075, H + 0.2, 0.075, 0, '#7a2f26'); piece('cyl', x, 0.14, 0.17, 0.28, 0.17, 0, '#8a8478'); piece('sph', x, H + 0.26, 0.11, 0.12, 0.11, 0, '#d8a53c');
+      }
+      for (let i = 0; i < 24; i++) {
+        const a = i / 24, b = (i + 1) / 24, xa = i ? xt(a) : xt(0) - 0.25, xb = i < 23 ? xt(b) : xt(1) + 0.25, dy = hc(b) - hc(a);
+        piece('cyl', (xa + xb) / 2, (hc(a) + hc(b)) / 2, 0.014, Math.hypot(xb - xa, dy), 0.014, Math.atan2(dy, xb - xa) - Math.PI / 2, '#4a3226');
+      }
+      const corde = new T.Mesh(fusionTeinte(parts), new T.MeshToonMaterial({ color: 0xffffff, vertexColors: true, gradientMap: gradTex }));
+      corde.userData.ownGeo = corde.userData.ownMat = true; corde.castShadow = true; root.add(corde);
       for (let i = 0; i < nL; i++) {
-        const t = i / (nL - 1), x = x0 + (x1 - x0) * t, sag = Math.sin(t * Math.PI), hy = 3.4 - sag * 0.95;
-        const g = group(root, W(x), hy, W(yL));
-        const teinte = i % 2 ? '#ffb14a' : '#e23a32';
-        mesh(g, 'sph', sharedBasic(teinte), 0, 0, 0, 0.15, 0.19, 0.15, 0, 0, 0, false);
-        mesh(g, 'cyl', sharedToon('#2a1c16', 'wood'), 0, 0.15, 0, 0.04, 0.05, 0.04, 0, 0, 0, false);
+        const t = (i + 0.5) / nL, x = x0 + (x1 - x0) * t, g = group(root, W(x), hc(t), zL), teinte = i % 2 ? '#ffb14a' : '#e23a32';
+        const m = new T.Mesh(lanterneGeo(i % 2), lanterneMat); m.castShadow = false; g.add(m);
         lanternes.push({ lamp: g, v: i * 0.7 });
-        if (i % 3 === 1) light(x, yL, hy, teinte, 1.7, true, '#ffb060');
-        if (i < nL - 1) {
-          const t2 = (i + 1) / (nL - 1), x2 = x0 + (x1 - x0) * t2, hy2 = 3.4 - Math.sin(t2 * Math.PI) * 0.95;
-          mesh(root, 'box', sharedToon('#3a2a22', 'wood'), W((x + x2) / 2), (hy + hy2) / 2 + 0.16, W(yL), W(x2 - x), 0.018, 0.018, 0, 0, 0, false);
-        }
+        if (i % 3 === 1) light(x, yL, hc(t) - 0.4, teinte, 1.7, true, '#ffb060');
       }
     }
     poules = [];
@@ -22443,7 +22498,8 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         if (decorCull) {
           let inCam = FRU.intersectsSphere(CSPH);
           
-          if (inCam && vueCine) { const dx = u.S[i * 4] - p.x, dz = u.S[i * 4 + 2] - p.z, q2 = dx * dx + dz * dz, rr = u.S[i * 4 + 3]; if (q2 > 484 && rr * rr < q2 * 0.0009) inCam = false; }
+          if (inCam && vueCine) { const dx = u.S[i * 4] - p.x, dz = u.S[i * 4 + 2] - p.z, q2 = dx * dx + dz * dz, rr = u.S[i * 4 + 3]; if (q2 > 484 && rr * rr < q2 * 0.0009) inCam = false;
+            else if (q2 > fog.far * fog.far * 0.8) inCam = false; } 
           let inSh = false;
           if (!inCam && portee && hero) {
             const dx = CSPH.center.x - W(P.x), dz = CSPH.center.z - W(P.y);
@@ -22787,7 +22843,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         sh.uniforms.tStone = { value: GROUND_RGB[sol[0]] || GROUND_RGB.dalles }; sh.uniforms.uR = uR; sh.uniforms.uH = uH;
         sh.vertexShader = 'varying vec2 vRW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vRW = (modelMatrix * vec4(position, 1.0)).xz;');
         sh.uniforms.uT = EAU_T;
-        if (r.k === 'eau') sh.uniforms.uPiles = { value: EAU_PILES.u };
+        if (r.k === 'eau') { sh.uniforms.uPiles = { value: EAU_PILES.u }; sh.uniforms.uCielEau = EAU_CIEL; sh.uniforms.uSolEau = EAU_SOL; }
         
         const geom = ' vec2 q = vRW - uR.xy; vec2 l = vec2(q.x * uR.z + q.y * uR.w, -q.x * uR.w + q.y * uR.z);\n float e = min(uH.x - abs(l.x), uH.y - abs(l.y));\n';
         const corps = r.k === 'eau' ? geom + EAU_GLSL + ' diffuseColor.a = smoothstep(0.0, 0.5, e);\n'
@@ -22796,10 +22852,10 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           + 'float sBh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n'
           + 'float sBv(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);\n'
           + '  return mix(mix(sBh(i), sBh(i + vec2(1.0, 0.0)), f.x), mix(sBh(i + vec2(0.0, 1.0)), sBh(i + vec2(1.0, 1.0)), f.x), f.y); }\n'
-          + (r.k === 'eau' ? 'uniform vec2 uPiles[8];\nfloat vBord; vec2 vW;\n' : '')
+          + (r.k === 'eau' ? 'uniform vec2 uPiles[8];\nuniform vec3 uCielEau, uSolEau;\nfloat vBord; vec2 vW;\n' : '')
           + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + corps);
       };
-      mat.customProgramCacheKey = () => 'rue-sol6' + knd + (sableForet ? '-sable' : '') + (longwanRue ? '-lw' : '') + (longwanCour ? '-lwc' : '');
+      mat.customProgramCacheKey = () => 'rue-sol7' + knd + (sableForet ? '-sable' : '') + (longwanRue ? '-lw' : '') + (longwanCour ? '-lwc' : '');
       const marge = (knd === 'rue' || knd === 'terre' || knd === 'pierre') ? 0.95 : 0;
       const plate = new T.Mesh(new T.PlaneGeometry(Math.max(0.2, x1 - x0 + marge * 2), Math.max(0.2, z1 - z0 + marge * 2)).rotateX(-Math.PI / 2), mat);
       plate.position.set((x0 + x1) / 2, sol[3] + (r.h || 0), (z0 + z1) / 2); if (rot) plate.rotation.y = -r.ang; plate.receiveShadow = true; plate.renderOrder = r.place ? 0.5 : { cour: -4, terre: -3, sable: -3, neige: -3, jardin: -2, pierre: -1, eau: -1, the: -1, bois: -0.5 }[r.k] || 0; 
@@ -29187,6 +29243,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     } else if (R3.nkPrev > 0.001 && R3.mood) { sun.intensity = R3.sunBase; hemiLamps(); if (R3.fogBase) { fog.color.copy(R3.fogBase); scn.background = R3.fogBase.clone(); } }
     const crypte = curScene && curScene.dungeon === 'crypte_sceau';
     ren.toneMappingExposure = (crypte ? 1.32 : 1.15) * (1 - 0.38 * nk); 
+    ROUTE_NUIT.value = nk;
     for (const gm of groundMats) if (gm.userData.uNuit) gm.userData.uNuit.value = nk; 
     R3.nkPrev = nk;
     
@@ -29305,6 +29362,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     for (const b of bols) b.grain.position.set(b.x + Math.cos(t * 1.2) * 0.06, 0.5 * b.s, b.z + Math.sin(t * 1.2) * 0.04);
     for (const c of bannieres) c.rotation.z = Math.sin(t * 1.8) * 0.18;
     fadeLandmark();
+    EAU_CIEL.value.copy(fog.color); EAU_SOL.value.copy(sun.color).multiplyScalar(Math.min(1.6, sun.intensity * 0.42));
     EAU_T.value = t; 
     eauPilesMaj();
     
@@ -29781,6 +29839,14 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   
   
   VUE.kc = 0; VUE.combat = { recul: 3, elev: 8 * Math.PI / 180, axe: 9 * Math.PI / 180, axeLarge: 14 * Math.PI / 180 };
+  
+  
+  
+  VUE.ks = 0; VUE.sud = { recul: 3, elev: 11 * Math.PI / 180, axe: 11 * Math.PI / 180, axeLarge: 15 * Math.PI / 180, avance: 2.6 };
+  function vueSud(dt) { 
+    const but = clamp((AVA.uy - 0.15) / 0.5, 0, 1); 
+    VUE.ks += (but - VUE.ks) * (1 - Math.exp(-dt * (but > VUE.ks ? 2.6 : 1.1))); 
+  }
   const VANG = { elev: 0, axe: 0 };
   function vueCombat() { 
     if (typeof inSafeZone === 'function' && inSafeZone()) return 0;
@@ -29788,7 +29854,10 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     return P.combatT < 3 || (typeof enemiesNear === 'function' && enemiesNear(12)) ? 1 : 0;
   }
   function vueAngle() {
-    const V = VW >= VH ? VUE.large : VUE; VANG.elev = V.elev + VUE.combat.elev * VUE.kc; VANG.axe = V.axe + (V === VUE ? VUE.combat.axe : VUE.combat.axeLarge) * VUE.kc; return VANG;
+    
+    const V = VW >= VH ? VUE.large : VUE, C = VUE.combat, D = VUE.sud, large = V !== VUE;
+    VANG.elev = V.elev + Math.max(C.elev * VUE.kc, D.elev * VUE.ks);
+    VANG.axe = V.axe + Math.max((large ? C.axeLarge : C.axe) * VUE.kc, (large ? D.axeLarge : D.axe) * VUE.ks); return VANG;
   }
   function vueMaj() {
     const on = vueActive(); if (on === vueCine) return; vueCine = on;
@@ -29804,7 +29873,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   function camTarget() {
     let bd = -1, br = 0;
     for (const e of G.enemies) if (!e.dead && e.isBoss) { const d = Math.max(0, dist(e.x, e.y, P.x, P.y) - e.r) / M; if (d < 22 && (bd < 0 || d < bd)) { bd = d; br = e.r; } }
-    let d = CAM.base + CAM.zoom + (vueCine ? VUE.combat.recul * VUE.kc : 0);
+    let d = CAM.base + CAM.zoom + (vueCine ? Math.max(VUE.combat.recul * VUE.kc, VUE.sud.recul * VUE.ks) : 0);
     if (bd >= 0) d += vueCine ? clamp((bd - 5) * 0.45 + W(br) * 1.1, 1.5, CAM.boss + 4) : clamp((bd - 5) * 0.45, -2.5, CAM.boss);
     if (P.cast && P.cast.id === '__ult') d -= 3;
     return clamp(d, CAM.min, CAM.max);
@@ -29857,6 +29926,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   }
   function stepCamera(dt) {
     dt = dt || 0; vueMaj();
+    if (vueCine) vueSud(dt);
     if (vueCine) VUE.kc += (vueCombat() - VUE.kc) * (1 - Math.exp(-dt * 1.8));
     CAM.dtImage = dt; 
     let b = null, bd = 1e9; for (const e of G.enemies) if (!e.dead && e.isBoss) { const d = dist(e.x, e.y, P.x, P.y); if (d < bd) { bd = d; b = e; } }
@@ -29877,6 +29947,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     } 
     
     if (!b && typeof dialogueFourreau === 'function' && dialogueFourreau()) oy = 110;
+    if (vueCine && !b && !oy) oy = ((VW >= VH ? 0.8 : 0) + VUE.sud.avance * VUE.ks) * M;
     const ko = 1 - Math.exp(-dt * (CAM.intro > 0 ? 3 : 1.6)); CAM.ox += (ox - CAM.ox) * ko; CAM.oy += (oy - CAM.oy) * ko;
     const foc = (typeof storyCam === 'function' && storyCam()) || prologueLieu();
     const play = camTarget() + (CAM.intro > 0 ? 3 : 0);
