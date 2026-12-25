@@ -2411,7 +2411,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="9800ff6a220d" aria-label="Identifiant de version">Version générée : 9800ff6a220d</div>
+      <div class="meta" id="t-build" data-build="98681d0e94d2" aria-label="Identifiant de version">Version générée : 98681d0e94d2</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -17004,7 +17004,21 @@ function R3init(T) {
   const ren = new T.WebGLRenderer({ canvas, antialias: hq0, powerPreference: 'high-performance' });
   
   
-  ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.15;
+  
+  
+  
+  { const K = 'tonemapping_pars_fragment', src = T.ShaderChunk[K];
+    if (!src.includes('murimGrade')) T.ShaderChunk[K] = src.replace(/vec3 CustomToneMapping\( vec3 color \) \{ return color; \}/, `
+vec3 murimGrade( vec3 c ) {
+  float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+  float v = clamp( ( c.g - max( c.r, c.b ) ) * 5.0 / ( l + 0.12 ), 0.0, 1.0 );
+  v *= 1.0 - smoothstep( 0.62, 0.86, c.b / max( c.g, 0.001 ) ); // l'eau et le jade restent bleus
+  c = mix( c, l * vec3( 1.22, 1.16, 0.40 ) + c * vec3( 0.18, 0.14, 0.05 ), v * 0.58 );
+  c *= mix( mix( vec3( 0.88, 0.97, 1.13 ), vec3( 1.04, 1.0, 0.86 ), v ), vec3( 1.07, 1.0, 0.90 ), smoothstep( 0.02, 0.36, l ) );
+  return clamp( mix( c, c * c * ( 3.0 - 2.0 * c ), 0.22 ), 0.0, 1.0 );
+}
+vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping( color ) ); }`); }
+  ren.toneMapping = T.ShaderChunk.tonemapping_pars_fragment.includes('murimGrade') ? T.CustomToneMapping : T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.15;
   ren.shadowMap.type = T.PCFShadowMap; 
   
   
@@ -17881,9 +17895,11 @@ function R3init(T) {
         + ' }\n'
         + ' if (uMode > 0.5) { float hh = dot(photo, vec3(0.299, 0.587, 0.114)); photo *= clamp(1.0 + (dFdx(hh) - dFdy(hh)) * 4.0, 0.9, 1.1); }\n'
         + ' photo *= mix(vec3(1.0), vec3(0.3, 0.34, 0.46), uNuit);\n'
+        
+        + '#ifdef TONE_MAPPING\n photo = sqrt(murimGrade(photo * photo));\n#endif\n'
         + ' if (uMer > 0.5 || water < 0.5) gl_FragColor = vec4(photo, 1.0); }');
     };
-    m.customProgramCacheKey = () => 'sol-cc0k-herbe3-nuit';
+    m.customProgramCacheKey = () => 'sol-cc0k-herbe3-nuit-etalon';
     groundMats.push(m);
     return m;
   }
@@ -17929,7 +17945,7 @@ function R3init(T) {
     
     const ligne = 'vec3 hc = uHero.xyz + vec3(0.0, 0.9, 0.0); vec3 cd = hc - cameraPosition; float cl = length(cd); cd /= max(cl, 0.001);\n'
       + 'float ct = dot(vOccW - cameraPosition, cd); float ld = distance(vOccW, cameraPosition + cd * ct);\n'
-      + 'float cw = uHero.w * clamp(ct / max(cl, 0.001), 0.3, 1.0);\n';
+      + 'float cw = uHero.w * clamp(ct / max(cl, 0.001), 0.85, 1.0);\n'; 
     const monde = ligne + (dessus
       ? 'if (vOccW.y - uHero.y > 1.65 && ct < cl + 1.5 && ld < cw) f = max(f, 1.0 - smoothstep(cw * 0.6, cw, ld));\n'
       : 'if (vOccW.y - uHero.y > 2.5 && ct < cl + 1.5 && ld < cw * 0.72) f = max(f, 1.0 - smoothstep(cw * 0.4, cw * 0.72, ld));\n');
@@ -17969,7 +17985,7 @@ function R3init(T) {
             + '{ vec4 occW = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\noccW = instanceMatrix * occW;\n#endif\n'
             + 'vOccW = (modelMatrix * occW).xyz; }\n');
         const fin = voile
-          ? 'if (f <= 0.01) discard; float ka = mix(1.0, 0.45, f); gl_FragColor.a *= ka; }\n' 
+          ? 'if (f <= 0.01) discard; float ka = mix(1.0, 0.14, f); gl_FragColor.a *= ka; }\n' 
           : 'if (f > 0.01) discard; }\n';
         sh.fragmentShader = 'uniform vec4 uOcc;\nuniform vec4 uHero;\nvarying vec3 vOccW;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', corps + fin);
       };
@@ -18145,7 +18161,8 @@ function R3init(T) {
   });
   biaisSol(footShadowMat);
   
-  const SUN_L = Math.hypot(14, 10), SUN_X = 14 / SUN_L, SUN_Z = -10 / SUN_L, SUN_YAW = Math.atan2(14, -10);
+  
+  const SUN_L = Math.hypot(17, 13), SUN_X = 17 / SUN_L, SUN_Z = 13 / SUN_L, SUN_YAW = Math.atan2(17, 13);
   const BLOBS = [];
   
   
@@ -18181,12 +18198,12 @@ function R3init(T) {
     const rond = Math.abs(rx - rz) < 0.25 * Math.max(rx, rz, 0.2);
     
     const sx = rond ? rx * 0.95 : Math.max(rx, rz) * 0.85;
-    const sz = rond ? rx * 1.2 : Math.max(rx, rz) * 1.15;
+    const sz = rond ? rx * 2.5 : Math.max(rx, rz) * 1.9; 
     const o = new T.Object3D();
     o.position.set(0, 0.04, 0); o.scale.set(sx, 1, sz);
     parent.add(o);
     o.userData.perso = 1; o.userData.rond = rond;
-    o.userData.reach = rond ? Math.max(0.55, rx * 1.35) : Math.max(rx, rz) * 0.65;
+    o.userData.reach = sz * 0.68; 
     BLOBS.push(o); return o;
   }
   
@@ -18227,7 +18244,7 @@ function R3init(T) {
       if (o.userData.ombGen !== OMB.gen) { o.userData.ombGen = OMB.gen; o.visible = ombreContactVisible(o); }
       else if (rejuger && o.visible) o.visible = ombreContactVisible(o);
       o.parent.getWorldQuaternion(Q1); E1.setFromQuaternion(Q1, 'YXZ');
-      const py = E1.y, reach = o.userData.reach * (o.userData.perso ? 0.28 : 1), wx = SUN_X * reach, wz = SUN_Z * reach;
+      const py = E1.y, reach = o.userData.reach, wx = SUN_X * reach, wz = SUN_Z * reach;
       const c = Math.cos(py), s = Math.sin(py);
       o.position.set(c * wx - s * wz, 0.035, s * wx + c * wz);
       o.rotation.set(0, SUN_YAW - py, 0);
@@ -19039,13 +19056,13 @@ function R3init(T) {
     const hx = W(P.x), hz = W(P.y), cle = ((hx / 4) | 0) + ':' + ((hz / 4) | 0);
     if (cle === arbreCle) return;
     arbreCle = cle;
-    const R2 = 18 * 18;
+    const R2 = 26 * 26;
     let n = 0;
     for (const a of ARBRE_OMBRE) {
       const dx = a.x - hx, dz = a.z - hz;
       if (dx * dx + dz * dz > R2) continue;
-      const rx = (a.pin ? 0.26 : 0.4) * a.s, rz = rx * (a.pin ? 1.85 : 1.65);
-      const reach = a.s * (a.pin ? 0.22 : 0.28);
+      const rx = (a.pin ? 0.26 : 0.4) * a.s, rz = rx * (a.pin ? 2.6 : 2.2);
+      const reach = a.s * (a.pin ? 0.5 : 0.55);
       M1.compose(V1.set(a.x + SUN_X * reach, (a.y || 0) + 0.04, a.z + SUN_Z * reach), Q1.setFromEuler(E1.set(0, SUN_YAW, 0)), S1.set(rx, 1, rz));
       arbreIM.setMatrixAt(n++, M1);
     }
@@ -22326,7 +22343,7 @@ function R3init(T) {
         'vVoile = aVoile;\n#include <project_vertex>');
       sh.fragmentShader = 'varying float vVoile;\n' + sh.fragmentShader.replace('#include <dithering_fragment>',
         '{ float k = smoothstep(0.05, 0.42, vVoile); if (k > 0.001) { vec2 p = floor(mod(gl_FragCoord.xy, 4.0)); vec2 q = floor(p * 0.5); vec2 r = mod(p, 2.0);\n'
-        + 'float b = 4.0 * (2.0 * q.x + 3.0 * q.y - 4.0 * q.x * q.y) + (2.0 * r.x + 3.0 * r.y - 4.0 * r.x * r.y); if ((b + 0.5) / 16.0 < k * 0.8) discard; } }\n');
+        + 'float b = 4.0 * (2.0 * q.x + 3.0 * q.y - 4.0 * q.x * q.y) + (2.0 * r.x + 3.0 * r.y - 4.0 * r.x * r.y); if ((b + 0.5) / 16.0 < k * 1.04) discard; } }\n');
     };
     m.customProgramCacheKey = () => 'voile-arbre';
     return m;
@@ -22426,7 +22443,9 @@ function R3init(T) {
       for (let i = 0; i < u.n; i++) {
         CSPH.center.set(u.S[i * 4], u.S[i * 4 + 1], u.S[i * 4 + 2]); CSPH.radius = u.S[i * 4 + 3] + marge;
         if (decorCull) {
-          const inCam = FRU.intersectsSphere(CSPH);
+          let inCam = FRU.intersectsSphere(CSPH);
+          
+          if (inCam && vueCine) { const dx = u.S[i * 4] - p.x, dz = u.S[i * 4 + 2] - p.z, q2 = dx * dx + dz * dz, rr = u.S[i * 4 + 3]; if (q2 > 484 && rr * rr < q2 * 0.0009) inCam = false; }
           let inSh = false;
           if (!inCam && portee && hero) {
             const dx = CSPH.center.x - W(P.x), dz = CSPH.center.z - W(P.y);
@@ -22645,10 +22664,11 @@ function R3init(T) {
     R3.mood = mood; R3.sunBase = sun.intensity; R3.fogBase = jour ? col(fogC) : null; R3.nkPrev = 0;
     const ciel = sc.type === 'region' ? CIEL_REGION[sc.id] : null;
     if (ciel) {
-      const fc = col(ciel.fog); fog.color.copy(fc); scn.background = fc.clone();
+      const fc = col(brumeCine(sc.id, ciel)); fog.color.copy(fc); scn.background = fc.clone(); 
       hemi.color.copy(col(mixHex(ciel.sky, '#fff6ea', 0.22))); hemi.groundColor.copy(col(ciel.ground));
-      R3.hemiBase = ciel.hemi; hemiLamps();
-      sun.color.copy(col(ciel.sun)); sun.intensity = ciel.sunI; R3.sunBase = sun.intensity;
+      
+      R3.hemiBase = ciel.hemi * 0.86; hemiLamps();
+      sun.color.copy(col(mixHex(ciel.sun, '#ffb468', 0.45))); sun.intensity = ciel.sunI * 1.5; R3.sunBase = sun.intensity;
       R3.fogBase = fc;
     }
     if (sc.dungeon === 'crypte_sceau') {
@@ -22936,9 +22956,11 @@ function R3init(T) {
     if (sc.type === 'region' && pal.mood !== 'corrompu') { 
       for (let i = 0; i < (sc.safe ? 4 : isTouch ? 5 : 7); i++) {
         const g = group(world); g.name = 'oiseau';
-        mesh(g, 'sph', sharedToon('#2c2824'), 0, 0, 0, 0.08, 0.045, 0.14);
-        const wl = mesh(g, 'box', sharedToon('#3e3832'), 0, 0, 0.11, 0.22, 0.012, 0.08);
-        const wr = mesh(g, 'box', sharedToon('#3e3832'), 0, 0, -0.11, 0.22, 0.012, 0.08);
+        
+        
+        mesh(g, 'sph', sharedToon('#2c2824'), 0, 0, 0, 0.13, 0.04, 0.045);
+        const wl = mesh(g, 'box', sharedToon('#3e3832'), 0, 0, 0.13, 0.07, 0.01, 0.24);
+        const wr = mesh(g, 'box', sharedToon('#3e3832'), 0, 0, -0.13, 0.07, 0.01, 0.24);
         oiseaux.push({ g, wl, wr, ph: i * 1.6, r: 7 + i * 1.7 });
       }
     }
@@ -23250,6 +23272,51 @@ function R3init(T) {
   
   
   
+  
+  
+  
+  const SOMBRES = { abysses: 1, marecages: 1, foret: 1, col: 1 };
+  const brumeCine = (id, L) => mixHex(L.fog, '#ffe0b0', SOMBRES[id] ? 0.08 : 0.24);
+  const VOUTE = { m: null, k: '', id: 0 };
+  function voutePeindre(id) {
+    
+    const LX = 2048, LY = 512, L = CIEL_REGION[id], c = document.createElement('canvas'); c.width = LX; c.height = LY; const x = c.getContext('2d');
+    const y = (e) => (40 - e) / 45 * LY, doux = SOMBRES[id] ? 0.25 : 1, hor = brumeCine(id, L);
+    const rgba = (h, o) => 'rgba(' + [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(',') + ',' + o + ')';
+    const g = x.createLinearGradient(0, 0, 0, y(0));
+    g.addColorStop(0, mixHex(L.sky, '#2f5f9a', 0.35)); g.addColorStop(0.6, mixHex(L.sky, '#5f93c0', 0.18)); g.addColorStop(0.84, mixHex(L.sky, hor, 0.4)); g.addColorStop(1, hor);
+    x.fillStyle = g; x.fillRect(0, 0, LX, LY);
+    const tour = (f) => { for (const o of [-LX, 0, LX]) { x.save(); x.translate(o, 0); f(); x.restore(); } }; 
+    for (const [w, a] of [[420, 0.42], [150, 0.5]]) tour(() => { const q = x.createRadialGradient(1500, y(3), 0, 1500, y(3), w); q.addColorStop(0, 'rgba(255,214,140,' + a * doux + ')'); q.addColorStop(1, 'rgba(255,200,130,0)'); x.fillStyle = q; x.fillRect(1500 - w, 0, w * 2, LY); });
+    let r = 11 + id.length * 97 + id.charCodeAt(0) * 13; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 60; i++) { const cy = y(5 + rnd() * 16), w = 60 + rnd() * 200, cx = rnd() * LX, h = 2 + rnd() * 7; x.fillStyle = 'rgba(255,246,230,' + (0.05 + rnd() * 0.12) * (0.4 + 0.6 * doux) + ')'; tour(() => { x.beginPath(); x.ellipse(cx, cy, w, h, 0, 0, TAU); x.fill(); }); }
+    
+    const cristal = id === 'abysses', encre = cristal ? '#7a4ac0' : mixHex(mixHex(L.sky, L.ground, 0.4), '#26405a', 0.5);
+    for (const [bas, haut, pas, force] of [[3.6, 7.2, 150, 0.3], [2.2, 4.6, 105, 0.45], [0.9, 2.5, 70, 0.62]]) {
+      const n = Math.round(LX / pas), P = []; for (let i = 0; i < n; i++) P.push([i * pas + rnd() * pas * 0.5, bas + rnd() * (haut - bas), pas * (cristal ? 0.22 : 0.75 + rnd() * 0.8), rnd() * 6]);
+      const q = x.createLinearGradient(0, y(haut), 0, y(0)), t = mixHex(hor, encre, force); q.addColorStop(0, t); q.addColorStop(0.45, rgba(t, 0.85)); q.addColorStop(1, rgba(hor, 0)); x.fillStyle = q;
+      x.beginPath(); x.moveTo(0, y(0));
+      for (let u = 0; u <= LX; u += 3) {
+        let e = 0.25; for (const [c0, h, w, ph] of P) for (const o of [-LX, 0, LX]) { const d = Math.abs(u - c0 - o) / w; if (d < 1) e = Math.max(e, h * (cristal ? 1 - d : Math.pow(1 - d, 1.25) * (1 + 0.09 * Math.sin(d * 17 + ph) + 0.05 * Math.sin(d * 41 + ph)))); }
+        x.lineTo(u, y(e));
+      }
+      x.lineTo(LX, y(0)); x.fill();
+    }
+    x.fillStyle = hor; x.fillRect(0, y(0), LX, LY);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t;
+  }
+  function voutePoser() {
+    if (!VOUTE.m) {
+      VOUTE.m = new T.Mesh(new T.SphereGeometry(40, 48, 8, 0, TAU, 50 * Math.PI / 180, 45 * Math.PI / 180), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, depthWrite: false, depthTest: false, toneMapped: false }));
+      VOUTE.m.renderOrder = -30; VOUTE.m.frustumCulled = false; VOUTE.m.name = 'voute'; scn.add(VOUTE.m);
+    }
+    const m = VOUTE.m; m.visible = !!vueCine; if (!vueCine || !curScene) return;
+    const id = CIEL_REGION[curScene.id] ? curScene.id : CIEL_REGION[curScene.region && curScene.region.id] ? curScene.region.id : 'qinghe';
+    if (VOUTE.k !== id) { VOUTE.k = id; if (m.material.map) m.material.map.dispose(); m.material.map = voutePeindre(id); m.material.needsUpdate = true; VOUTE.hor = col(brumeCine(id, CIEL_REGION[id])).clone(); } 
+    m.position.copy(cam.position); const H = VOUTE.hor, v = (a, b) => Math.min(1.5, a / Math.max(0.004, b));
+    m.material.color.setRGB(v(fog.color.r, H.r), v(fog.color.g, H.g), v(fog.color.b, H.b)); 
+    if (world && VOUTE.id !== world.id) { VOUTE.id = world.id; for (const n of ['ciel', 'horizon']) { const v = world.getObjectByName(n); if (v) v.visible = false; } } 
+  }
   function buildCiel(sc, pal, mood, gw, gh, look) {
     const R = Math.max(gw, gh) * 0.7;
     const geo = new T.SphereGeometry(R, 20, 10);
@@ -27964,14 +28031,14 @@ function R3init(T) {
   
   let statTick = 0, enTick = 0;
   function updateStatics3D(tx, tz) {
-    cam.updateMatrixWorld(); FRM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FRU.setFromProjectionMatrix(FRM);
+    updateFrustum(); 
     statTick++; let anim = 0;
     R3.statics.forEach((o, i) => {
       
       if (o.n && o.n.crowd) {
         if (o.n.dort) { o.root.visible = false; return; }
         const d2c = (W(o.n.x) - tx) ** 2 + (W(o.n.y) - tz) ** 2;
-        if (d2c > 42 * 42) { o.root.visible = false; return; }
+        if (d2c > (vueCine ? 27 * 27 : 42 * 42)) { o.root.visible = false; return; }
         if (!o.md) o.root.visible = true;
         if (o.n.rt && (o.px !== o.n.x || o.py !== o.n.y)) { o.px = o.n.x; o.py = o.n.y; o.root.position.set(W(o.n.x), hSol(o.n.x, o.n.y), W(o.n.y)); }
       }
@@ -27986,8 +28053,8 @@ function R3init(T) {
         if (!o.f) o.root.visible = true; 
         
         
-        const d2 = (cx - tx) ** 2 + (cz - tz) ** 2, low = R3.auto >= 2, far = d2 > (low ? 121 : 256);
-        o.thin = d2 > (low ? 49 : 81);
+        const d2 = (cx - tx) ** 2 + (cz - tz) ** 2, low = R3.auto >= 2, far = d2 > (low ? 100 : vueCine ? 121 : 256);
+        o.thin = d2 > (low ? 49 : vueCine ? 64 : 81);
         if (far !== !!o.far) { o.far = far; for (const q of o.lod || []) q.visible = !far; }
         if (far && (statTick + i) % 4) return;
         anim++;
@@ -29187,7 +29254,9 @@ function R3init(T) {
       const k = oiseaux.k, sp = 0.28 + k * 0.5;
       for (const b of oiseaux) {
         const a = t * sp + b.ph, r = b.r * (1 + k * 1.6);
-        b.g.position.set(ox + Math.cos(a) * r, 6.2 + k * 7 + Math.sin(t * 1.1 + b.ph) * 0.35, oz + Math.sin(a) * r * 0.65);
+        
+        b.g.visible = !(typeof STORY !== 'undefined' && STORY.cur);
+        b.g.position.set(ox + Math.cos(a) * r, 6.2 + k * 7 + Math.sin(t * 1.1 + b.ph) * 0.35, oz - 6 + Math.sin(a) * r * 0.65);
         b.g.rotation.y = -a + Math.PI / 2;
         const flap = Math.sin(t * (9 + k * 7) + b.ph);
         b.wl.rotation.x = flap * 0.7; b.wr.rotation.x = -flap * 0.7;
@@ -29703,6 +29772,31 @@ function R3init(T) {
   
   
   const CAM = { dist: 18, base: 18, zoom: 0, pitch: 47 * Math.PI / 180, fov: 30, min: 13, max: 28, boss: 5 }; 
+  
+  
+  
+  const VUE = { base: 11.5, min: 8, max: 20, boss: 4.5, fov: 36, elev: 29 * Math.PI / 180, axe: 20.5 * Math.PI / 180, fogA: 8, fogB: 40,
+    large: { fov: 40, elev: 25 * Math.PI / 180, axe: 15 * Math.PI / 180 } }; 
+  const VUE0 = { base: CAM.base, min: CAM.min, max: CAM.max, boss: CAM.boss, fov: CAM.fov };
+  R3.vue = VUE; let vueCine = null;
+  function vueActive() { const ty = G.scene && G.scene.type; return ty === 'region' || ty === 'boss'; }
+  
+  
+  VUE.kc = 0; VUE.combat = { recul: 3, elev: 8 * Math.PI / 180, axe: 9 * Math.PI / 180, axeLarge: 14 * Math.PI / 180 };
+  const VANG = { elev: 0, axe: 0 };
+  function vueCombat() { 
+    if (typeof inSafeZone === 'function' && inSafeZone()) return 0;
+    if (G.enemies.some((e) => e.isBoss && !e.dead && dist(e.x, e.y, P.x, P.y) < 22 * M)) return 0.5;
+    return P.combatT < 3 || (typeof enemiesNear === 'function' && enemiesNear(12)) ? 1 : 0;
+  }
+  function vueAngle() {
+    const V = VW >= VH ? VUE.large : VUE; VANG.elev = V.elev + VUE.combat.elev * VUE.kc; VANG.axe = V.axe + (V === VUE ? VUE.combat.axe : VUE.combat.axeLarge) * VUE.kc; return VANG;
+  }
+  function vueMaj() {
+    const on = vueActive(); if (on === vueCine) return; vueCine = on;
+    const V = on ? VUE : VUE0, z = CAM.zoom / CAM.base; Object.assign(CAM, { base: V.base, min: V.min, max: V.max, boss: V.boss, fov: V.fov }); 
+    CAM.zoom = z * V.base; CAM.dist = camTarget(); CAM.fogD = null; lastW = 0; resize();
+  }
   window.addEventListener('wheel', (e) => {
     if (!R3.shown || (e.target && e.target.id !== 'cv' && e.target.id !== 'cv3')) return;
     CAM.zoom = clamp(CAM.zoom + Math.sign(e.deltaY) * 1.5, CAM.min - CAM.base, CAM.max - CAM.base);
@@ -29710,10 +29804,10 @@ function R3init(T) {
   
   
   function camTarget() {
-    let bd = -1;
-    for (const e of G.enemies) if (!e.dead && e.isBoss) { const d = Math.max(0, dist(e.x, e.y, P.x, P.y) - e.r) / M; if (d < 22 && (bd < 0 || d < bd)) bd = d; }
-    let d = CAM.base + CAM.zoom;
-    if (bd >= 0) d += clamp((bd - 5) * 0.45, -2.5, CAM.boss);
+    let bd = -1, br = 0;
+    for (const e of G.enemies) if (!e.dead && e.isBoss) { const d = Math.max(0, dist(e.x, e.y, P.x, P.y) - e.r) / M; if (d < 22 && (bd < 0 || d < bd)) { bd = d; br = e.r; } }
+    let d = CAM.base + CAM.zoom + (vueCine ? VUE.combat.recul * VUE.kc : 0);
+    if (bd >= 0) d += vueCine ? clamp((bd - 5) * 0.45 + W(br) * 1.1, 1.5, CAM.boss + 4) : clamp((bd - 5) * 0.45, -2.5, CAM.boss);
     if (P.cast && P.cast.id === '__ult') d -= 3;
     return clamp(d, CAM.min, CAM.max);
   }
@@ -29764,7 +29858,8 @@ function R3init(T) {
     }
   }
   function stepCamera(dt) {
-    dt = dt || 0;
+    dt = dt || 0; vueMaj();
+    if (vueCine) VUE.kc += (vueCombat() - VUE.kc) * (1 - Math.exp(-dt * 1.8));
     CAM.dtImage = dt; 
     let b = null, bd = 1e9; for (const e of G.enemies) if (!e.dead && e.isBoss) { const d = dist(e.x, e.y, P.x, P.y); if (d < bd) { bd = d; b = e; } }
     if (b && b !== CAM.introB && bd < 30 * M) { CAM.introB = b; CAM.intro = S.settings.shake === false ? 0 : 1.6; }
@@ -29779,6 +29874,8 @@ function R3init(T) {
       const lx = (CAM.intro > 0 ? Math.max(hw, 3) : Math.max(0, hw - 1.6)) * M;
       const ly = (CAM.intro > 0 ? 7 : por ? (cry ? 8.5 : 5) : 2.6) * M;
       ox = clamp((b.x - P.x) * w, -lx, lx); oy = clamp((b.y - P.y) * w, -ly, ly);
+      
+      if (vueCine) { const l2 = Math.max(0, hw - 1.3) * M; ox = clamp(ox, -l2, l2); oy = clamp(oy, -1.6 * M, 1.4 * M); }
     } 
     
     if (!b && typeof dialogueFourreau === 'function' && dialogueFourreau()) oy = 110;
@@ -29791,11 +29888,11 @@ function R3init(T) {
     if (foc && P) {
       const sep = Math.hypot(foc.x - P.x, foc.y - P.y) / M;
       
-      const bas = typeof dialogueFourreau === 'function' && dialogueFourreau() ? 16 : 9.5;
-      want = clamp(Math.max(sep * 0.55 + 6.2, bas), bas, play);
+      const kv = CAM.base / 18, bas = Math.min(play, (typeof dialogueFourreau === 'function' && dialogueFourreau() ? 16 : 9.5) * kv);
+      want = clamp(Math.max(sep * 0.55 + 6.2 * kv, bas), bas, play);
     }
     
-    if (typeof STORY !== 'undefined' && STORY.cur && STORY.cur.id === 'prologue') want = clamp(Math.min(want, 14), 12, 15);
+    if (typeof STORY !== 'undefined' && STORY.cur && STORY.cur.id === 'prologue') want = clamp(Math.min(want, 14), 12, 15) * CAM.base / 18;
     const k = 1 - Math.exp(-dt * (foc ? 2.6 : (P.cast && P.cast.id === '__ult' ? 5 : 2.2))); CAM.dist += (want - CAM.dist) * k;
     avanceCamera(dt);
   }
@@ -29805,7 +29902,7 @@ function R3init(T) {
     if (VW === lastW && VH === lastH) return;
     lastW = VW; lastH = VH; ren.setSize(VW, VH, false);
     const asp = VW / Math.max(1, VH); cam.aspect = asp;
-    cam.fov = asp >= 1 ? CAM.fov : Math.min(62, 2 * Math.atan(Math.tan(CAM.fov / 2 * Math.PI / 180) / asp) * 180 / Math.PI * 0.82);
+    cam.fov = asp >= 1 ? (vueCine ? VUE.large.fov : CAM.fov) : Math.min(62, 2 * Math.atan(Math.tan(CAM.fov / 2 * Math.PI / 180) / asp) * 180 / Math.PI * 0.82);
     cam.updateProjectionMatrix();
   }
   
@@ -29883,6 +29980,17 @@ function R3init(T) {
     }
     if (cam.userData.crypte) { cam.userData.crypte = 0; ren.toneMappingExposure = 1.15; lastW = 0; resize(); }
     
+    if (vueCine) {
+      const d = CAM.dist, fogD = CAM.fogD != null ? CAM.fogD : d, A = vueAngle(), h = Math.cos(A.elev) * d;
+      fog.near = fogD + VUE.fogA; fog.far = fogD + VUE.fogB;
+      cam.position.set(tx, Math.sin(A.elev) * d + 0.9, tz + h); cam.lookAt(tx, cam.position.y - Math.tan(A.axe) * h, tz);
+      voutePoser();
+      
+      sun.position.set(tx - 17, 21, tz - 13); sun.target.position.set(tx, 0, tz); sun.target.updateMatrixWorld();
+      pxPerM = VH / (2 * d * Math.tan(cam.fov * Math.PI / 360));
+      return { tx, tz, gx, gz };
+    }
+    if (VOUTE.m) VOUTE.m.visible = false;
     const d = CAM.dist, fogD = CAM.fogD != null ? CAM.fogD : d; fog.near = fogD + 12; fog.far = fogD + 75; cam.position.set(tx, Math.sin(CAM.pitch) * d + 0.8, tz + Math.cos(CAM.pitch) * d);
     cam.lookAt(tx, 0.8, tz);
     sun.position.set(tx - 14, 30, tz + 10); sun.target.position.set(tx, 0, tz); sun.target.updateMatrixWorld();
@@ -29892,7 +30000,12 @@ function R3init(T) {
   
   
   const FSPH = new T.Sphere(); 
-  function updateFrustum() { cam.updateMatrixWorld(); FRM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FRU.setFromProjectionMatrix(FRM); }
+  function updateFrustum() { cam.updateMatrixWorld(); FRM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FRU.setFromProjectionMatrix(FRM);
+    
+    
+    if (vueCine) { const q = FRU.planes[4]; cam.getWorldDirection(PV3L); q.normal.copy(PV3L).negate(); q.constant = PV3L.dot(cam.position) + fog.far * 0.9; }
+  }
+  const PV3L = new T.Vector3();
   function inView(x, z, r) { FSPH.center.set(x, r * 0.5, z); FSPH.radius = r; return FRU.intersectsSphere(FSPH); }
   const PV3 = new T.Vector3();
   function project(xpx, h, ypx) {
