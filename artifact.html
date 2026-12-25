@@ -2426,7 +2426,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="10126c7f0297" aria-label="Identifiant de version">Version générée : 10126c7f0297</div>
+      <div class="meta" id="t-build" data-build="4587e626513a" aria-label="Identifiant de version">Version générée : 4587e626513a</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -5189,7 +5189,7 @@ const MONSTRE_LOOK = {
   demon_mineur: { m: 'demon', acc: ['cornes'], armure: true, oeil: 0.28, qi: '#6a1830' }, demon_vide: { m: 'demon_bleu', acc: ['cornes'], armure: true, oeil: 0.22, qi: '#2a1848' },
   
   
-  loup_alpha: { m: 'loup_alpha' }, kraken: { m: 'calmar' }, golem_pierre: { m: 'golem', s: 0.74 },
+  loup_alpha: { m: 'loup_mutant', s: 1.0 }, kraken: { m: 'calmar' }, golem_pierre: { m: 'golem', s: 0.74 },
   serpent_jade: { m: 'serpent', s: 1.11, acc: ['crete'] }, golem_ancien: { m: 'golem_roche', s: 0.68 },
   gardien_foret: { m: 'sylve', s: 0.62, acc: ['couronne'] }, spectre_ancien: { m: 'spectre', s: 0.63 }, forge_garde: { m: 'golem', s: 0.66, acc: ['flammes'] },
   demon_sang: { m: 'demon', s: 0.67, acc: ['cornes', 'flammes'], armure: true, oeil: 0.35 }, empereur_fantome: { m: 'spectre', s: 0.64, acc: ['couronne'] },
@@ -14900,7 +14900,7 @@ function arbresMu(T, rampe, bandes) {
         const k = Math.min(5, Math.floor(y / 0.155)), b = ax[Math.max(1, k)], c = V(b[0] + Math.cos(a) * po, y, b[2] + Math.sin(a) * po);
         if (po) tube(tr, [[b[0], y - 0.09, b[2], 0.020], [(b[0] + c.x) / 2, y - 0.055, (b[2] + c.z) / 2, 0.015], [c.x, y - 0.015, c.z, 0.008]], 4, '#54392c', '#5e4032');
         const R = V(r, r * 0.30, r * 0.92);
-        masse(fe, c, R, 1, 0.72, rnd); cartes(fe, c, R, 26, r * 0.80, rnd, 0.6); masse(lo, c, R.clone().multiplyScalar(1.06), 0, 1, rnd, 1.7);
+        masse(fe, c, R, 1, 0.72, rnd); cartes(fe, c, R, 26, r * 0.80, rnd, 0.6); masse(lo, c, R.clone().multiplyScalar(0.92), 0, 1, rnd, 1.7); cartes(lo, c, R, 7, r * 1.35, rnd, 0.5); 
       }
       return { tr, fe, lo };
     },
@@ -14914,7 +14914,7 @@ function arbresMu(T, rampe, bandes) {
       for (const [y, a, po, r] of B) {
         const c = V(Math.cos(a) * po, y, Math.sin(a) * po), R = V(r, r * (fl ? 0.62 : 0.80), r);
         tube(tr, [[0.01, y * 0.52, 0, 0.022], [c.x * 0.6, y * 0.82, c.z * 0.6, 0.015], [c.x, y, c.z, 0.007]], 4, fl ? '#4e3430' : '#5c4732', fl ? '#5e3e38' : '#6a523a');
-        masse(fe, c, R, 1, 0.74, rnd, 1.15); cartes(fe, c, R, 30, r * 0.95, rnd, 0.25); masse(lo, c, R.clone().multiplyScalar(1.05), 0, 1, rnd, 1.7);
+        masse(fe, c, R, 1, 0.74, rnd, 1.15); cartes(fe, c, R, 30, r * 0.95, rnd, 0.25); masse(lo, c, R.clone().multiplyScalar(0.90), 0, 1, rnd, 1.7); cartes(lo, c, R, 8, r * 1.45, rnd, 0.25);
       }
       return { tr, fe, lo };
     },
@@ -14952,7 +14952,7 @@ function arbresMu(T, rampe, bandes) {
     const tr = sac(), fe = sac(), lo = sac(), rnd = graine(63);
     tube(tr, [[0, -0.03, 0, 0.05], [0.02, 0.16, 0, 0.035], [0, 0.34, 0, 0.012]], 4, '#40342a', '#5c4732');
     for (const [x, y, z, r] of [[0, 0.40, 0, 0.36], [0.34, 0.24, 0.12, 0.27], [-0.30, 0.25, -0.14, 0.29], [-0.10, 0.22, 0.32, 0.25], [0.10, 0.26, -0.32, 0.26]]) {
-      const c = V(x, y, z), R = V(r, r * 0.82, r); masse(fe, c, R, 1, 0.74, rnd, 1.1); cartes(fe, c, R, 22, r * 0.95, rnd, 0.35); masse(lo, c, R.clone().multiplyScalar(1.05), 0, 1, rnd, 1.7);
+      const c = V(x, y, z), R = V(r, r * 0.82, r); masse(fe, c, R, 1, 0.74, rnd, 1.1); cartes(fe, c, R, 22, r * 0.95, rnd, 0.35); masse(lo, c, R.clone().multiplyScalar(0.90), 0, 1, rnd, 1.7); cartes(lo, c, R, 8, r * 1.45, rnd, 0.25);
     }
     return { tr, fe, lo };
   };
@@ -15027,6 +15027,195 @@ function arbresMu(T, rampe, bandes) {
 
 
 
+const BETES_MU = {
+  fantome: { f: 'spectre', haut: 2.0, t: 'saule', alpha: 0.86, coiffe: 'cheveux' }, spectre_brume: { f: 'spectre', haut: 2.1, t: 'brume', alpha: 0.86, coiffe: 'douli' }, ombre: { f: 'spectre', haut: 2.0, t: 'ombre', alpha: 0.92, coiffe: 'capuche' },
+  sentinelle: { f: 'spectre', haut: 2.2, t: 'jadeclair', alpha: 0.9, coiffe: 'casque' }, esprit_nuage: { f: 'spectre', haut: 2.0, t: 'nuage', alpha: 0.86, coiffe: 'cheveux' }, esprit_primordial: { f: 'spectre', haut: 2.3, t: 'primordial', alpha: 0.88, coiffe: 'capuche' }, fantome_imperial: { f: 'spectre', haut: 2.3, t: 'imperial', alpha: 0.9, coiffe: 'couronne' },
+  ours: { f: 'fauve', haut: 1.55, t: 'ours', esp: 'ours', base: 1.13 }, tigre: { f: 'fauve', haut: 1.35, t: 'tigre', esp: 'tigre', base: 1.23 }, renard: { f: 'fauve', haut: 1.45, t: 'renard', esp: 'renard', base: 1.5 },
+  singe: { f: 'singe', haut: 1.35, t: 'singe', base: 1.5 }, crabe: { f: 'crabe', haut: 0.8, t: 'crabe', base: 0.72 }, aigle: { f: 'oiseau', haut: 1.35, t: 'aigle', base: 1.22 }, grue: { f: 'oiseau', haut: 1.9, t: 'grue', base: 1.95, grue: 1 },
+  chauve: { f: 'chauve', haut: 1.25, t: 'chauve', base: 1.35 }, ver: { f: 'ver', haut: 2.0, t: 'ver', base: 1.75 }, salamandre: { f: 'lezard', haut: 0.8, t: 'lave', base: 0.72 }, hydre: { f: 'cobra', haut: 1.9, t: 'marais', base: 1.88, tetes: 1 },
+  creeper: { f: 'plante', haut: 1.3, t: 'plante', base: 1.15 }, arbre: { f: 'ancetre', haut: 2.6, t: 'bois' }, horreur: { f: 'kraken', haut: 1.9, t: 'gouffre' }, demon_vide: { f: 'demon', haut: 2.4, t: 'neant' }, wyverne: { f: 'dragon', haut: 2.3, t: 'bronzevert', base: 2.25, ailes: 1 },
+  tortue: { f: 'tortue', haut: 4.3, t: 'tortue', base: 2.42 },
+};
+
+const BETES_TONS = {
+  saule: { a: '#a8c4a0', b: '#5c7c66', c: '#eef2dc', v: '#2c3a34', l: '#c8ff9a' }, brume: { a: '#c4d0d4', b: '#7c8c94', c: '#f2f4ee', v: '#8a7450', l: '#9fe8ff' }, ombre: { a: '#3a3048', b: '#1c1628', c: '#d8d0dc', v: '#140f1c', l: '#c060ff' }, jadeclair: { a: '#86b8a4', b: '#42705f', c: '#dcc890', v: '#2c4c44', l: '#8fffd8' },
+  nuage: { a: '#e4e8f0', b: '#94a4c0', c: '#fbf8ee', v: '#58688c', l: '#8fc4ff' }, primordial: { a: '#e8c8cc', b: '#a06c88', c: '#fff4e6', v: '#6c2c54', l: '#ff7ac0' }, imperial: { a: '#c89a3c', b: '#7c2c1e', c: '#f6e6bc', v: '#e0b83c', l: '#ffcf5a' },
+  ours: { a: '#6e4a30', b: '#3c281c', c: '#a88058', v: '#241812', l: '#ffc45a' }, tigre: { a: '#d08034', b: '#2a1a14', c: '#f2e4cc', v: '#1c120e', l: '#ffe45a' }, renard: { a: '#e6ecf4', b: '#9cb0cc', c: '#ffffff', v: '#7ec4e8', l: '#7ee8ff' }, singe: { a: '#8a5a34', b: '#4e3020', c: '#e0b890', v: '#d8a860', l: '#ffd25a' },
+  crabe: { a: '#c04a2c', b: '#7c2a1c', c: '#f0c8a0', v: '#e88850', l: '#ffe06a' }, aigle: { a: '#6a4830', b: '#38261a', c: '#f4ecdc', v: '#e0a030', l: '#ffc83a' }, grue: { a: '#f4f2ea', b: '#26262c', c: '#fffdf6', v: '#c8302a', l: '#ffd24a' }, chauve: { a: '#54405c', b: '#2c2034', c: '#8a6a88', v: '#6e4a70', l: '#ff5a6a' },
+  ver: { a: '#c89a60', b: '#8a6238', c: '#ecd0a0', v: '#a04a3a', l: '#ff8a4a' }, lave: { a: '#b83a20', b: '#4c1a16', c: '#f0a050', v: '#ff7a24', l: '#ffc040' }, marais: { a: '#5c7a48', b: '#2e4430', c: '#d0c890', v: '#8aa04c', l: '#ff5a4a' }, plante: { a: '#4e8a3a', b: '#2a5426', c: '#e8dca0', v: '#c03a5a', l: '#d8ff5a' },
+  gouffre: { a: '#4a2a68', b: '#24143a', c: '#b890d0', v: '#6a3a90', l: '#ff6ae0' }, neant: { a: '#3c3260', b: '#1c1634', c: '#c0b4d8', v: '#120e22', l: '#b070ff' }, bronzevert: { a: '#5e7c50', b: '#2e4030', c: '#d8bc70', v: '#c07a30', l: '#ffb84a' }, tortue: { a: '#4c6450', b: '#28382e', c: '#c4b488', v: '#6a8a5a', l: '#7cf0d0' },
+};
+
+const BETES_ECHINES = { ver: [[0.86, 1.36, 0], [0.62, 1.56, 0], [0.26, 1.56, 0], [0.02, 1.24, 0], [-0.10, 0.78, 0], [-0.16, 0.30, 0], [-0.18, -0.12, 0]] };
+
+function betesMu(T, F, piece, hz) {
+  const TAU2 = Math.PI * 2, neuf = () => { const R = {}; return [R, (n, x, y, z) => (R[n] = [piece(), piece(), x, y, z])]; };
+  
+  F.spectre = (t, d) => {
+    const [R, P] = neuf(), [c, l] = P('corps', 0, 0, 0);
+    c.tube([[-0.02, 0.42, 0, 0.30], [0.0, 0.66, 0, 0.27], [0.0, 0.92, 0, 0.19], [0.0, 1.16, 0, 0.175], [-0.02, 1.36, 0, 0.21], [-0.02, 1.48, 0, 0.13], [0.0, 1.56, 0, 0.06]], 12, t.a, t.a, t.a);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU2, g = 0.34 + 0.26 * hz(i, 3, 1, 5); c.plume([[Math.cos(a) * 0.26, 0.60, Math.sin(a) * 0.26], [Math.cos(a) * 0.36, 0.44, Math.sin(a) * 0.36], [Math.cos(a) * 0.36 - 0.10, 0.62 - g, Math.sin(a) * 0.36], [Math.cos(a) * 0.30 - 0.24, 0.50 - g, Math.sin(a) * 0.32]], 0.19, i % 2 ? t.a : t.b, t.b, [-Math.sin(a), 0, Math.cos(a)]); }
+    c.cyl(0.0, 0.98, 0, 0.195, 0.11, t.v, 0, 0, 0, 12, 0.96); for (const s of [-1, 1]) c.plume([[0.17, 1.42, s * 0.12], [0.20, 1.20, s * 0.03], [0.20, 1.02, -s * 0.02]], 0.09, t.c, t.c, [0, 0.3, 1]).plume([[0.19, 0.96, s * 0.04], [0.26, 0.70, s * 0.07], [0.22, 0.40, s * 0.09]], 0.07, t.v, t.b, [0, 0, 1]);
+    c.roc(0.02, 1.70, 0, 0.125, 0.155, 0.115, t.v, 1, 0, 0, 0, 2).roc(0.075, 1.685, 0, 0.082, 0.135, 0.098, t.c, 2, 0, 0, 0, 2); 
+    for (const s of [-1, 1]) { l.bloc(0.150, 1.712, s * 0.040, 0.02, 0.020, 0.046, t.l, 0.8, 0.30 * s); c.bloc(0.150, 1.752, s * 0.042, 0.018, 0.012, 0.05, t.v, 1, 0.45 * s); } c.bloc(0.150, 1.625, 0, 0.018, 0.010, 0.05, t.v);
+    const meches = (n, ouv, g, col) => { for (let i = 0; i < n; i++) { const a = -ouv + i / (n - 1) * ouv * 2; c.plume([[-Math.cos(a) * 0.06, 1.80, Math.sin(a) * 0.09], [-Math.cos(a) * 0.14, 1.62, Math.sin(a) * 0.15], [-Math.cos(a) * 0.18 - 0.05, 1.62 - g * 0.55, Math.sin(a) * 0.18], [-Math.cos(a) * 0.20 - 0.18, 1.62 - g * (0.85 + 0.2 * hz(i, 2, 2, 2)), Math.sin(a) * 0.17]], 0.10, col, col, [-Math.sin(a) * 0.3, 0, 1]); } };
+    if (d.coiffe === 'cheveux') { meches(11, 1.9, 0.95, t.v); c.roc(0.0, 1.80, 0, 0.125, 0.085, 0.125, t.v, 3, 0, 0, 0, 2); }
+    if (d.coiffe === 'douli') { meches(7, 1.2, 0.6, t.b); c.cone(0, 1.885, 0, 0.34, 0.19, t.v, 0, 0, 0, 14).cyl(0, 1.795, 0, 0.345, 0.014, t.b, 0, 0, 0, 14); for (let i = 0; i < 9; i++) { const a = 0.9 + i / 8 * 4.5; c.plume([[Math.cos(a) * 0.32, 1.79, Math.sin(a) * 0.32], [Math.cos(a) * 0.33, 1.60, Math.sin(a) * 0.33], [Math.cos(a) * 0.31 - 0.04, 1.40, Math.sin(a) * 0.31]], 0.20, t.c, t.a, [-Math.sin(a), 0, Math.cos(a)]); } }
+    if (d.coiffe === 'capuche') { c.roc(-0.035, 1.735, 0, 0.165, 0.205, 0.155, t.a, 4, 0, 0, 0.15, 2).cone(-0.14, 1.90, 0, 0.10, 0.26, t.a, 0, 0, 0.9, 8); meches(5, 0.9, 0.7, t.b); for (const s of [-1, 1]) c.plume([[0.06, 1.88, s * 0.09], [0.10, 1.72, s * 0.135], [0.06, 1.55, s * 0.12]], 0.07, t.b, t.a, [1, 0, 0.4 * s]); }
+    if (d.coiffe === 'casque') { c.roc(-0.005, 1.785, 0, 0.145, 0.115, 0.135, t.b, 5, 0, 0, 0, 2).cyl(0, 1.755, 0, 0.150, 0.03, t.c, 0, 0, 0, 12).cone(0, 1.96, 0, 0.030, 0.20, t.c, 0, 0, 0, 6); l.roc(0, 2.07, 0, 0.034, 0.05, 0.034, t.l, 6, 0, 0, 0, 1); for (const s of [-1, 1]) { c.bloc(-0.02, 1.68, s * 0.135, 0.13, 0.17, 0.02, t.b, 0.9, 0.2 * s); for (let i = 0; i < 3; i++) c.bloc(0, 1.46 - i * 0.075, s * (0.24 + i * 0.035), 0.24 - i * 0.02, 0.085, 0.13, i % 2 ? t.c : t.b, 0.85, 0.5 * s); } c.bloc(0.18, 1.24, 0, 0.05, 0.26, 0.24, t.c, 0.9); l.bloc(0.21, 1.25, 0, 0.02, 0.09, 0.09, t.l, 1, 0.78); }
+    if (d.coiffe === 'couronne') { meches(9, 1.7, 0.9, '#2a1812'); c.bloc(0, 1.875, 0, 0.13, 0.09, 0.15, t.v, 1.1).bloc(0.02, 1.945, 0, 0.36, 0.022, 0.21, t.v); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) l.bloc(s * 0.17 + 0.02, 1.895 - 0.035, (i - 2) * 0.042, 0.010, 0.085, 0.012, t.l); for (const s of [-1, 1]) c.bloc(0, 1.47, s * 0.24, 0.24, 0.05, 0.20, t.v, 0.9, 0.25 * s); }
+    for (const s of [-1, 1]) { 
+      const [a] = P(s < 0 ? 'brasG' : 'brasD', 0, 1.42, s * 0.19); a.tube([[0, 0, 0, 0.085], [0.05, -0.16, s * 0.10, 0.085], [0.20, -0.26, s * 0.13, 0.105], [0.40, -0.27, s * 0.11, 0.15], [0.44, -0.27, s * 0.11, 0.14]], 9, t.a, t.b, t.a);
+      for (let i = 0; i < 4; i++) a.plume([[0.30 + i * 0.04, -0.34, s * 0.12], [0.30 + i * 0.035, -0.54 - i * 0.03, s * 0.13], [0.20 + i * 0.03, -0.78 - i * 0.05, s * 0.14]], 0.12, i % 2 ? t.a : t.b, t.b, [1, 0, 0.2]);
+      a.roc(0.50, -0.25, s * 0.10, 0.055, 0.035, 0.05, t.c, 7); for (let i = 0; i < 4; i++) a.tube([[0.52, -0.25, s * 0.10 + (i - 1.5) * 0.026, 0.014], [0.60, -0.24, s * 0.10 + (i - 1.5) * 0.040, 0.011], [0.67, -0.31, s * 0.10 + (i - 1.5) * 0.045, 0.002]], 4, t.c); }
+    return R;
+  };
+  
+  F.fauve = (t, d) => {
+    const [R, P] = neuf(), [c, l] = P('corps', 0, 0, 0), ours = d.esp === 'ours', tigre = d.esp === 'tigre', k = ours ? 1.32 : tigre ? 1 : 0.70, y = ours ? 0.70 : tigre ? 0.72 : 0.60;
+    c.tube([[-0.66, y + 0.02, 0, 0.09 * k], [-0.56, y + 0.03, 0, 0.19 * k], [-0.34, y + 0.02, 0, 0.225 * k], [-0.04, y, 0, 0.205 * k], [0.26, y + (ours ? 0.08 : 0.02), 0, 0.245 * k], [0.46, y + (ours ? 0.10 : 0.06), 0, 0.20 * k], [0.62, y + 0.12, 0, 0.135 * k], [0.74, y + 0.18, 0, 0.11 * k]], 12, t.a, t.c, tigre ? t.a : t.b);
+    if (tigre) for (let i = 0; i < 9; i++) { const x = -0.56 + i * 0.125; for (const s of [-1, 1]) c.plume([[x, y + 0.235, s * 0.03], [x + 0.03, y + 0.16, s * 0.185], [x - 0.01, y + 0.0, s * 0.245]], 0.055, t.v, t.v, [1, 0, 0]); }
+    
+    for (let i = 0; i < (tigre ? 8 : 26); i++) { const u = (i % 13) / 13, s = i % 2 ? 1 : -1, a = 0.25 + 0.9 * hz(i, 1, 4, 2), r = 0.225 * k; if (!tigre) c.plume([[0.50 - u * 1.0, y + Math.cos(a) * r, s * Math.sin(a) * r], [0.40 - u * 1.0, y + Math.cos(a) * r * 1.16, s * Math.sin(a) * r * 1.12], [0.26 - u * 1.0, y + Math.cos(a) * r * 1.08, s * Math.sin(a) * r * 1.10]], 0.12 * k, t.a, i % 2 ? t.c : t.a, [0, -Math.sin(a), s * Math.cos(a)]); else c.plume([[0.60, y + 0.02 - i * 0.02, (i - 3.5) * 0.04], [0.64, y - 0.10, (i - 3.5) * 0.045], [0.58, y - 0.20, (i - 3.5) * 0.04]], 0.07, t.c, t.c, [0, 0, 1]); }
+    const hy = y + (ours ? 0.20 : 0.30), [h, hl] = P('tete', 0.78, hy, 0), q = ours ? 1.25 : tigre ? 1.08 : 0.78;
+    h.roc(0.02, 0.02, 0, 0.165 * q, 0.15 * q, 0.165 * q, t.a, 11, 0, 0, 0, 2).tube([[0.08 * q, 0.0, 0, 0.115 * q], [0.20 * q, -0.03, 0, (ours ? 0.085 : tigre ? 0.082 : 0.062) * q], [(tigre ? 0.27 : 0.33) * q, -0.045, 0, (tigre ? 0.065 : 0.042) * q], [(tigre ? 0.29 : 0.36) * q, -0.045, 0, 0.012]], 9, ours ? t.c : t.a, t.c).roc((tigre ? 0.285 : 0.35) * q, -0.015, 0, 0.032 * q, 0.026 * q, 0.036 * q, t.v === '#7ec4e8' ? '#2a3440' : t.v, 12, 0, 0, 0, 1);
+    for (const s of [-1, 1]) {
+      hl.roc(0.135 * q, 0.055 * q, s * 0.085 * q, 0.022 * q, 0.022 * q, 0.026 * q, t.l, 13, 0, 0, 0, 1); h.bloc(0.13 * q, 0.092 * q, s * 0.085 * q, 0.07 * q, 0.022 * q, 0.06 * q, t.b, 0.9, 0.35 * s, 0, -0.25).cone(0.24 * q, -0.115 * q, s * 0.036 * q, 0.012 * q, 0.07 * q, '#f6eeda', Math.PI);
+      if (ours || tigre) h.roc(-0.05 * q, 0.155 * q, s * 0.115 * q, 0.035 * q, 0.055 * q, 0.050 * q, t.a, 14, 0, 0, 0, 1).roc(-0.03 * q, 0.152 * q, s * 0.115 * q, 0.025 * q, 0.036 * q, 0.033 * q, t.b, 15, 0, 0, 0, 1); else h.cone(-0.03, 0.20, s * 0.075, 0.05, 0.21, t.a, 0.22 * s, 0, 0.12, 4).cone(-0.015, 0.195, s * 0.078, 0.028, 0.14, t.v, 0.22 * s, 0, 0.12, 4);
+      if (tigre) for (let i = 0; i < 3; i++) h.plume([[0.10 - i * 0.05, 0.17 - i * 0.02, s * 0.03], [0.08 - i * 0.05, 0.13, s * 0.12], [0.06 - i * 0.05, 0.02 - i * 0.02, s * 0.175]], 0.032, t.v, t.v, [1, 0, 0]);
+      for (let i = 0; i < 4; i++) h.plume([[0.02, 0.0 - i * 0.03, s * 0.13 * q], [-0.06, -0.03 - i * 0.04, s * 0.20 * q], [-0.17, -0.06 - i * 0.055, s * 0.20 * q]], 0.085 * q, i % 2 ? t.c : t.a, ours ? t.b : t.c, [0.2, 1, 0]);
+    }
+    const mach = [0.08 * q, -0.085 * q]; h.bloc(mach[0] + 0.10 * q, mach[1] - 0.012, 0, (tigre ? 0.20 : 0.24) * q, 0.035 * q, 0.095 * q, t.c, 1.1, 0, 0, -0.06);
+    for (const [n, x, s] of [['jambeG', 0.40, -1], ['jambeD', 0.40, 1], ['jambeD2', -0.46, 1], ['jambeG2', -0.46, -1]]) { 
+      const av = x > 0, [j] = P(n, x, y, s * 0.14 * k), g = ours ? 1.4 : tigre ? 1.05 : 0.62; j.tube([[0, 0.06, 0, 0.125 * g], [av ? -0.02 : 0.05, -0.16, s * 0.02, (av ? 0.085 : 0.105) * g], [av ? 0.0 : -0.06, -y * 0.52, s * 0.02, 0.055 * g], [av ? 0.01 : 0.0, -y * 0.86, s * 0.02, 0.048 * g], [0.02, -y + 0.05, s * 0.02, 0.055 * g]], 8, t.a, t.c, ours ? t.b : t.a).roc(0.05 * g, -y + 0.045, s * 0.02, 0.095 * g, 0.045, 0.066 * g, ours ? t.b : tigre ? t.c : t.b, 16, 0, 0, 0, 1);
+      for (let i = 0; i < 3; i++) j.cone(0.145 * g, -y + 0.030, s * 0.02 + (i - 1) * 0.036 * g, 0.011 * g, 0.06 * g, ours ? t.c : t.v, 0, 0, -1.8, 4); if (tigre) for (let i = 0; i < 3; i++) j.cyl(av ? -0.01 : -0.03 + i * 0.01, -0.20 - i * 0.12, s * 0.02, 0.088 - i * 0.013, 0.032, t.v, 0, 0, 0.1, 8); }
+    if (d.esp === 'renard') for (let i = 0; i < 3; i++) { const z = i - 1, [m, ml] = P('queue' + i, -0.62, y + 0.05, z * 0.03); m.tube([[0, 0, 0, 0.03], [-0.18, 0.12, z * 0.12, 0.075], [-0.40, 0.36 - Math.abs(z) * 0.08, z * 0.32, 0.105], [-0.52, 0.66 - Math.abs(z) * 0.16, z * 0.48, 0.075]], 7, t.a, t.b); ml.tube([[-0.52, 0.66 - Math.abs(z) * 0.16, z * 0.48, 0.074], [-0.54, 0.78 - Math.abs(z) * 0.17, z * 0.52, 0.045], [-0.50, 0.90 - Math.abs(z) * 0.18, z * 0.54, 0.003]], 7, t.l); }
+    else { const [m] = P('queue0', -0.64, y + 0.06, 0); if (ours) m.roc(-0.04, 0.02, 0, 0.08, 0.07, 0.07, t.b, 17); else { m.tube([[0, 0, 0, 0.045], [-0.20, -0.08, 0, 0.040], [-0.42, -0.10, 0.03, 0.036], [-0.62, 0.04, 0.08, 0.036], [-0.72, 0.20, 0.10, 0.030], [-0.72, 0.28, 0.10, 0.004]], 7, t.a, t.c, t.v); } }
+    return R;
+  };
+  
+  F.singe = (t) => {
+    const [R, P] = neuf(), [c, l] = P('corps', 0, 0, 0);
+    c.tube([[-0.10, 0.52, 0, 0.17], [-0.04, 0.68, 0, 0.21], [0.06, 0.90, 0, 0.24], [0.12, 1.08, 0, 0.19], [0.18, 1.18, 0, 0.10]], 11, t.a, t.c, t.b); c.roc(0.19, 0.86, 0, 0.13, 0.20, 0.15, t.c, 1, 0, 0, -0.25, 2);
+    c.roc(0.24, 1.29, 0, 0.145, 0.155, 0.145, t.a, 2, 0, 0, 0, 2).roc(0.315, 1.275, 0, 0.085, 0.11, 0.105, t.c, 3, 0, 0, 0, 2).roc(0.375, 1.215, 0, 0.065, 0.055, 0.075, t.c, 4, 0, 0, 0, 2).bloc(0.425, 1.205, 0, 0.02, 0.010, 0.075, t.b);
+    for (const s of [-1, 1]) { l.roc(0.388, 1.315, s * 0.042, 0.018, 0.018, 0.022, t.l, 5, 0, 0, 0, 1); c.bloc(0.375, 1.352, s * 0.045, 0.045, 0.022, 0.065, t.b, 0.9, -0.2 * s).roc(0.24, 1.30, s * 0.155, 0.030, 0.052, 0.022, t.c, 6, 0, 0, 0, 1); }
+    for (let i = 0; i < 17; i++) { const a = -2.2 + i / 16 * 4.4; c.plume([[0.20, 1.29 + Math.cos(a) * 0.12, Math.sin(a) * 0.12], [0.14, 1.30 + Math.cos(a) * 0.24, Math.sin(a) * 0.22], [0.02, 1.26 + Math.cos(a) * 0.32, Math.sin(a) * 0.28]], 0.10, t.v, i % 2 ? t.v : t.a, [0, -Math.sin(a), Math.cos(a)]); }
+    c.cyl(-0.05, 0.58, 0, 0.215, 0.09, '#8a2c22', 0, 0, 0.15, 11, 1.02); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU2; c.plume([[Math.cos(a) * 0.19 - 0.06, 0.55, Math.sin(a) * 0.19], [Math.cos(a) * 0.24 - 0.06, 0.42, Math.sin(a) * 0.23], [Math.cos(a) * 0.24 - 0.08, 0.30, Math.sin(a) * 0.23]], 0.17, '#a83a2a', '#6e2018', [-Math.sin(a), 0, Math.cos(a)]); }
+    for (const s of [-1, 1]) {
+      const [a] = P(s < 0 ? 'brasG' : 'brasD', 0.08, 1.04, s * 0.22); a.tube([[0, 0.02, 0, 0.095], [0.02, -0.18, s * 0.10, 0.080], [0.10, -0.40, s * 0.12, 0.062], [0.24, -0.60, s * 0.08, 0.055]], 8, t.a, t.b, t.b).roc(0.28, -0.66, s * 0.07, 0.065, 0.055, 0.060, t.c, 7, 0, 0, 0, 1); for (let i = 0; i < 4; i++) a.tube([[0.30, -0.67, s * 0.07 + (i - 1.5) * 0.028, 0.016], [0.36, -0.72, s * 0.07 + (i - 1.5) * 0.034, 0.014], [0.34, -0.79, s * 0.07 + (i - 1.5) * 0.034, 0.008]], 4, t.c); if (s > 0) a.cyl(0.24, -0.42, 0.07, 0.026, 1.4, '#6a4424', 0.12, 0, 0.5, 7).cyl(-0.07, 0.15, 0.10, 0.034, 0.12, '#d8aa48', 0.12, 0, 0.5, 7);
+      const [j] = P(s < 0 ? 'jambeG' : 'jambeD', -0.08, 0.54, s * 0.12); j.tube([[0, 0.02, 0, 0.115], [0.10, -0.16, s * 0.05, 0.095], [0.02, -0.34, s * 0.06, 0.060], [0.0, -0.46, s * 0.06, 0.050]], 8, t.a, t.b, t.b).roc(0.07, -0.505, s * 0.06, 0.115, 0.036, 0.055, t.c, 8, 0, 0, 0, 1); }
+    const [m] = P('queue0', -0.22, 0.56, 0); m.tube([[0, 0, 0, 0.040], [-0.22, -0.06, 0.04, 0.034], [-0.42, 0.10, 0.08, 0.030], [-0.46, 0.38, 0.08, 0.026], [-0.34, 0.52, 0.06, 0.022], [-0.24, 0.44, 0.05, 0.004]], 7, t.a, t.b);
+    return R;
+  };
+  
+  F.crabe = (t) => {
+    const [R, P] = neuf(), [c, l] = P('corps', 0, 0, 0);
+    c.roc(-0.02, 0.44, 0, 0.42, 0.20, 0.60, t.a, 1, 0, 0, 0, 2).roc(-0.02, 0.37, 0, 0.40, 0.13, 0.55, t.c, 2, 0, 0, 0, 2).roc(-0.08, 0.57, 0, 0.24, 0.09, 0.34, t.v, 3, 0, 0, 0, 1);
+    for (let i = 0; i < 9; i++) { const a = -1.5 + i / 8 * 3; c.cone(-0.02 + Math.cos(a) * 0.40, 0.47, Math.sin(a) * 0.57, 0.045, 0.16, t.v, Math.sin(a) * 1.3, 0, -Math.cos(a) * 1.3, 5); } for (let i = 0; i < 7; i++) c.roc(-0.16 + 0.26 * hz(i, 1, 1, 1), 0.62, (hz(i, 2, 2, 2) - 0.5) * 0.56, 0.045, 0.035, 0.045, t.b, 5 + i, 0, 0, 0, 0);
+    for (const s of [-1, 1]) { c.tube([[0.30, 0.48, s * 0.13, 0.028], [0.36, 0.60, s * 0.15, 0.022], [0.37, 0.66, s * 0.15, 0.020]], 6, t.a); l.roc(0.375, 0.695, s * 0.15, 0.045, 0.045, 0.045, t.l, 6, 0, 0, 0, 1); c.bloc(0.420, 0.695, s * 0.15, 0.010, 0.060, 0.014, '#1a0c08'); for (let i = 0; i < 2; i++) c.plume([[0.36, 0.36, s * (0.05 + i * 0.05)], [0.44, 0.31, s * (0.05 + i * 0.05)], [0.42, 0.24, s * (0.04 + i * 0.04)]], 0.05, t.c, t.b, [0, 0, 1]);
+      const g = s > 0 ? 1.35 : 1, [a] = P(s < 0 ? 'brasG' : 'brasD', 0.22, 0.42, s * 0.44); a.tube([[0, 0, 0, 0.075], [0.12, 0.02, s * 0.18, 0.070], [0.30, 0.08, s * 0.20, 0.080], [0.36, 0.10, s * 0.17, 0.085]], 7, t.a, t.c, t.b).roc(0.48, 0.13, s * 0.12, 0.17 * g, 0.12 * g, 0.10 * g, t.a, 7, 0, 0.3 * s, 0.1, 2).tube([[0.56, 0.20 * g, s * 0.08, 0.055 * g], [0.72, 0.24 * g, s * 0.02, 0.045 * g], [0.84, 0.14 * g, -s * 0.04, 0.006]], 6, t.a, t.c, t.b).tube([[0.56, 0.05, s * 0.08, 0.045 * g], [0.70, 0.01, s * 0.03, 0.036 * g], [0.82, 0.07, -s * 0.03, 0.005]], 6, t.v, t.c); }
+    for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, n = i >> 1, [j] = P('jambe' + (s < 0 ? 'G' : 'D') + (n ? n + 1 : ''), 0.12 - n * 0.17, 0.40, s * 0.46), av = 0.16 - n * 0.17; j.tube([[0, 0, 0, 0.055], [av * 0.5, 0.14, s * 0.18, 0.046], [av, 0.10, s * 0.32, 0.036], [av * 1.4, -0.16, s * 0.42, 0.028], [av * 1.5, -0.40, s * 0.44, 0.004]], 6, t.a, t.c, t.b); }
+    return R;
+  };
+  
+  const aile = (P, s, x, y, z, t, L, bout, rangs) => {
+    const [a] = P(s < 0 ? 'aileG' : 'aileD', x, y, s * z); a.tube([[0, 0, 0, 0.055], [0.05, 0.06, s * 0.28 * L, 0.045], [-0.02, 0.09, s * 0.60 * L, 0.028], [-0.12, 0.09, s * 0.86 * L, 0.008]], 6, t.a, t.a);
+    for (let i = 0; i < 12; i++) { const u = i / 11, z0 = s * (0.05 + u * 0.80) * L, x0 = 0.03 - u * u * 0.13, y0 = 0.02 + Math.sin(u * 1.6) * 0.07, g = (0.36 + 0.30 * Math.sin(u * 2.3)) * L, e = s * u * u * 0.75; for (const [m, c1, c2, w, dy] of [[g, bout, bout, 0.13, 0], [g * 0.62, ...rangs, 0.12, 0.016], [g * 0.34, t.a, rangs[0], 0.11, 0.030]]) a.plume([[x0, y0 + dy, z0], [x0 - m * 0.55 * (1 - u * 0.4), y0 + dy - 0.015, z0 + e * m * 0.55], [x0 - m * (1 - u * 0.5), y0 + dy - 0.06, z0 + e * m]], w, c1, c2, [0.2 * u, 0.1, s]); }
+  };
+  F.oiseau = (t, d) => {
+    const [R, P] = neuf(), [c, l] = P('corps', 0, 0, 0), G = d.grue, y = G ? 1.02 : 0.86;
+    c.tube([[-0.40, y - 0.04, 0, 0.04], [-0.26, y, 0, 0.12], [-0.02, y + 0.02, 0, G ? 0.165 : 0.185], [0.18, y + 0.08, 0, G ? 0.13 : 0.175], [0.28, y + 0.16, 0, G ? 0.07 : 0.13]], 10, t.a, G ? t.c : t.b, t.a);
+    const q = G ? 0.72 : 1, hx = G ? 0.42 : 0.38, hy = G ? 1.86 : 1.13; if (G) c.tube([[0.24, y + 0.12, 0, 0.075], [0.40, y + 0.26, 0, 0.050], [0.38, y + 0.48, 0, 0.040], [0.28, y + 0.66, 0, 0.038], [0.34, y + 0.82, 0, 0.045]], 8, t.b, t.b); 
+    c.roc(hx, hy, 0, 0.115 * q, 0.10 * q, 0.09 * q, t.c, 1, 0, 0, 0, 2); if (G) { c.roc(hx + 0.01, hy + 0.055, 0, 0.055, 0.032, 0.045, t.v, 2, 0, 0, 0, 1).cone(hx + 0.20, hy - 0.015, 0, 0.022, 0.28, '#8a8a70', 0, 0, -1.62, 6); } else { c.tube([[hx + 0.07, hy - 0.005, 0, 0.045], [hx + 0.15, hy + 0.005, 0, 0.036], [hx + 0.21, hy - 0.03, 0, 0.022], [hx + 0.215, hy - 0.085, 0, 0.003]], 6, t.v, t.v); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU2; c.plume([[hx - 0.02, hy + Math.cos(a) * 0.07, Math.sin(a) * 0.07], [hx - 0.11, hy - 0.05 + Math.cos(a) * 0.13, Math.sin(a) * 0.13], [hx - 0.22, hy - 0.13 + Math.cos(a) * 0.16, Math.sin(a) * 0.16]], 0.09, t.c, i % 2 ? t.c : t.a, [0, -Math.sin(a), Math.cos(a)]); } }
+    for (const s of [-1, 1]) { l.roc(hx + 0.055 * q, hy + 0.022, s * 0.070 * q, 0.022 * q, 0.022 * q, 0.016 * q, t.l, 3, 0, 0, 0, 1); if (!G) c.bloc(hx + 0.06, hy + 0.052, s * 0.066, 0.09, 0.018, 0.035, t.b, 0.8, 0.4 * s, 0, -0.2); aile(P, s, 0.06, y + 0.10, 0.12, t, G ? 1.15 : 1.25, G ? t.b : t.b, G ? [t.a, t.c] : ['#8a6040', t.a]);
+      const yp = y - 0.10, [j] = P(s < 0 ? 'jambeG' : 'jambeD', -0.02, yp, s * 0.07); if (G) j.tube([[0, 0, 0, 0.050], [0.02, -0.16, 0, 0.022], [-0.06, -yp * 0.52, 0, 0.018], [0.0, -yp + 0.03, 0, 0.014]], 6, '#3a3634', '#3a3634'); else j.tube([[0, 0.0, 0, 0.085], [0.03, -0.18, 0, 0.060], [0.02, -0.34, 0, 0.026], [0.03, -yp + 0.05, 0, 0.022]], 7, t.a, t.a); for (let i = 0; i < 4; i++) { const a = i < 3 ? (i - 1) * 0.6 : Math.PI, g = G ? 0.10 : 0.13; j.tube([[G ? 0 : 0.03, -yp + 0.04, 0, 0.018], [(G ? 0 : 0.03) + Math.cos(a) * g * 0.7, -yp + 0.035, Math.sin(a) * g * 0.7, 0.015], [(G ? 0 : 0.03) + Math.cos(a) * g * 1.2, -yp + 0.004, Math.sin(a) * g * 1.2, 0.002]], 4, G ? '#3a3634' : t.v); } }
+    const [k] = P('queue0', -0.34, y - 0.02, 0); for (let i = 0; i < 7; i++) { const z = (i - 3) / 3, g = (G ? 0.30 : 0.48) * (1 - Math.abs(z) * 0.18); k.plume([[0, 0, z * 0.04], [-g * 0.55, -0.02, z * 0.13], [-g, -0.08, z * 0.22]], 0.13, G ? t.b : i % 2 ? t.a : t.b, G ? t.b : t.c, [0, 0.1, 1]); }
+    return R;
+  };
+  
+  F.chauve = (t) => {
+    const [R, P] = neuf(), [c, l] = P('corps', 0, 0, 0);
+    c.tube([[-0.22, 0.86, 0, 0.05], [-0.10, 0.92, 0, 0.125], [0.06, 1.02, 0, 0.16], [0.18, 1.12, 0, 0.12]], 10, t.a, t.c, t.b).roc(0.25, 1.20, 0, 0.13, 0.12, 0.125, t.a, 1, 0, 0, 0, 2).roc(0.36, 1.165, 0, 0.055, 0.05, 0.065, t.c, 2, 0, 0, 0, 1).bloc(0.36, 1.115, 0, 0.09, 0.022, 0.08, t.b);
+    for (let i = 0; i < 14; i++) { const a = i / 14 * TAU2; c.plume([[0.17, 1.12 + Math.cos(a) * 0.09, Math.sin(a) * 0.09], [0.10, 1.09 + Math.cos(a) * 0.17, Math.sin(a) * 0.17], [0.0, 1.03 + Math.cos(a) * 0.19, Math.sin(a) * 0.19]], 0.085, t.c, t.a, [0, -Math.sin(a), Math.cos(a)]); }
+    for (const s of [-1, 1]) {
+      l.roc(0.335, 1.235, s * 0.058, 0.024, 0.024, 0.026, t.l, 3, 0, 0, 0, 1); c.cone(0.22, 1.40, s * 0.095, 0.062, 0.27, t.a, 0.35 * s, 0, 0.1, 5).cone(0.243, 1.385, s * 0.097, 0.038, 0.19, t.v, 0.35 * s, 0, 0.1, 4).cone(0.385, 1.085, s * 0.026, 0.010, 0.065, '#f6eeda', Math.PI, 0, 0, 4).tube([[-0.14, 0.84, s * 0.05, 0.022], [-0.18, 0.74, s * 0.05, 0.014], [-0.14, 0.68, s * 0.05, 0.003]], 5, t.b);
+      const [a] = P(s < 0 ? 'aileG' : 'aileD', 0.08, 1.08, s * 0.12), co = [0.02, 0.18, s * 0.42], doigts = [[0.06, 0.10, s * 1.18], [-0.22, -0.06, s * 1.06], [-0.44, -0.16, s * 0.74], [-0.42, -0.14, s * 0.34], [-0.26, -0.10, 0]];
+      a.tube([[0, 0, 0, 0.040], [0.05, 0.10, s * 0.22, 0.030], [...co, 0.028]], 6, t.a, t.b).cone(0.08, 0.24, s * 0.43, 0.014, 0.10, t.c, 0, 0, -0.8, 4);
+      for (let i = 0; i < 4; i++) a.tube([[...co, 0.020], [(co[0] + doigts[i][0]) / 2, (co[1] + doigts[i][1]) / 2 + 0.05, (co[2] + doigts[i][2]) / 2, 0.014], [...doigts[i], 0.003]], 5, t.a);
+      for (let i = 0; i < 4; i++) { const [p, q2] = [doigts[i], doigts[i + 1]], n = 5; for (let k = 0; k < n; k++) { const u = (k + 0.5) / n, e = [0, 1, 2].map((v) => p[v] + (q2[v] - p[v]) * u), cr = 0.80 + 0.14 * Math.abs(u - 0.5) * 2, dz = [q2[0] - p[0], q2[1] - p[1], q2[2] - p[2]], w = Math.hypot(...dz) / n * 1.5, b = [co[0] + (e[0] - co[0]) * cr, co[1] + (e[1] - co[1]) * cr, co[2] + (e[2] - co[2]) * cr]; a.plume([co, [(co[0] + b[0]) / 2, (co[1] + b[1]) / 2 + 0.03, (co[2] + b[2]) / 2], b], w, t.v, t.b, dz); } }
+    }
+    return R;
+  };
+  
+  F.ver = (t, d) => {
+    const [R, P] = neuf(), L = d.long, N = 60, [q] = P('peau', 0, 0, 0), ray = (u) => 0.20 + 0.10 * u + 0.022 * Math.abs(Math.sin(u * 40));
+    q.tube(Array.from({ length: N + 1 }, (_, k) => [-L * k / N, 0, 0, ray(k / N)]), 13, t.a, t.c, t.b); for (let k = 1; k < 12; k++) for (let i = 0; i < 3; i++) { const u = k / 13, a = (i - 1) * 0.6; q.cone(-L * u, Math.cos(a) * ray(u) * 1.05, Math.sin(a) * ray(u) * 1.05, 0.045, 0.13, t.b, a, 0, 0.5, 4); }
+    const [c, l] = P('tete', 0, 0, 0); c.tube([[-0.06, 0, 0, 0.20], [0.06, 0, 0, 0.245], [0.14, 0, 0, 0.25], [0.17, 0, 0, 0.21], [0.10, 0, 0, 0.14]], 14, t.a, t.a, t.v); l.roc(0.06, 0, 0, 0.05, 0.12, 0.12, t.l, 1, 0, 0, 0, 1);
+    for (const [n, r, g] of [[12, 0.205, 0.15], [9, 0.155, 0.11], [6, 0.10, 0.08]]) for (let i = 0; i < n; i++) { const a = (i + (n === 9 ? 0.5 : 0)) / n * TAU2; c.tube([[0.12, Math.cos(a) * r, Math.sin(a) * r, 0.020], [0.12 + g * 0.6, Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92, 0.014], [0.12 + g, Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, 0.002]], 4, '#f4e6c6'); }
+    const [m] = P('machoire', 0, 0, 0); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU2 + Math.PI; m.plume([[0.06, Math.cos(a) * 0.22, Math.sin(a) * 0.22], [0.22, Math.cos(a) * 0.33, Math.sin(a) * 0.33], [0.40, Math.cos(a) * 0.24, Math.sin(a) * 0.24]], 0.17, t.b, t.c, [0, -Math.sin(a), Math.cos(a)]); }
+    const [b] = P('corps', 0, 0, 0); for (let i = 0; i < 13; i++) { const a = i / 13 * TAU2; b.roc(-0.18 + Math.cos(a) * 0.40, 0.02, Math.sin(a) * 0.40, 0.17, 0.09 + 0.06 * hz(i, 1, 1, 9), 0.17, '#c8a66e', 20 + i, 0, a, 0, 0); }
+    return R;
+  };
+  
+  F.lezard = (t) => {
+    const [R, P] = neuf(), [c, l] = P('corps', 0, 0, 0);
+    c.tube([[-0.52, 0.30, 0, 0.10], [-0.36, 0.32, 0, 0.165], [-0.06, 0.33, 0, 0.20], [0.24, 0.35, 0, 0.18], [0.42, 0.38, 0, 0.115]], 11, t.a, t.c, t.b);
+    for (let i = 0; i < 9; i++) { const u = i / 8, h = 0.16 + 0.12 * Math.sin(Math.PI * u); (i % 2 ? c : l).plume([[0.36 - u * 0.86, 0.48, 0], [0.30 - u * 0.86, 0.48 + h * 0.6, 0], [0.18 - u * 0.86, 0.50 + h, 0]], 0.13, i % 2 ? t.v : t.l, i % 2 ? t.v : t.l, [1, 0.3, 0]); } for (let i = 0; i < 8; i++) for (const s of [-1, 1]) if (i % 2 === (s > 0 ? 1 : 0)) l.roc(-0.40 + i * 0.10, 0.38, s * 0.165, 0.030, 0.026, 0.020, t.l, i, 0, 0, 0, 0);
+    const [h, hl] = P('tete', 0.46, 0.40, 0); h.roc(0.06, 0.01, 0, 0.165, 0.10, 0.145, t.a, 1, 0, 0, 0, 2).bloc(0.22, -0.01, 0, 0.20, 0.08, 0.17, t.a, 0.7, 0, 0, -0.1).bloc(0.17, -0.062, 0, 0.30, 0.030, 0.19, t.c, 0.95); for (const s of [-1, 1]) { hl.roc(0.10, 0.075, s * 0.095, 0.034, 0.032, 0.030, t.l, 2, 0, 0, 0, 1); h.bloc(0.128, 0.078, s * 0.108, 0.012, 0.05, 0.02, '#1a0a06'); for (let i = 0; i < 3; i++) h.plume([[-0.02, 0.02, s * 0.12], [-0.12, 0.05 + (i - 1) * 0.05, s * 0.21], [-0.24, 0.08 + (i - 1) * 0.10, s * 0.25]], 0.07, t.v, t.l, [0.2, 1, 0]); }
+    for (const [n, x, s] of [['jambeG', 0.26, -1], ['jambeD', 0.26, 1], ['jambeD2', -0.34, 1], ['jambeG2', -0.34, -1]]) { const [j] = P(n, x, 0.30, s * 0.12); j.tube([[0, 0, 0, 0.075], [-0.04, 0.02, s * 0.18, 0.058], [0.04, -0.14, s * 0.27, 0.042], [0.08, -0.25, s * 0.28, 0.040]], 7, t.a, t.b, t.b); for (let i = 0; i < 4; i++) { const a = (i - 1.5) * 0.5; j.tube([[0.08, -0.265, s * 0.28, 0.024], [0.08 + Math.cos(a) * 0.09, -0.275, s * 0.28 + Math.sin(a) * 0.09, 0.018], [0.08 + Math.cos(a) * 0.15, -0.292, s * 0.28 + Math.sin(a) * 0.14, 0.003]], 4, t.b); } }
+    const [m, ml] = P('queue0', -0.48, 0.30, 0); m.tube([[0, 0, 0, 0.105], [-0.24, -0.06, 0.04, 0.080], [-0.50, -0.08, 0.14, 0.055], [-0.72, -0.02, 0.16, 0.035], [-0.84, 0.10, 0.10, 0.018]], 8, t.a, t.c, t.b); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU2; ml.plume([[-0.82, 0.08, 0.11], [-0.90, 0.17 + Math.sin(a) * 0.05, 0.10 + Math.cos(a) * 0.07], [-0.90, 0.36, 0.09 + Math.cos(a) * 0.03]], 0.08, t.l, t.l, [Math.cos(a), 0, Math.sin(a)]); }
+    return R;
+  };
+  
+  F.plante = (t) => {
+    const [R, P] = neuf(), [c] = P('corps', 0, 0, 0);
+    c.tube([[-0.10, 0.02, 0, 0.17], [-0.14, 0.24, 0, 0.13], [-0.06, 0.48, 0, 0.10], [0.06, 0.66, 0, 0.09]], 9, t.b, t.a, t.a); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU2; c.plume([[-0.10 + Math.cos(a) * 0.10, 0.08, Math.sin(a) * 0.10], [-0.10 + Math.cos(a) * 0.36, 0.22, Math.sin(a) * 0.36], [-0.10 + Math.cos(a) * 0.62, 0.02, Math.sin(a) * 0.62]], 0.24, i % 2 ? t.a : t.b, t.a, [-Math.sin(a), 0, Math.cos(a)]); }
+    const [h, hl] = P('tete', 0.08, 0.72, 0); h.roc(0.04, 0.08, 0, 0.25, 0.17, 0.24, t.a, 1, 0, 0, 0.15, 2); hl.roc(0.12, 0.0, 0, 0.16, 0.05, 0.16, t.l, 2, 0, 0, 0, 1); for (let i = 0; i < 9; i++) { const a = -1.4 + i / 8 * 2.8; h.cone(0.06 + Math.cos(a) * 0.21, -0.01, Math.sin(a) * 0.21, 0.022, 0.12, t.c, Math.PI, 0, 0, 4); }
+    for (let i = 0; i < 10; i++) { const a = i / 10 * TAU2; h.plume([[-0.05, 0.10 + Math.cos(a) * 0.12, Math.sin(a) * 0.12], [-0.12, 0.12 + Math.cos(a) * 0.30, Math.sin(a) * 0.30], [-0.02, 0.12 + Math.cos(a) * 0.44, Math.sin(a) * 0.44]], 0.21, t.v, i % 2 ? '#f0a0a8' : t.v, [0, -Math.sin(a), Math.cos(a)]); } for (const s of [-1, 1]) hl.roc(0.22, 0.16, s * 0.10, 0.030, 0.034, 0.030, t.l, 3, 0, 0, 0, 1);
+    const [m] = P('machoire', 0.08, 0.70, 0); m.roc(0.10, -0.06, 0, 0.21, 0.09, 0.20, t.b, 4, 0, 0, -0.1, 2); for (let i = 0; i < 8; i++) { const a = -1.3 + i / 7 * 2.6; m.cone(0.10 + Math.cos(a) * 0.17, 0.02, Math.sin(a) * 0.17, 0.020, 0.10, t.c, 0, 0, 0, 4); }
+    for (const s of [-1, 1]) { const [a] = P(s < 0 ? 'brasG' : 'brasD', -0.08, 0.30, s * 0.10); a.tube([[0, 0, 0, 0.055], [0.10, 0.22, s * 0.22, 0.045], [0.34, 0.26, s * 0.34, 0.036], [0.54, 0.10, s * 0.30, 0.026], [0.66, 0.12, s * 0.20, 0.004]], 6, t.a, t.b, t.b); for (let i = 0; i < 4; i++) a.cone(0.12 + i * 0.12, 0.28 - i * 0.02, s * (0.26 + i * 0.02), 0.016, 0.08, t.c, 0, 0, 0, 4); a.plume([[0.50, 0.12, s * 0.30], [0.64, 0.22, s * 0.32], [0.78, 0.16, s * 0.30]], 0.13, t.a, t.v, [0, 0.2, 1]); }
+    return R;
+  };
+  
+  F.tortue = (t) => {
+    const [R, P] = neuf(), [c, l] = P('corps', 0, 0, 0);
+    c.roc(-0.06, 0.66, 0, 1.02, 0.30, 0.90, t.b, 1, 0, 0, 0, 2).roc(-0.06, 0.46, 0, 0.92, 0.20, 0.80, t.c, 2, 0, 0, 0, 2);
+    const pl = (x, z, r, i) => { const h = 0.62 * Math.sqrt(Math.max(0, 1 - ((x + 0.06) / 1.08) ** 2 - (z / 0.96) ** 2)), nx = (x + 0.06) * 0.62, nz = z * 0.72; c.cyl(x, 0.78 + h, z, r, 0.17, i % 2 ? t.a : t.v, nz, 0, -nx, 6, 0.62).cyl(x + nx * 0.10, 0.865 + h, z + nz * 0.10, r * 0.50, 0.08, t.c, nz, 0, -nx, 6, 0.5); };
+    c.roc(-0.06, 0.80, 0, 0.98, 0.58, 0.86, t.b, 3, 0, 0, 0, 2); for (let i = 0; i < 3; i++) pl(-0.54 + i * 0.48, 0, 0.29, i); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) pl(-0.66 + i * 0.42, s * (i === 0 || i === 3 ? 0.40 : 0.48), 0.25, i); for (let i = 0; i < 22; i++) { const a = i / 22 * TAU2; c.bloc(-0.06 + Math.cos(a) * 1.02, 0.70, Math.sin(a) * 0.90, 0.20, 0.13, 0.25, i % 2 ? t.v : t.a, 0.75, 0, -a, -0.35); } for (let i = 0; i < 8; i++) { const a = i * 2.4; l.roc(-0.06 + Math.cos(a) * 0.62, 1.10, Math.sin(a) * 0.54, 0.035, 0.05, 0.035, t.l, 6 + i, 0, 0, 0, 0); }
+    
+    c.tube(Array.from({ length: 34 }, (_, k) => { const u = k / 33, a = 2.2 + u * 6.4, r = 1.04 - u * 0.52; return u < 0.80 ? [-0.06 + Math.cos(a) * r, 0.92 + u * 0.78, Math.sin(a) * r * 0.90, 0.05 + 0.055 * Math.min(1, u * 4)] : null; }).filter(Boolean).concat([[-0.40, 1.70, 0.20, 0.105], [-0.52, 1.98, 0.10, 0.095], [-0.42, 2.22, 0.04, 0.085], [-0.22, 2.32, 0.02, 0.080]]), 9, '#3a4c44', t.c, '#1e2a26');
+    c.roc(-0.08, 2.33, 0.02, 0.15, 0.075, 0.11, '#3a4c44', 8, 0, 0, 0, 2).bloc(0.06, 2.31, 0.02, 0.15, 0.06, 0.12, '#3a4c44', 0.7, 0, 0, -0.1).bloc(0.0, 2.265, 0.02, 0.22, 0.02, 0.13, t.c); for (const s of [-1, 1]) { l.roc(0.0, 2.36, 0.02 + s * 0.085, 0.030, 0.024, 0.018, t.l, 9, 0, 0, 0, 1); c.cone(0.08, 2.23, 0.02 + s * 0.035, 0.010, 0.08, '#f6eeda', Math.PI, 0, 0, 4); }
+    c.tube([[0.74, 0.62, 0, 0.27], [0.98, 0.70, 0, 0.23], [1.16, 0.86, 0, 0.19]], 11, t.a, t.c, t.b);
+    const [h, hl] = P('tete', 1.18, 0.92, 0); h.roc(0.05, 0.02, 0, 0.235, 0.19, 0.205, t.a, 10, 0, 0, 0, 2).bloc(0.29, -0.01, 0, 0.27, 0.16, 0.24, t.a, 0.75, 0, 0, -0.1).tube([[0.36, 0.04, 0, 0.075], [0.46, 0.0, 0, 0.055], [0.48, -0.10, 0, 0.004]], 6, t.c).bloc(0.22, -0.125, 0, 0.36, 0.05, 0.22, t.c, 1.05); for (const s of [-1, 1]) { hl.roc(0.185, 0.075, s * 0.145, 0.042, 0.034, 0.030, t.l, 11, 0, 0, 0, 1); h.bloc(0.16, 0.135, s * 0.13, 0.21, 0.05, 0.10, t.b, 0.8, 0.35 * s, 0, -0.15).tube([[-0.02, 0.14, s * 0.10, 0.045], [-0.18, 0.28, s * 0.15, 0.034], [-0.36, 0.32, s * 0.15, 0.004]], 6, t.c); for (let i = 0; i < 4; i++) h.plume([[0.06, -0.08 - i * 0.02, s * 0.15], [-0.04, -0.20 - i * 0.03, s * 0.22], [-0.16, -0.34 - i * 0.03, s * 0.20]], 0.10, t.v, t.c, [1, 0, 0.3]); } for (let i = 0; i < 5; i++) h.plume([[0.16, -0.14, (i - 2) * 0.04], [0.12, -0.28, (i - 2) * 0.05], [0.02, -0.42 + Math.abs(i - 2) * 0.05, (i - 2) * 0.05]], 0.07, t.c, t.c, [0, 0, 1]);
+    for (const [n, x, s] of [['jambeG', 0.56, -1], ['jambeD', 0.56, 1], ['jambeD2', -0.62, 1], ['jambeG2', -0.62, -1]]) { const [j] = P(n, x, 0.52, s * 0.62); j.tube([[0, 0.06, 0, 0.22], [0.05, -0.14, s * 0.12, 0.19], [0.06, -0.34, s * 0.15, 0.17], [0.07, -0.46, s * 0.15, 0.185]], 10, t.a, t.b, t.b); for (let i = 0; i < 4; i++) j.cone(0.25, -0.46, s * 0.15 + (i - 1.5) * 0.085, 0.034, 0.13, t.c, 0, 0, -1.7, 5); for (let i = 0; i < 5; i++) j.roc(0.10 + 0.08 * (i % 2), -0.02 - i * 0.075, s * (0.22 + 0.05 * hz(i, 1, 2, 3)), 0.06, 0.05, 0.05, t.v, 12 + i, 0, 0, 0, 0); }
+    const [m] = P('queue0', -0.98, 0.56, 0); m.tube([[0, 0, 0, 0.13], [-0.20, -0.10, 0.04, 0.085], [-0.42, -0.14, 0.10, 0.045], [-0.56, -0.08, 0.12, 0.005]], 7, t.a, t.c, t.b);
+    return R;
+  };
+  
+  const cobra = F.cobra, dragon = F.dragon;
+  F.cobra = (t, d) => { const R = cobra(t, d); if (d.tetes) for (const s of [-1, 1]) { const g = piece(), gl = piece(); R[s < 0 ? 'couG' : 'couD'] = [g, gl, 0.02, 0.55, s * 0.08]; const X = 0.58, Y = s < 0 ? 0.78 : 0.94, Z = s * 0.52;
+    g.tube([[-0.06, -0.10, 0, 0.12], [-0.10, 0.26, s * 0.20, 0.105], [0.02, Y * 0.78, s * 0.42, 0.09], [X * 0.55, Y, Z, 0.085], [X - 0.06, Y, Z, 0.08]], 9, t.a, t.c, t.b).roc(X, Y + 0.02, Z, 0.17, 0.09, 0.13, t.a, 1, 0, 0, 0, 2).bloc(X + 0.17, Y, Z, 0.20, 0.08, 0.15, t.a, 0.72, 0, 0, -0.1).bloc(X + 0.10, Y - 0.10, Z, 0.27, 0.035, 0.14, t.c, 1, 0, 0, -0.35);
+    for (const q of [-1, 1]) { gl.roc(X + 0.10, Y + 0.06, Z + q * 0.095, 0.034, 0.026, 0.022, t.l, 2, 0, 0, 0, 1); g.cone(X + 0.23, Y - 0.085, Z + q * 0.045, 0.012, 0.09, '#f8f0dc', Math.PI, 0, 0.1, 4).plume([[X - 0.04, Y + 0.05, Z + q * 0.09], [X - 0.16, Y + 0.09, Z + q * 0.18], [X - 0.28, Y + 0.10, Z + q * 0.20]], 0.09, t.v, t.c, [0.2, 1, 0]); } } return R; };
+  F.dragon = (t, d) => { const R = dragon(t, d); if (d.ailes) { const A = {}, P = (n, x, y, z) => (A[n] = [piece(), piece(), x, y, z]); F.membrane(P, t); for (const n of ['aileG', 'aileD']) { A[n][2] = -0.06; A[n][3] = 1.20; R[n] = A[n]; } } return R; };
+  F.membrane = (P, t) => { const Q = {}, c = F.chauve({ a: t.a, b: t.b, c: t.c, v: t.v, l: t.l }); for (const n of ['aileG', 'aileD']) { const q = P(n, 0, 0, 0), s = c[n]; q[0] = s[0]; q[1] = s[1]; q[4] = s[4]; } return Q; };
+}
+
+function betesAnim(d, P, corps, t, ar, mv) {
+  const f = d.f, pas = mv ? mv * 0.5 : 0, sin = Math.sin;
+  for (const [n, k] of [['jambeD2', 0], ['jambeG2', Math.PI], ['jambeG3', 0], ['jambeD3', Math.PI]]) if (P[n]) P[n].rotation.z = mv ? sin(pas + k) * 0.5 : 0;
+  for (let i = 0; i < 5; i++) if (P['queue' + i]) P['queue' + i].rotation.set(sin(t * 1.6 + i * 1.1) * 0.05, sin(t * 1.9 + i * 0.8) * (0.14 + ar * 0.2), sin(t * 1.3 + i) * 0.07);
+  if (P.tete && f !== 'cobra' && f !== 'dragon' && f !== 'ver') { P.tete.position.y = P.tete.userData.y + corps.position.y + sin(t * 1.7) * 0.012 - (f === 'fauve' ? ar * 0.10 : 0); P.tete.rotation.set(0, sin(t * 0.8) * 0.12 * (1 - ar), ar * (f === 'fauve' ? -0.25 : 0.2)); }
+  if (f === 'fauve' || f === 'lezard' || f === 'tortue') { corps.rotation.z = -ar * (f === 'tortue' ? 0.03 : 0.07); corps.scale.y = 1 + sin(t * 1.7) * 0.008; }
+  if (f === 'spectre') { corps.position.y = 0.10 + sin(t * 1.5) * 0.06; corps.rotation.z = -(mv ? 0.20 : 0.03) - ar * 0.12; [P.brasG, P.brasD].forEach((a, i) => { a.rotation.z = 0.15 + sin(t * 1.4 + i * 1.7) * 0.12 + ar * 0.85; a.rotation.x = (i ? 1 : -1) * (0.05 + ar * 0.15); }); }
+  if (f === 'crabe') { [P.brasG, P.brasD].forEach((a, i) => { a.rotation.set(0, sin(t * 1.3 + i * 2) * 0.12, 0.08 + ar * 0.7 + sin(t * 1.7 + i) * 0.05); }); corps.rotation.z = 0; corps.position.y = 0; ['jambeG', 'jambeG2', 'jambeG3', 'jambeD', 'jambeD2', 'jambeD3'].forEach((n, i) => { P[n].rotation.set(0, mv ? sin(pas * 1.6 + i * 2.1) * 0.35 : 0, 0); }); }
+  if (f === 'oiseau' || f === 'chauve' || d.ailes) { const vol = f === 'chauve' ? 9 : mv ? 8 : d.ailes ? 3.4 : 4.6, bat = t * vol, b = sin(bat) * 0.55 + 0.12 + ar * 0.4; P.aileG.rotation.set(b, -ar * 0.3, 0); P.aileD.rotation.set(-b, ar * 0.3, 0); if (!d.ailes) { corps.position.y = (f === 'chauve' ? 0.12 : 0.18) - sin(bat) * 0.05; corps.rotation.z = -(mv ? 0.16 : 0) - ar * 0.3; if (P.jambeG) for (const n of ['jambeG', 'jambeD']) { P[n].position.y = P[n].userData.y + corps.position.y; P[n].rotation.z = mv ? -0.9 : -0.12; } } }
+  if (f === 'plante') { P.machoire.rotation.z = -(0.10 + 0.08 * sin(t * 2.1) + ar * 0.55); P.brasG.rotation.set(0, sin(t * 1.4) * 0.25, ar * 0.6); P.brasD.rotation.set(0, -sin(t * 1.2) * 0.25, ar * 0.6); corps.rotation.z = -ar * 0.18 + sin(t * 1.3) * 0.02; }
+  if (P.couG) { P.couG.rotation.set(sin(t * 1.3) * 0.07, sin(t * 0.9) * 0.16, -ar * 0.35 + sin(t * 1.6) * 0.05); P.couD.rotation.set(sin(t * 1.1 + 2) * 0.07, sin(t * 0.8 + 1) * 0.16, -ar * 0.28 + sin(t * 1.4 + 1) * 0.05); }
+}
+
+
+
+
 
 
 const BOSS_MU = {
@@ -15053,6 +15242,7 @@ const ECHINES = {
   cobra: [[0.52, 1.72, 0], [0.26, 1.72, 0], [0.04, 1.46, 0], [-0.04, 1.06, 0], [0.06, 0.64, 0.02], [0.30, 0.26, 0.14], [0.52, 0.13, 0.52], [0.16, 0.12, 0.92], [-0.46, 0.12, 0.80], [-0.82, 0.12, 0.24], [-0.68, 0.12, -0.46], [-0.08, 0.12, -0.78], [0.52, 0.11, -0.60], [0.86, 0.10, -0.12], [1.18, 0.07, 0.10], [1.50, 0.05, -0.08]],
 };
 const NB_OS = 20;
+if (typeof BETES_MU !== 'undefined') { Object.assign(BOSS_MU, BETES_MU); Object.assign(BOSS_TONS, BETES_TONS); Object.assign(ECHINES, BETES_ECHINES); } 
 
 function bossMu(T) {
   const CACHE = {}, TAU2 = Math.PI * 2, M4 = new T.Matrix4(), QU = new T.Quaternion(), EU = new T.Euler(), PO = new T.Vector3(), EC = new T.Vector3();
@@ -15299,6 +15489,7 @@ function bossMu(T) {
     for (let i = 0; i < 7; i++) { const z = (i - 3) / 3, g = 1.25 - Math.abs(z) * 0.25, y = -0.30 + 0.18 * Math.abs(z); k.plume([[0, 0, z * 0.05], [-g * 0.35, 0.02, z * 0.20], [-g * 0.72, y * 0.5, z * 0.42], [-g, y, z * 0.62]], 0.17, i % 2 ? t.v : t.a, t.c, [0, 0.25, 1]); kl.roc(-g * 0.90, y * 0.80 + 0.012, z * 0.56, 0.085, 0.014, 0.055, t.l, 10, 0, 0, 0, 1); k.roc(-g * 0.90, y * 0.80 + 0.026, z * 0.56, 0.040, 0.012, 0.026, t.b, 11, 0, 0, 0, 1); }
     return R;
   };
+  if (typeof betesMu === 'function') betesMu(T, F, piece, hz);
   
   const COURBES = {};
   function courbe(f) {
@@ -15315,7 +15506,7 @@ function bossMu(T) {
       const s = k / (os.length - 1) * C.cum[C.M]; while (j < C.M - 1 && C.cum[j + 1] < s) j++;
       os[k].position.lerpVectors(C.ech[j], C.ech[j + 1], (s - C.cum[j]) / Math.max(1e-6, C.cum[j + 1] - C.cum[j]));
       BX.subVectors(C.ech[Math.max(0, j - 1)], C.ech[Math.min(C.M, j + 2)]).normalize(); 
-      { const w = Math.max(0, Math.min(1, (k / (os.length - 1) - 0.26) / 0.10)); REF.set(-(1 - w), 0.6 + 0.4 * w, 0); } BZ.crossVectors(BX, REF); if (BZ.lengthSq() < 0.01) BZ.set(0, 0, 1); BZ.normalize(); BY.crossVectors(BZ, BX).normalize();
+      { const w = f === 'ver' ? 0 : Math.max(0, Math.min(1, (k / (os.length - 1) - 0.26) / 0.10)); REF.set(-(1 - w), 0.6 + 0.4 * w, 0); } BZ.crossVectors(BX, REF); if (BZ.lengthSq() < 0.01) BZ.set(0, 0, 1); BZ.normalize(); BY.crossVectors(BZ, BX).normalize();
       os[k].quaternion.setFromRotationMatrix(BM.makeBasis(BX, BY, BZ));
     }
   }
@@ -15336,11 +15527,11 @@ function bossMu(T) {
   function construire(e, r, K) {
     const d = BOSS_MU[e.id]; if (!d) return null;
     const mod = modele(e.id), k = d.haut / mod.h * (e.elite || e.champion ? 1.12 : 1);
-    const mat = K.tm('#ffffff', { vertexColors: true, surf: 'aucune' }), lum = K.bm(mod.l);
+    const mat = K.tm('#ffffff', Object.assign({ vertexColors: true, surf: 'aucune' }, d.alpha ? { transparent: true, opacity: d.alpha, depthWrite: true } : null)), lum = K.bm(mod.l);
     const o = { root: new T.Group(), topM: d.haut / r, glow: mod.l, glowH: d.haut * 0.55 / r }, tout = new T.Group(), P = {}; o.root.add(tout); tout.scale.setScalar(k);
     const corps = o.body = new T.Group(); tout.add(corps);
     for (const [n, q] of Object.entries(mod.p)) {
-      const g = new T.Group(); g.position.set(q.x, q.y, q.z); (n === 'machoire' ? P.tete : n.startsWith('jambe') || n.startsWith('tent') ? tout : corps).add(g); P[n] = g;
+      const g = new T.Group(); g.position.set(q.x, q.y, q.z); (n === 'machoire' && ECHINES[d.f] ? P.tete : n.startsWith('jambe') || n.startsWith('tent') ? tout : corps).add(g); P[n] = g; g.userData.y = q.y;
       if (n === 'peau') {
         const os = Array.from({ length: NB_OS }, (_, i) => { const b = new T.Bone(); b.position.x = -d.long * i / (NB_OS - 1); g.add(b); return b; }), pk = new T.SkinnedMesh(q.m, mat);
         g.add(pk); pk.bind(new T.Skeleton(os, os.map((b) => new T.Matrix4().makeTranslation(-b.position.x, 0, 0))), new T.Matrix4()); pk.castShadow = true; pk.frustumCulled = false; o.os = os; continue;
@@ -15364,6 +15555,7 @@ function bossMu(T) {
         const bat = t * (mv ? 7 : 4.2), b = Math.sin(bat) * 0.42 + 0.16 + ar * 0.55; P.aileG.rotation.set(b, 0, 0); P.aileD.rotation.set(-b, 0, 0); P.aileG.rotation.y = -ar * 0.35; P.aileD.rotation.y = ar * 0.35; P.aileG.scale.setScalar(1.35); P.aileD.scale.setScalar(1.35);
         P.queue.rotation.set(0, Math.sin(t * 1.3) * 0.12, Math.sin(bat - 0.9) * 0.10 - ar * 0.25); corps.position.y = 0.28 - Math.sin(bat) * 0.07; corps.rotation.z = -ar * 0.32 - (mv ? 0.12 : 0);
       }
+      if (typeof betesAnim === 'function') betesAnim(d, P, corps, t, ar, mv);
       if (d.f === 'chaos') { corps.position.y = 0.16 + Math.sin(t * 1.6) * 0.07; P.anneau0.rotation.set(0.25, t * (0.7 + ar * 3), 0); P.anneau1.rotation.set(-0.45, -t * (0.5 + ar * 2), 0.2); [P.brasG1, P.brasD1].forEach((a, i) => { a.rotation.z = Math.sin(t * 1.1 + i * 2.2) * 0.2 - ar * 0.4; }); }
       if (d.f === 'kraken') { o.root.rotation.y = -(en && en.face || 0); corps.rotation.z = souffle * 0.03 - ar * 0.16; corps.scale.set(1 + souffle * 0.015, 1 - souffle * 0.02, 1 + souffle * 0.015); for (let i = 0; i < 8; i++) { const g = P['tent' + i], av = i === 0 || i === 7; g.rotation.y = Math.sin(t * (mv ? 4 : 1.6) + i * 1.3) * 0.16; g.rotation.z = av ? ar * 0.75 + Math.sin(t * 1.9 + i) * 0.08 : 0; } }
     };
@@ -65184,8 +65376,13 @@ function boot(data) {
     if (protegee && !$('#t-new').dataset.confirme) { $('#t-new').dataset.confirme = '1'; $('#t-meta').textContent = 'Une sauvegarde existe encore ici. Touche de nouveau « Nouvelle voie » pour recommencer : elle sera gardée de côté sous une clef de secours.'; return; }
     initAudio(); $('#title-screen').hidden = true; $('#create-screen').hidden = false; setupCreate();
   };
-  $('#cr-back').onclick = () => { $('#create-screen').hidden = true; $('#title-screen').hidden = false; };
-  $('#cr-go').onclick = () => { initAudio(); newGame(); };
+  $('#cr-back').onclick = () => { delete $('#cr-go').dataset.confirme; $('#cr-go').textContent = 'Commencer la cultivation'; $('#create-screen').hidden = true; $('#title-screen').hidden = false; };
+  $('#cr-go').onclick = () => {
+    
+    const b = $('#cr-go'), s = b.dataset.confirme ? null : loadGame();
+    if (s && saveBootStatus(s).ok && s.level > 1) { b.dataset.confirme = '1'; b.textContent = 'Remplacer ' + s.name + ' (niv. ' + s.level + ') ?'; return; }
+    delete b.dataset.confirme; b.textContent = 'Commencer la cultivation'; initAudio(); newGame();
+  };
   $('#death-go').onclick = () => { $('#death-screen').hidden = true; respawn(); };
   $('#b-abandon').onclick = () => abandonArena();
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
