@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="a848ee584c68">
+<meta name="murim-build" content="4b0ba650f337">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2397,6 +2397,14 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 740px) { #hud:has(#h-center) #toasts, #hud:has(#h-banner) #toasts { max-width: calc(50vw - 128px) !important; } }
 @media (orientation: landscape) and (max-height: 500px) { #hud:has(#hud-tr.menu-open) :is(#h-banner, #h-center:not(.lv-moment)) { top: calc(var(--sat) + 162px) !important; } #hud-tr.menu-open #h-menu { transform: translateY(24px); } } /* menu ouvert : sous « Automatique » */
 #h-menu button { background-color: rgba(18, 12, 12, .74); color: #fff3d6; text-shadow: 0 1px 2px #000; } /* [Claude] les icônes se perdaient dans le décor */ /* [Claude] le journal s'arrête avant l'annonce centrale */
+/* [Claude] Panneaux sur ordinateur : ils s'étiraient sur tout l'écran avec un texte resté à la taille du téléphone. Même échelle que le HUD (--k), largeur bornée. La carte garde tout l'écran. */
+@media (min-width: 1100px) and (min-height: 620px) {
+  #panel:not([data-onglet="map"]) .sheet, #npc .sheet { zoom: var(--k, 1); max-height: calc(100dvh / var(--k, 1) - 24px); }
+  #panel:not([data-onglet="map"]) .sheet { max-width: 1160px; }
+  #panel[data-onglet="equip"] .kv { max-width: 340px; } /* la valeur reste près de son nom */
+  .create { grid-template-columns: minmax(0, 1fr) min(46%, calc(520px * var(--k, 1))); }
+  .cr-panneau, .cr-plan { zoom: var(--k, 1); }
+}
 </style>
 
 <div id="app">
@@ -2464,7 +2472,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="a848ee584c68" aria-label="Identifiant de version">Version générée : a848ee584c68</div>
+      <div class="meta" id="t-build" data-build="4b0ba650f337" aria-label="Identifiant de version">Version générée : 4b0ba650f337</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -17760,7 +17768,17 @@ function drawAmbient(sc, dt) {
 }
 
 
-const mm = document.getElementById('minimap'); const mctx = mm.getContext('2d');
+
+
+const mmToile = document.getElementById('minimap'), mctx = mmToile.getContext('2d');
+const mm = { width: 150, height: 104 }; let mmQ = 1;
+function mmAjuster() {
+  const l = mmToile.getBoundingClientRect ? mmToile.getBoundingClientRect().width : 0; if (!(l > 8) || !mctx.setTransform) return;
+  const q = Math.max(1, Math.min(3, Math.ceil(l * Math.min(3, window.devicePixelRatio || 1) / mm.width * 4) / 4));
+  if (q === mmQ) return;
+  mmQ = q; mmToile.width = Math.round(mm.width * q); mmToile.height = Math.round(mm.height * q);
+  mctx.setTransform(q, 0, 0, q, 0, 0); mmInvalider();
+}
 
 function mmEchelle() {
   return (typeof matchMedia === 'function' && matchMedia('(orientation: landscape) and (max-height: 430px)').matches) ? 1.45 : 1;
@@ -17770,8 +17788,9 @@ function mmInvalider() { MM_STAT.sc = null; }
 function mmStatique(sc, W, H, k, ox, oy, e) {
   if (MM_STAT.sc === sc && MM_STAT.cv && MM_STAT.k === k && MM_STAT.e === e && MM_STAT.w === W && MM_STAT.h === H) return MM_STAT;
   const c = MM_STAT.cv || document.createElement('canvas');
-  c.width = W; c.height = H;
+  c.width = Math.round(W * mmQ); c.height = Math.round(H * mmQ);
   const x = c.getContext('2d');
+  if (mmQ !== 1) x.setTransform(mmQ, 0, 0, mmQ, 0, 0);
   x.clearRect(0, 0, W, H);
   x.fillStyle = sc.pal.g; x.fillRect(ox, oy, sc.w * k, sc.h * k);
   for (const p of sc.interiorPieces || []) {
@@ -17794,7 +17813,7 @@ function drawMinimap() {
   const e = mmEchelle();
   const st = mmStatique(sc, W, H, k, ox, oy, e);
   mctx.clearRect(0, 0, W, H);
-  if (st.cv) mctx.drawImage(st.cv, 0, 0);
+  if (st.cv) mctx.drawImage(st.cv, 0, 0, W, H);
   for (const p of sc.portals) { mctx.fillStyle = p.type === 'boss' ? '#ff4a4a' : p.type === 'gate' ? (p.locked ? '#7a3a3a' : '#7fd0ff') : '#9a9aff'; mctx.beginPath(); mctx.arc(ox + p.x * k, oy + p.y * k, 5 * e, 0, TAU); mctx.fill(); }
   for (const e2 of G.enemies) { if (e2.dead) continue; if (e2.legend || e2.world) { mctx.fillStyle = e2.legend ? '#ffd56a' : '#ff2aff'; mctx.beginPath(); mctx.arc(ox + e2.x * k, oy + e2.y * k, 4.5, 0, TAU); mctx.fill(); mctx.strokeStyle = '#000'; mctx.lineWidth = 1; mctx.stroke(); continue; } mctx.fillStyle = e2.isBoss ? '#ff2a2a' : e2.elite || e2.champion ? '#ffb34a' : 'rgba(255,90,80,0.75)'; mctx.fillRect(ox + e2.x * k - (e2.isBoss ? 3 : 1), oy + e2.y * k - (e2.isBoss ? 3 : 1), e2.isBoss ? 6 : 2, e2.isBoss ? 6 : 2); }
   const ns = Math.max(3, Math.round(3 * e));
@@ -20104,12 +20123,12 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   
   
   const PANNEAU_TEX = new Map(), PANNEAU_INCL = -0.62;
-  function panneauTex(nom) {
-    let t = PANNEAU_TEX.get(nom); if (t) return t;
+  function panneauTex(nom, fond = '#8a6a44', encre = '#f1e6cc') {
+    const cle = nom + fond; let t = PANNEAU_TEX.get(cle); if (t) return t;
     const c = document.createElement('canvas'); c.width = 320; c.height = 72; const g = c.getContext('2d');
-    g.fillStyle = '#8a6a44'; g.fillRect(0, 0, 320, 72);
-    g.fillStyle = '#f1e6cc'; g.font = '700 40px ' + BODY_FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nom, 160, 38, 300);
-    t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.userData.keep = true; PANNEAU_TEX.set(nom, t); return t;
+    g.fillStyle = fond; g.fillRect(0, 0, 320, 72);
+    g.fillStyle = encre; g.font = '700 40px ' + BODY_FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nom, 160, 38, 300);
+    t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.userData.keep = true; PANNEAU_TEX.set(cle, t); return t;
   }
   function panneauxTextes(sc, root) {
     const q = new T.Quaternion(), e = new T.Euler(), n = new T.Vector3();
@@ -20231,10 +20250,11 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     } else if (kind === 'ombrelles') {
       
       const tons = ['#c8483a', '#e6b04a', '#3a7a8a', '#d86a8a', '#e8dcc0'];
-      for (let i = 0; i < 5; i++) {
-        const t = i / 4, x = s.x - 120 + 240 * t, z = W(yL) - 0.6 * Math.sin(t * Math.PI), h = 2.9 + 0.35 * Math.sin(t * Math.PI);
+      
+      for (const [i, dx, dz, h] of [[0, -215, 0.5, 2.7], [1, -140, -0.5, 3.05], [2, 140, -0.5, 3.05], [3, 215, 0.5, 2.7]]) {
+        const x = s.x + dx, z = W(yL) + dz;
         poser(root, 'cyl', sharedToon('#5a4030', 'wood'), W(x), h / 2, z, 0.035, h, 0.035);
-        poser(root, 'cone', sharedToon(tons[i], 'cloth'), W(x), h + 0.12, z, 0.95, 0.32, 0.95, 0, i * 0.7, 0, false);
+        poser(root, 'cone', sharedToon(tons[i], 'cloth'), W(x), h + 0.12, z, 0.8, 0.28, 0.8, 0, i * 0.7, 0, false);
         poser(root, 'sph', sharedToon('#3a2a22', 'wood'), W(x), h + 0.3, z, 0.05, 0.05, 0.05, 0, 0, 0, false);
       }
     } else if (kind === 'banderoles') {
@@ -20362,6 +20382,21 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       );
       bag.m.push(new T.Matrix4().copy(M2));
     }
+    
+    for (const d of sc.decor) {
+      if (d.type !== 'porte' || !d.nom) continue;
+      let bag = bags.get('porte:' + d.nom);
+      if (!bag) {
+        const mat = new T.MeshBasicMaterial({ map: panneauTex(d.nom, '#1c1814', '#e8c868'), toneMapped: false });
+        mat.userData.keep = true; bag = { mat, m: [] }; bags.set('porte:' + d.nom, bag);
+      }
+      const r = -(d.rot || 0);
+      for (const sg of [1, -1]) {
+        Q1.setFromEuler(E1.set(0, r + (sg < 0 ? Math.PI : 0), 0));
+        M2.compose(V1.set(W(d.x) + Math.sin(r) * sg * 1.13, 3.95, W(d.y) + Math.cos(r) * sg * 1.13), Q1, S1.set(3.7, 0.76, 1));
+        bag.m.push(new T.Matrix4().copy(M2));
+      }
+    }
     for (const b of bags.values()) {
       const im = new T.InstancedMesh(geo('plane1'), b.mat, b.m.length);
       b.m.forEach((mx, i) => im.setMatrixAt(i, mx));
@@ -20440,6 +20475,44 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   
   const ASIE = { st: 'off', parts: {} };
   const ASIE_CLE = 'murim-ascension/asie';
+  
+  
+  
+  
+  const PLANCHE_T = 256;
+  function planchable(p) {
+    const m = p.mat, i = m && m.map && m.map.image, u = p.geo.attributes.uv; if (p.toit || p.toitHouse || !i || !u || !(i.width <= PLANCHE_T && i.height <= PLANCHE_T)) return '';
+    for (let k = 0; k < u.count; k++) { const x = u.getX(k), y = u.getY(k); if (x < -0.001 || y < -0.001 || x > 1.001 || y > 1.001) return ''; }
+    if (m.map.offset.x || m.map.offset.y || m.map.repeat.x !== 1 || m.map.repeat.y !== 1 || m.map.rotation || m.map.flipY) return '';
+    return [m.side, m.alphaTest, m.vertexColors, m.color.getHex(), !!p.geo.attributes.color].join('|');
+  }
+  function reunirParts(parts) {
+    const lots = new Map(); for (const p of parts) { const k = planchable(p); if (k) { if (!lots.has(k)) lots.set(k, []); lots.get(k).push(p); } }
+    let out = parts;
+    for (const L of lots.values()) {
+      if (L.length < 3 || L.length > 16) continue; 
+      const mats = [...new Set(L.map((p) => p.mat))], n = Math.ceil(Math.sqrt(mats.length)), rg = Math.ceil(mats.length / n), cv = document.createElement('canvas');
+      cv.width = n * PLANCHE_T; cv.height = rg * PLANCHE_T; const g2 = cv.getContext('2d'); if (!g2) continue;
+      mats.forEach((m, i) => g2.drawImage(m.map.image, (i % n) * PLANCHE_T, Math.floor(i / n) * PLANCHE_T, PLANCHE_T, PLANCHE_T));
+      const tex = new T.CanvasTexture(cv); tex.flipY = false; tex.colorSpace = T.SRGBColorSpace; tex.userData.keep = true;
+      const col = !!L[0].geo.attributes.color, pos = [], nor = [], uv = [], cl = [], idx = [], bord = 1 / PLANCHE_T; 
+      for (const p of L) {
+        const A = p.geo.attributes, b = pos.length / 3, i = mats.indexOf(p.mat), I = p.geo.index;
+        for (let k = 0; k < A.position.count; k++) {
+          pos.push(A.position.getX(k), A.position.getY(k), A.position.getZ(k)); nor.push(A.normal.getX(k), A.normal.getY(k), A.normal.getZ(k));
+          uv.push(((i % n) + bord + clamp(A.uv.getX(k), 0, 1) * (1 - 2 * bord)) / n, (Math.floor(i / n) + bord + clamp(A.uv.getY(k), 0, 1) * (1 - 2 * bord)) / rg);
+          if (col) cl.push(A.color.getX(k), A.color.getY(k), A.color.getZ(k));
+        }
+        for (let k = 0; k < (I ? I.count : A.position.count); k++) idx.push(b + (I ? I.getX(k) : k));
+      }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+      if (col) geo.setAttribute('color', new T.Float32BufferAttribute(cl, 3)); geo.setIndex(idx); geo.computeBoundingBox(); geo.computeBoundingSphere(); geo.userData.keep = true;
+      const m0 = L[0].mat, mat = new T.MeshToonMaterial({ color: m0.color.clone(), gradientMap: gradTex, map: tex, vertexColors: m0.vertexColors, alphaTest: m0.alphaTest, side: m0.side });
+      occludeMat(mat, 'asie', 'dessus'); mat.userData.keep = true;
+      out = out.filter((p) => !L.includes(p)); out.push({ geo, mat });
+    }
+    return out;
+  }
   function asieReady() {
     if (ASIE.st === 'ready') return true;
     if (ASIE.st !== 'off' || !lazyOk() || !LAZY || !LAZY['bourg/asie']) return false;
@@ -20468,7 +20541,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           const geo = o.geometry; if (o !== node) geo.applyMatrix4(new T.Matrix4().copy(node.matrixWorld).invert().multiply(o.matrixWorld));
           geo.computeBoundingSphere(); geo.userData.keep = true; parts.push({ geo, mat: m });
         });
-        ASIE.parts[node.name] = parts;
+        ASIE.parts[node.name] = reunirParts(parts);
       }
       for (const node of g.scene.children) {
         const parts = [];
@@ -20504,7 +20577,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         if (/^maison_/.test(node.name) && parts.some((p) => p.mat && p.mat.map)) {
           for (let i = parts.length - 1; i >= 0; i--) if (!(parts[i].mat && parts[i].mat.map)) parts.splice(i, 1);
         }
-        ASIE.parts[node.name] = parts;
+        ASIE.parts[node.name] = reunirParts(parts);
       }
       ASIE.st = 'ready'; if (curScene && (curScene.bourg || curScene.planZones)) curScene = null; 
     }, (err) => { ASIE.st = 'failed'; try { console.warn('Bâtiments détaillés indisponibles, pièces dessinées conservées :', err && err.message); } catch (e) { } });
@@ -21520,23 +21593,33 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
             paint = 'roof'; put('box', 't', shade(tuile, 0.15), 0, 1.58, 0, L + 0.3, 0.16, 0.6);
             break;
           }
-          paint = 'stone'; put('box', 't', '#77706a', 0, 0.4, 0, L + 0.2, 0.8, 1.3);
-          paint = 'rempart'; put('box', 't', '#b9a47e', 0, 1.95, 0, L, 2.3, 0.95);
+          
+          
+          const nt = Math.max(1, Math.round(L / 2.4)), lt = L / nt;
+          for (let k = 0; k < nt; k++) {
+            const x = -L / 2 + (k + 0.5) * lt;
+            paint = 'stone'; put('box', 't', k % 2 ? '#8b867e' : '#948f86', x, 0.45, 0, lt, 0.9, 1.3);
+            paint = 'rempart'; put('box', 't', '#ddd3c0', x, 1.98, 0, lt, 2.2, 0.95);
+          }
+          paint = 'rempart';
+          for (let k = 0; k <= nt; k += 2) put('box', 't', '#b5aa98', -L / 2 + k * lt, 1.95, 0, 0.42, 2.3, 1.16);
+          put('box', 't', '#8a4a34', 0, 2.92, 0, L, 0.14, 1.02);
           paint = 'roof'; put('box', 't', shade(tuile, 0.1), 0, 3.16, 0, L + 0.2, 0.16, 1.25);
           
           
           paint = 'stone';
           const nb = Math.max(2, Math.floor(L / 0.9));
           for (const sz of [-1, 1]) {
-            put('box', 't', '#746c62', 0, 3.42, sz * 0.53, L + 0.2, 0.38, 0.2);
-            for (let k = 0; k < nb; k++) { const x = -L / 2 + (k + 0.5) * L / nb; put('box', 't', '#7e766c', x, 3.72, sz * 0.53, 0.42, 0.22, 0.22); }
+            for (let k = 0; k < nt; k++) put('box', 't', '#8f897f', -L / 2 + (k + 0.5) * lt, 3.42, sz * 0.53, lt, 0.38, 0.2);
+            for (let k = 0; k < nb; k++) { const x = -L / 2 + (k + 0.5) * L / nb; put('box', 't', '#9a948a', x, 3.72, sz * 0.53, 0.42, 0.22, 0.22); }
           }
           break;
         }
         case 'tourguet': {
           const AS = archiStyle(id, sc.region ? sc.region.type : 'preservee'), tuile = AS.roofs[0];
-          paint = 'stone'; put('box', 't', '#6e675e', 0, 0.6, 0, 3.6, 1.2, 3.6);
-          paint = 'rempart'; put('box', 't', '#b09a74', 0, 2.9, 0, 3.2, 3.4, 3.2);
+          paint = 'stone'; put('box', 't', '#8b867e', 0, 0.6, 0, 3.6, 1.2, 3.6);
+          paint = 'rempart'; put('box', 't', '#ddd3c0', 0, 2.9, 0, 3.2, 3.4, 3.2);
+          for (const [x, z] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) put('box', 't', '#b5aa98', x, 2.9, z, 0.42, 3.4, 0.42);
           paint = 'wood'; put('box', 't', '#4a3424', 0, 4.7, 0, 3.8, 0.22, 3.8);
           for (const [x, z] of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]]) put('box', 't', AS.post, x, 5.4, z, 0.2, 1.4, 0.2);
           put('box', 't', AS.post, 0, 5.0, 1.62, 3.2, 0.08, 0.06);
@@ -21547,15 +21630,17 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         case 'porte': {
           const AS = archiStyle(id, sc.region ? sc.region.type : 'preservee'), tuile = AS.roofs[0];
           for (const sg of [-1, 1]) {
-            paint = 'stone'; put('box', 't', '#6e675e', sg * 4.4, 0.5, 0, 2.6, 1.0, 2.3);
-            paint = 'rempart'; put('box', 't', '#b09a74', sg * 4.4, 2.3, 0, 2.4, 2.8, 2.1);
+            paint = 'stone'; put('box', 't', '#8b867e', sg * 4.4, 0.6, 0, 2.6, 1.2, 2.3);
+            paint = 'rempart'; put('box', 't', '#ddd3c0', sg * 4.4, 2.3, 0, 2.4, 2.8, 2.1);
+            for (const x of [3.35, 5.45]) put('box', 't', '#8a4a34', sg * x, 2.35, 0, 0.26, 2.4, 2.2);
             paint = 'wood'; put('box', 't', '#8a2a20', sg * 2.95, 1.6, sg * 0.9, 0.12, 3.0, 1.7, 0, 0, 0); 
             put('box', 't', '#c9a24a', sg * 2.88, 1.6, sg * 0.9, 0.04, 2.7, 1.4, 0, 0, 0, false);
             paint = ''; put('sph', 'b', AS.lamp, sg * 3.3, 3.0, 1.25, 0.22, 0.3, 0.22, 0, 0, 0, false);
           }
           
           
-          paint = 'rempart'; put('box', 't', '#a89068', 0, 3.95, 0, 11.2, 0.9, 2.1);
+          paint = 'rempart'; put('box', 't', '#ddd3c0', 0, 3.95, 0, 11.2, 0.9, 2.1);
+          for (const y of [3.56, 4.34]) put('box', 't', '#8a4a34', 0, y, 0, 11.24, 0.14, 2.18);
           paint = 'arete'; put('box', 't', '#4a3424', 0, 4.5, 0, 11.4, 0.2, 3.2); 
           for (const x of [-4.2, -1.5, 1.5, 4.2]) for (const z of [-1.3, 1.3]) put('box', 't', AS.post, x, 4.42, z, 0.22, 0.26, 0.22); 
           paint = 'roof'; put('roof', 't', shade(tuile, 0.15), 0, 4.6, 0, 1.4, 1.6, 11.4, 0, Math.PI / 2, 0);
@@ -21563,8 +21648,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           paint = 'arete';
           for (const sg of [-1, 1]) put('cone', 't', shade(tuile, -0.3), sg * 4.6, 5.72, 0, 0.16, 0.6, 0.16, 0, 0, -sg * 0.6, false);
           paint = '';
-          put('box', 't', '#1c1814', 0, 3.9, 1.08, 2.0, 0.62, 0.05); put('box', 'b', '#c9a24a', 0, 3.9, 1.11, 1.8, 0.46, 0.02, 0, 0, 0, false);
-          put('box', 't', '#1c1814', 0, 3.9, -1.08, 2.0, 0.62, 0.05); put('box', 'b', '#c9a24a', 0, 3.9, -1.11, 1.8, 0.46, 0.02, 0, 0, 0, false);
+          for (const sg of [-1, 1]) put('box', 'b', '#c9a24a', 0, 3.95, sg * 1.09, 3.9, 0.9, 0.05, 0, 0, 0, false); 
           light(d.x, d.y, 3.0, AS.lamp, 2.4, true, AS.lamp);
           break;
         }
@@ -21580,8 +21664,10 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           put('box', 't', wall, 0, 1.45, -dd / 2 + 0.15, w - 0.1, 2.3, 0.22);
           put('box', 't', wall, -w / 2 + 0.13, 1.45, 0, 0.22, 2.3, dd - 0.2); put('box', 't', wall, w / 2 - 0.13, 1.45, 0, 0.22, 2.3, dd - 0.2);
           paint = 'wood';
-          put('box', 't', '#3a2a1c', 0, 0.32, 0, w - 0.4, 0.04, dd - 0.4, 0, 0, 0, false);
-          for (const y of [1.05, 1.75]) put('box', 't', '#6a4a30', 0, y, -dd / 2 + 0.5, w - 0.8, 0.07, 0.45);
+          put('box', 't', '#8a6a4a', 0, 0.32, 0, w - 0.4, 0.04, dd - 0.4, 0, 0, 0, false);
+          
+          if (!tav) { paint = ''; put('box', 'b', '#c79a5e', 0, 1.42, -dd / 2 + 0.28, w - 0.5, 2.1, 0.03, 0, 0, 0, false); paint = 'wood'; }
+          for (const y of [1.05, 1.75]) put('box', 't', '#8a6038', 0, y, -dd / 2 + 0.5, w - 0.8, 0.07, 0.45);
           for (let k = 0; k < 7; k++) for (const y of [1.18, 1.88]) {
             const c = MARCH[(k + (y > 1.5 ? 1 : 0)) % MARCH.length], x = -w / 2 + 0.75 + k * (w - 1.5) / 6;
             if (d.marchandise === 'soie') put('cyl', 't', c, x, y + 0.04, -dd / 2 + 0.5, 0.11, 0.42, 0.11, Math.PI / 2, 0, 0, false);
@@ -21591,8 +21677,8 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           for (const x of [-w / 2 + 0.15, -w / 6, w / 6, w / 2 - 0.15]) put('box', 't', AS.post, x, 1.45, dd / 2 - 0.15, 0.18, 2.3, 0.18);
           put('box', 't', AS.beam, 0, 2.62, dd / 2 - 0.15, w + 0.1, 0.24, 0.24);
           if (!tav) {
-            put('box', 't', '#6a4a30', -w * 0.12, 0.78, dd / 2 - 0.65, w * 0.55, 0.92, 0.5);
-            put('box', 't', '#4a3020', -w * 0.12, 1.26, dd / 2 - 0.65, w * 0.58, 0.06, 0.56);
+            put('box', 't', '#a06c3e', -w * 0.12, 0.78, dd / 2 - 0.65, w * 0.55, 0.92, 0.5);
+            put('box', 't', '#c08a54', -w * 0.12, 1.26, dd / 2 - 0.65, w * 0.58, 0.06, 0.56);
             for (let k = 0; k < 4; k++) {
               const c = MARCH[k % MARCH.length], x = -w * 0.12 - w * 0.22 + k * w * 0.15;
               if (d.marchandise === 'soie') put('box', 't', c, x, 1.36, dd / 2 - 0.65, 0.4, 0.12, 0.3, 0, 0.2, 0, false);
@@ -21610,9 +21696,10 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           }
           paint = 'cloth';
           if (id === 'qinghe' && !tav) { 
-            put('box', 't', auvent, 0, 2.5, dd / 2 + 0.7, w + 0.25, 0.09, 1.55, 0.52, 0, 0);
-            const nPan = 8;
-            for (let k = 0; k < nPan; k++) put('box', 't', shade(auvent, k % 2 ? -0.16 : -0.05), -w / 2 + 0.15 + (k + 0.5) * (w - 0.1) / nPan, 2.02, dd / 2 + 1.28, (w - 0.2) / nPan * 0.9, 0.34, 0.05, 0.28, 0, 0, false);
+            
+            const nPan = 8, toile = mixHex(auvent, '#d8c8a8', 0.18), ecru = mixHex(auvent, '#e6d8bc', 0.42), lp = (w + 0.25) / nPan;
+            for (let k = 0; k < nPan; k++) put('box', 't', k % 2 ? ecru : toile, -w / 2 - 0.125 + (k + 0.5) * lp, 2.5, dd / 2 + 0.7, lp, 0.09, 1.55, 0.52, 0, 0);
+            for (let k = 0; k < nPan; k++) put('box', 't', shade(k % 2 ? ecru : toile, -0.08), -w / 2 - 0.125 + (k + 0.5) * lp, 2.02, dd / 2 + 1.28, lp * 0.9, 0.34, 0.05, 0.28, 0, 0, false);
           } else put('box', 't', auvent, 0, 2.42, dd / 2 + 0.55, w + 0.1, 0.05, 1.25, 0.32, 0, 0);
           paint = 'roof';
           const ry = tav ? 4.45 : 2.75;
@@ -21627,7 +21714,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
             put('sph', 'b', AS.lamp, w / 2 + 0.1, 2.15, dd / 2 + 0.25, 0.2, 0.27, 0.2, 0, 0, 0, false);
             put('sph', 'b', AS.lamp, -w / 2 + 0.4, 2.15, dd / 2 + 0.25, 0.2, 0.27, 0.2, 0, 0, 0, false);
           }
-          if (d.v > 0.5 || tav) light(d.x + 40, d.y + d.h / 2 + 8, 2.1, AS.lamp, 2.2, true, AS.lamp);
+          if (d.v > 0.5 || tav) light(d.x + 40, d.y + d.h / 2 + 8, tav ? 2.1 : 1.5, tav ? AS.lamp : '#ffb45e', tav ? 2.2 : 1.6, true, tav ? AS.lamp : '#ffb45e'); 
           break;
         }
         case 'temple': {
@@ -24022,14 +24109,16 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     oiseaux = [];
     if (sc.type === 'region' && pal.mood !== 'corrompu') { 
       for (let i = 0; i < (sc.safe ? 4 : isTouch ? 5 : 7); i++) {
-        const g = group(world); g.name = 'oiseau';
+        
+        const g = group(world), rep = (z, sx, sy, sz) => { const o = new T.Object3D(); o.position.set(0, 0, z); o.scale.set(sx, sy, sz); g.add(o); return o; }; g.name = 'oiseau';
+        const wc = rep(0, 0.13, 0.04, 0.045);
         
         
-        mesh(g, 'sph', sharedToon('#2c2824'), 0, 0, 0, 0.13, 0.04, 0.045);
-        const wl = mesh(g, 'box', sharedToon('#3e3832'), 0, 0, 0.13, 0.07, 0.01, 0.24);
-        const wr = mesh(g, 'box', sharedToon('#3e3832'), 0, 0, -0.13, 0.07, 0.01, 0.24);
-        oiseaux.push({ g, wl, wr, ph: i * 1.6, r: 7 + i * 1.7 });
+        const wl = rep(0.13, 0.07, 0.01, 0.24), wr = rep(-0.13, 0.07, 0.01, 0.24);
+        oiseaux.push({ g, wc, wl, wr, ph: i * 1.6, r: 7 + i * 1.7 });
       }
+      const nO = oiseaux.length, lotO = (forme, c, n) => { const im = new T.InstancedMesh(geo(forme), sharedToon(c), n); im.name = 'oiseaux'; im.frustumCulled = false; im.castShadow = true; world.add(im); return im; };
+      oiseaux.lots = [lotO('sph', '#2c2824', nO), lotO('box', '#3e3832', nO * 2)];
     }
     
     if (sc.type === 'region' && sc.id === 'marecages') {
@@ -30323,6 +30412,11 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         const flap = Math.sin(t * (9 + k * 7) + b.ph);
         b.wl.rotation.x = flap * 0.7; b.wr.rotation.x = -flap * 0.7;
       }
+      const [lc, la] = oiseaux.lots; lc.visible = la.visible = oiseaux[0].g.visible;
+      if (lc.visible) {
+        oiseaux.forEach((b, i) => { b.g.updateMatrixWorld(true); lc.setMatrixAt(i, b.wc.matrixWorld); la.setMatrixAt(i * 2, b.wl.matrixWorld); la.setMatrixAt(i * 2 + 1, b.wr.matrixWorld); });
+        lc.instanceMatrix.needsUpdate = la.instanceMatrix.needsUpdate = true;
+      }
     }
     for (const p of poules) {
       const a = t * 0.45 + p.ph;
@@ -31211,6 +31305,9 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     if (d >= far) return 0;
     return (far - d) / (far - near);
   }
+  
+  
+  const ek = () => (typeof UI !== 'undefined' && UI.k > 1 ? UI.k : 1), ep = (n) => { const k = ek(); return k === 1 ? n : Math.round(n * k); };
   const PLATE_SHIFT = [[0, 0], [0, -16], [0, -32], [0, 14], [-26, -14], [26, -14], [-40, 0], [40, 0], [0, -48], [0, 28]];
   function plateCadre(color, left, top, w, h) {
     if (!color) return;
@@ -31228,10 +31325,11 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   }
   function labelPlate(txt, x, y, size, color, alpha, cadre) {
     if (!txt || !(alpha > 0.04)) return false;
+    size = ep(size); const kk = ek();
     const b = textBitmap(txt, color, size, true);
     const w = b.w, h = b.h, ox = -w / 2, oy = -size * 0.35 - h / 2;
     for (const [dx, dy] of PLATE_SHIFT) {
-      const left = x + ox + dx, top = y + oy + dy;
+      const left = x + ox + dx * kk, top = y + oy + dy * kk;
       if (left < 2 || top < 2 || left + w > VW - 2 || top + h > VH - 2) continue;
       const box = { x: left - 3, y: top - 2, w: w + 6, h: h + 4 };
       if (cadre) { box.x -= 4; box.y -= 4; box.w += 8; box.h += 8; }
@@ -31251,10 +31349,10 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     let cadre = null;
     for (const ln of lines) {
       if (ln && ln.cadre) cadre = ln.cadre;
-      if (ln && ln.txt) bits.push({ txt: ln.txt, size: ln.size, color: ln.color, b: textBitmap(ln.txt, ln.color, ln.size, true) });
+      if (ln && ln.txt) bits.push({ txt: ln.txt, brut: ln.size, size: ep(ln.size), color: ln.color, b: textBitmap(ln.txt, ln.color, ep(ln.size), true) });
     }
     if (!bits.length) return false;
-    if (bits.length === 1) return labelPlate(bits[0].txt, x, y, bits[0].size, bits[0].color, alpha, cadre);
+    if (bits.length === 1) return labelPlate(bits[0].txt, x, y, bits[0].brut, bits[0].color, alpha, cadre);
     const last = bits[bits.length - 1], gap = 1;
     let above = 0;
     for (let i = 0; i < bits.length - 1; i++) above += bits[i].b.h + gap;
@@ -31314,26 +31412,27 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       
       const p = project(lb.x, 0.2, lb.y); if (p.vis) labelPlate(lb.nom, p.x, p.y + 14, 11, 'rgba(255,232,170,0.95)', a * 0.85);
     }
+    const kk = ek();
     
     if (!R3.fouleVide) for (const o of R3.statics) { 
       if (o.n) {
         const n = o.n; const st = NPC_STYLE[n.role] || NPC_STYLE.voix; const p = project(n.x, o.top + 0.45, n.y); if (!p.vis || n.crowd) continue; 
-        const surBouton = labelUnderUi(p.x, p.y) || hudCoupe(p.x - 12, p.y - 12, 24, 24)
-          || (heroBox && plateOverlap({ x: p.x - 11, y: p.y - 11, w: 22, h: 22 }, heroBox))
+        const surBouton = labelUnderUi(p.x, p.y) || hudCoupe(p.x - 12 * kk, p.y - 12 * kk, 24 * kk, 24 * kk)
+          || (heroBox && plateOverlap({ x: p.x - 11 * kk, y: p.y - 11 * kk, w: 22 * kk, h: 22 * kk }, heroBox))
           
-          || PLATE_TAKEN.some((r) => plateOverlap({ x: p.x - 11, y: p.y - 11, w: 22, h: 22 }, r));
+          || PLATE_TAKEN.some((r) => plateOverlap({ x: p.x - 11 * kk, y: p.y - 11 * kk, w: 22 * kk, h: 22 * kk }, r));
         if (!surBouton) {
           
           
-          PLATE_TAKEN.push({ x: p.x - 13, y: p.y - 13, w: 26, h: 26 });
-          ctx.fillStyle = 'rgba(12,10,12,0.75)'; ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, TAU); ctx.fill(); ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 1.2; ctx.stroke();
-          ctx.fillStyle = '#f1e9d6'; ctx.font = '14px ' + HAN_FONT; ctx.textBaseline = 'middle'; ctx.fillText(st.glyph, p.x, p.y + 1); ctx.textBaseline = 'alphabetic';
+          PLATE_TAKEN.push({ x: p.x - 13 * kk, y: p.y - 13 * kk, w: 26 * kk, h: 26 * kk });
+          ctx.fillStyle = 'rgba(12,10,12,0.75)'; ctx.beginPath(); ctx.arc(p.x, p.y, 11 * kk, 0, TAU); ctx.fill(); ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = '#f1e9d6'; ctx.font = ep(14) + 'px ' + HAN_FONT; ctx.textBaseline = 'middle'; ctx.fillText(st.glyph, p.x, p.y + 1); ctx.textBaseline = 'alphabetic';
         }
         const below = p.y < VH * 0.36;
         const na = plateFade(n.x, n.y, 3.2, 6.2);
         
-        if (na > 0.04) labelPlate(n.name, p.x, below ? p.y + 18 : p.y - 17, 11, 'rgba(241,233,214,0.95)', na * 0.85);
-        if (n.role === 'master' && !n.innkeeper && currentQuest() && currentQuest().t === 'talk') { const b = Math.sin(G.t * 5) * 3; ctx.fillStyle = '#ffd56a'; ctx.font = '700 20px ' + DISPLAY_FONT; ctx.fillText('!', p.x, (below ? p.y + 36 : p.y - 30) + b); }
+        if (na > 0.04) labelPlate(n.name, p.x, below ? p.y + 18 * kk : p.y - 17 * kk, 11, 'rgba(241,233,214,0.95)', na * 0.85);
+        if (n.role === 'master' && !n.innkeeper && currentQuest() && currentQuest().t === 'talk') { const b = Math.sin(G.t * 5) * 3; ctx.fillStyle = '#ffd56a'; ctx.font = '700 ' + ep(20) + 'px ' + DISPLAY_FONT; ctx.fillText('!', p.x, (below ? p.y + 36 * kk : p.y - 30 * kk) + b); }
       } else if (o.p) {
         const pp = o.p; const p = project(pp.x, o.top + 0.4, pp.y); if (!p.vis) continue;
         const label = pp.name + (pp.type === 'gate' && pp.locked ? ' (verrouillé)' : '');
@@ -31349,30 +31448,30 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       if (e.isBoss || e.arenaRival) continue;
       if (!(e.hp < e.maxHp || e.aggro || e.elite || e.champion)) continue;
       const p = project(e.x, v.top * r + 0.35, e.y); if (!p.vis) continue;
-      const w = Math.max(30, r * 2.2 * pxPerM * 0.9);
-      if (p.x - w / 2 < 2 || p.x + w / 2 > VW - 2 || p.y < 2 || p.y + 6 > VH - 2) continue;
-      if (hudCoupe(p.x - w / 2 - 1, p.y - 1, w + 2, 6)) continue;
+      const w = Math.max(30 * kk, r * 2.2 * pxPerM * 0.9), hb = 4 * kk;
+      if (p.x - w / 2 < 2 || p.x + w / 2 > VW - 2 || p.y < 2 || p.y + hb + 2 > VH - 2) continue;
+      if (hudCoupe(p.x - w / 2 - 1, p.y - 1, w + 2, hb + 2)) continue;
       const nom = !!(e.elite || e.champion || e === P.lock);
-      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(p.x - w / 2 - 1, p.y - 1, w + 2, 6);
-      ctx.fillStyle = e.champion ? '#ff6a3a' : e.elite ? '#e9b53c' : '#d0463a'; ctx.fillRect(p.x - w / 2, p.y, w * Math.max(0, e.hp / e.maxHp), 4);
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(p.x - w / 2 - 1, p.y - 1, w + 2, hb + 2);
+      ctx.fillStyle = e.champion ? '#ff6a3a' : e.elite ? '#e9b53c' : '#d0463a'; ctx.fillRect(p.x - w / 2, p.y, w * Math.max(0, e.hp / e.maxHp), hb);
       if (nom) {
-        ctx.font = '600 10.5px ' + BODY_FONT;
+        ctx.font = '600 ' + ep(10.5) + 'px ' + BODY_FONT;
         const label = e.name + ' · ' + e.lvl;
         const tw = ctx.measureText(label).width;
-        const dessus = p.y - 16 >= 2 && !hudCoupe(p.x - tw / 2, p.y - 16, tw, 13);
-        const ny = dessus ? p.y - 3 : p.y + 7;
+        const dessus = p.y - 16 * kk >= 2 && !hudCoupe(p.x - tw / 2, p.y - 16 * kk, tw, 13 * kk);
+        const ny = dessus ? p.y - 3 : p.y + hb + 3;
         ctx.fillStyle = 'rgba(8,6,6,0.72)';
-        ctx.fillRect(p.x - tw / 2 - 3, (dessus ? ny - 12 : ny), tw + 6, 13);
+        ctx.fillRect(p.x - tw / 2 - 3, (dessus ? ny - 12 * kk : ny), tw + 6, 13 * kk);
         ctx.textBaseline = dessus ? 'bottom' : 'top';
         ctx.fillStyle = e.champion ? '#ffb39a' : '#ffe08a';
         ctx.fillText(label, p.x, ny);
         ctx.textBaseline = 'alphabetic';
       }
-      else { ctx.font = '600 10px ' + BODY_FONT; ctx.fillStyle = e.lvl > S.level + 4 ? '#ff8a7a' : 'rgba(241,233,214,0.85)'; ctx.fillText(e.lvl, p.x - w / 2 - 9, p.y + 5); }
+      else { ctx.font = '600 ' + ep(10) + 'px ' + BODY_FONT; ctx.fillStyle = e.lvl > S.level + 4 ? '#ff8a7a' : 'rgba(241,233,214,0.85)'; ctx.fillText(e.lvl, p.x - w / 2 - 9 * kk, p.y + 5 * kk); }
     }
     
     { const ar = typeof ALLIE_ROUTE !== 'undefined' ? ALLIE_ROUTE.e : null; const v = ar && EV.get(ar);
-      if (v && v.root.visible) { const p = project(ar.x, v.top * v.r + 0.35, ar.y); if (p.vis && !hudCoupe(p.x - 40, p.y - 14, 80, 16)) { ctx.font = '600 10.5px ' + BODY_FONT; ctx.fillStyle = '#bfe8c0'; ctx.fillText(ar.name, p.x, p.y - 2); } } }
+      if (v && v.root.visible) { const p = project(ar.x, v.top * v.r + 0.35, ar.y); if (p.vis && !hudCoupe(p.x - 40, p.y - 14, 80, 16)) { ctx.font = '600 ' + ep(10.5) + 'px ' + BODY_FONT; ctx.fillStyle = '#bfe8c0'; ctx.fillText(ar.name, p.x, p.y - 2); } } }
     
     if (!P.dead) {
       if (P.status.stun > 0) { const p = project(P.x, 2.0, P.y); stars(p.x, p.y); }
@@ -31454,8 +31553,8 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     
     const t = project(n.x, 2.35, n.y);
     if (!t.vis) return;
-    ctx.save(); ctx.font = '600 15px ' + BODY_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const tw = ctx.measureText(n.name).width, th = 18;
+    ctx.save(); ctx.font = '600 ' + ep(15) + 'px ' + BODY_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(n.name).width, th = ep(18);
     ctx.fillStyle = 'rgba(12,8,6,0.82)';
     roundRect(t.x - tw / 2 - 8, t.y - th / 2, tw + 16, th, 8); ctx.fill();
     ctx.fillStyle = '#ffe7b0'; ctx.fillText(n.name, t.x, t.y); ctx.restore();
@@ -31482,7 +31581,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     let w = 0, h = 0;
     for (const l of lines) {
       if (!l || !l.txt) continue;
-      const b = textBitmap(String(l.txt), l.color, l.size, true);
+      const b = textBitmap(String(l.txt), l.color, ep(l.size), true);
       bits.push(b); w = Math.max(w, b.w); h += b.h;
     }
     if (!bits.length) return;
@@ -31496,6 +31595,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     if (cadre) plateCadre(cadre, p.x - w / 2, p.y - h / 2, w, h);
   }
   function labelAt(txt, x, y, size, color) {
+    size = ep(size);
     const b = textBitmap(txt, color, size, true);
     const p = labelPlace(x, y - size * 0.35, b.w, b.h);
     if (!p) return;
@@ -33771,13 +33871,13 @@ function layoutActions() {
   const polar = (b, size, deg, R) => { const a = deg * Math.PI / 180; place(b, size, A + Math.cos(a) * R * u, A + Math.sin(a) * R * u); };
   place(ACT.atk, 1.55 * u, A, A);
   
-  const ts = 1.02 * u, TR = 2.05;
+  const ts = 1.0 * u, TR = 2.2; 
   polar(ACT.s0, ts, 4, TR); polar(ACT.s1, ts, 36, TR); polar(ACT.s2, ts, 68, TR); polar(ACT.s3, ts, 100, TR);
-  polar(ACT.dodge, 1.05 * u, 0, 3.16);
-  polar(ACT.ult, 1.1 * u, 48, 3.15);
+  polar(ACT.dodge, 1.05 * u, 0, 3.42);
+  polar(ACT.ult, 1.08 * u, 50, 3.4);
   const pill = Math.max(40, 0.8 * u);
-  place(ACT.php, pill, 0.4 * u, 4.0 * u);
-  place(ACT.pqi, pill, 1.55 * u, 4.07 * u);
+  place(ACT.php, pill, 0.42 * u, 4.18 * u);
+  place(ACT.pqi, pill, 1.56 * u, 4.24 * u);
   
   
   { const gene = ['#minimap', '#m-toggle', '#h-menu'].map((q) => $(q)).filter((n) => n && !n.hidden && n.offsetParent).map((n) => n.getBoundingClientRect());
@@ -34291,7 +34391,7 @@ function updateHud(dt) {
   }
   
   
-  UI.mmT = (UI.mmT || 0) - 0.05; if (UI.mmT <= 0) { UI.mmT = 0.05; drawMinimap(); }
+  UI.mmT = (UI.mmT || 0) - 0.05; if (UI.mmT <= 0) { if (!(UI.mmA-- > 0)) { UI.mmA = 20; mmAjuster(); } UI.mmT = 0.05; drawMinimap(); }
   UI.qT = (UI.qT || 0) - 0.05; if (UI.qT <= 0) { UI.qT = 0.5; refreshQuest(); }
   if (S && S.settings && S.settings.qfold && !UI.qfoldApplied) { UI.qfoldApplied = 1; const qb = hEl('#h-quest'); if (qb) { qb.classList.add('plie'); qb.setAttribute('aria-expanded', 'false'); } }
   if (typeof roueOuverte === 'function' && UI.roueOn !== roueOuverte()) layoutActions();
@@ -34650,7 +34750,7 @@ function renderPerso(b) {
   for (const A of ATTRS) {
     const pv = UI.pend[A.k];
     left_.append(el('div', { class: 'attr' },
-      el('div', null, el('b', null, A.name + ' '), el('span', { class: 'tag' }, A.k), el('small', null, A.desc)),
+      el('div', null, el('b', null, A.name), el('small', null, A.desc)),
       el('button', { class: 'pm', 'aria-label': 'Retirer', disabled: pv <= 0, onclick: () => { UI.pend[A.k]--; renderPanel(); } }, '−'),
       el('span', { class: 'v' + (pv ? ' pend' : '') }, String(S.attrs[A.k] + pv)),
       el('button', { class: 'pm', 'aria-label': 'Ajouter', disabled: left <= 0, onclick: () => { UI.pend[A.k]++; renderPanel(); } }, '+')));
@@ -38909,7 +39009,7 @@ function storyChoixOuvert(sc) {
 function storyGarderChoix(id, onEnd) {
   const g = STORY.garde || (STORY.garde = []);
   if (id && !g.some((q) => q.id === id)) g.push({ id, onEnd: onEnd || null });
-  if (!STORY.gardeDit && typeof toast === 'function') { STORY.gardeDit = 1; toast('Choix de récit en attente.', 'gold'); }
+  if (!STORY.gardeDit && typeof toast === 'function') { STORY.gardeDit = 1; toast('Un choix de récit t\'attend : coupe Automatique pour décider.', 'gold'); }
 }
 function storySuiteSuivant(id) {
   if (typeof ch6Suivante === 'function') { const n = ch6Suivante(id); if (n) return n; }
@@ -48104,8 +48204,18 @@ const drawMinimapAvantAvis = drawMinimap;
 drawMinimap = function () {
   drawMinimapAvantAvis();
   const sc = G.scene, g = avisCible(); if (!sc || sc.type !== 'region' || !g) return;
-  const W = mm.width, H = mm.height, k = Math.min(W / sc.w, H / sc.h);
-  mctx.save(); mctx.globalAlpha = 0.6; drawGoalMark(mctx, (W - sc.w * k) / 2 + g.x * k, (H - sc.h * k) / 2 + g.y * k, false); mctx.restore();
+  
+  
+  const W = mm.width, H = mm.height, loc = sc.w > WORLD_X10.oldW ? miniX10Vue(sc) : null, k = loc ? loc.k : Math.min(W / sc.w, H / sc.h);
+  const x = (loc ? loc.ox : (W - sc.w * k) / 2) + g.x * k, y = (loc ? loc.oy : (H - sc.h * k) / 2) + g.y * k;
+  mctx.save(); mctx.globalAlpha = 0.6;
+  if (!loc || (x > 6 && x < W - 6 && y > 6 && y < H - 6)) drawGoalMark(mctx, x, y, false);
+  else {
+    const a = Math.atan2(y - H / 2, x - W / 2);
+    mctx.translate(Math.max(7, Math.min(W - 7, W / 2 + Math.cos(a) * W)), Math.max(7, Math.min(H - 7, H / 2 + Math.sin(a) * W))); mctx.rotate(a);
+    mctx.fillStyle = '#f1e2c0'; mctx.beginPath(); mctx.moveTo(6, 0); mctx.lineTo(-4, -5); mctx.lineTo(-4, 5); mctx.closePath(); mctx.fill();
+  }
+  mctx.restore();
 };
 
 const refreshQuestAvantAvis = refreshQuest;
