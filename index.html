@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="b0c26f4dff82">
+<meta name="murim-build" content="110391945c7e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2472,7 +2472,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="b0c26f4dff82" aria-label="Identifiant de version">Version générée : b0c26f4dff82</div>
+      <div class="meta" id="t-build" data-build="110391945c7e" aria-label="Identifiant de version">Version générée : 110391945c7e</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -15797,6 +15797,43 @@ function gorge3D(T, id, lisse, larg, W, temps) {
 }
 
 
+
+
+function lisiereHauteur(x, z, nx, nz, d, ouvert) {
+  const h = (a) => Math.sin(a * 0.071) * 0.5 + Math.sin(a * 0.187 + 1.7) * 0.3 + Math.sin(a * 0.43 + 4.1) * 0.2, a = nx * nx > nz * nz ? z : x;
+  
+  const cote = nz > 0.7 ? 0.7 : nz < -0.7 ? 2.3 : 1.5; let amp = cote * (1 + 0.45 * h(a + (nz > 0 ? 300 : 0)));
+  for (const o of ouvert) { const e = Math.hypot(x - o.x, z - o.z) - o.r; amp *= Math.max(0, Math.min(1, e / 14)) ** 2 * (3 - 2 * Math.max(0, Math.min(1, e / 14))); }
+  const t = Math.max(0, Math.min(1, d / 11)); return amp * t * t * (3 - 2 * t) + (d > 0 ? amp * 0.16 * h(a * 2.7 + d * 1.3) * t : 0);
+}
+function lisiere(T, gw, gh, ouvert, mer) {
+  const st = [], pas = 5, D = [-0.4, 0.8, 2.5, 5, 8, 12, 20, 45, Math.max(gw, gh) * 2], pos = [], uv = [], idx = [];
+  const cote = (x0, z0, x1, z1, nx, nz) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / pas); for (let i = 0; i <= n; i++) st.push([x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, nx, nz]); };
+  const coin = (x, z, a0) => { for (const k of [0.25, 0.5, 0.75]) { const a = a0 + k * Math.PI / 2; st.push([x, z, Math.cos(a), Math.sin(a)]); } };
+  cote(0, 0, gw, 0, 0, -1); coin(gw, 0, -Math.PI / 2); cote(gw, 0, gw, gh, 1, 0); coin(gw, gh, 0); cote(gw, gh, 0, gh, 0, 1); coin(0, gh, Math.PI / 2); cote(0, gh, 0, 0, -1, 0); coin(0, 0, Math.PI);
+  
+  const L = D.length, N = st.length, pli = (v, l) => (v < 0 ? Math.min(-v, 45) : v > l ? l - Math.min(v - l, 45) : v) / l;
+  for (const [x, z, nx, nz] of st) for (const d of D) {
+    const px = d < 0 ? Math.max(0.4, Math.min(gw - 0.4, x)) : x + nx * d, pz = d < 0 ? Math.max(0.4, Math.min(gh - 0.4, z)) : z + nz * d, sousMer = mer && pz > mer; 
+    pos.push(px, sousMer ? -0.04 : d < 0 ? -0.03 : lisiereHauteur(x, z, nx, nz, d, ouvert) - 0.01, pz); uv.push(pli(px, gw), 1 - pli(pz, gh));
+  }
+  for (let i = 0; i < N; i++) for (let k = 0; k < L - 1; k++) { const a = i * L + k, b = ((i + 1) % N) * L + k; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+
+function lisiereOuvertures(sc, W) {
+  const out = []; if (typeof frontieresDe === 'function') for (const f of frontieresDe(sc.id)) { const p = frontPorte(sc.id, f.cote, f.t); out.push({ x: p.dx ? (p.dx > 0 ? W(sc.w) : 0) : W(p.x), z: p.dy ? (p.dy > 0 ? W(sc.h) : 0) : W(p.y), r: 9 }); }
+  const R = sc.riviere, L = R && (R.lisse || R.pts); if (L && L.length > 1) for (const p of [L[0], L[L.length - 1]]) out.push({ x: W(p.x), z: W(Math.max(0, Math.min(sc.h, p.y))), r: W(R.larg / 2) + 3 });
+  return out;
+}
+
+function riviereProlongee(L, sc) {
+  const n = L.length, ext = (a, b, s) => { const dx = a.x - b.x, dy = a.y - b.y, l = Math.hypot(dx, dy) || 1, o = []; for (let k = 1; k <= 8; k++) { const p = { x: a.x + dx / l * 260 * k, y: a.y + dy / l * 260 * k }; if (a.s != null) p.s = a.s + s * 260 * k; o.push(p); } return o; };
+  const hors = (p) => p.x <= 60 || p.y <= 60 || p.x >= sc.w - 60 || p.y >= sc.h - 60, v = Math.min(3, n - 1);
+  return [...(hors(L[0]) ? ext(L[0], L[v], -1).reverse() : []), ...L, ...(!sc.seaY && hors(L[n - 1]) ? ext(L[n - 1], L[n - 1 - v], 1) : [])];
+}
+
+
 const cv = document.getElementById('cv');
 let ctx = cv.getContext('2d');
 function ctxSwap(c) { ctx = c; }
@@ -19005,7 +19042,9 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   const JUMEAUX = [];
   const VOILES = new WeakMap(); 
   const PROFS = new WeakMap(); 
-  function occludeMat(m, cacheKey, mode) {
+  
+  
+  function occludeMat(m, cacheKey, mode, sph) {
     const dessus = mode !== 'fondu'; 
     
     
@@ -19018,7 +19057,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       ? 'if (vOccW.y - uHero.y > 1.65 && ct < cl + 1.5 && ld < cw) f = max(f, 1.0 - smoothstep(cw * 0.6, cw, ld));\n'
       : 'if (vOccW.y - uHero.y > 2.5 && ct < cl + 1.5 && ld < cw * 0.72) f = max(f, 1.0 - smoothstep(cw * 0.4, cw * 0.72, ld));\n');
     
-    const corps = '{ vec2 dq = gl_FragCoord.xy - uOcc.xy; float r = length(dq) / max(uOcc.w, 1.0); float f = 0.0;\n'
+    const corps = mode === 'bloc' ? '{ float f = vOccB;\n' : '{ vec2 dq = gl_FragCoord.xy - uOcc.xy; float r = length(dq) / max(uOcc.w, 1.0); float f = 0.0;\n'
       + 'if (r < 1.0 && gl_FragCoord.z < uOcc.z && vOccW.y - uHero.y > 0.28) f = 1.0 - smoothstep(0.78, 1.0, r);\n'
       + monde;
     const habiller = (mat, passe) => {
@@ -19052,6 +19091,15 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           .replace('#include <project_vertex>', '#include <project_vertex>\n'
             + '{ vec4 occW = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\noccW = instanceMatrix * occW;\n#endif\n'
             + 'vOccW = (modelMatrix * occW).xyz; }\n');
+        if (mode === 'bloc') {
+          const n = (v) => v.toFixed(4), c = sph.center;
+          sh.vertexShader = 'uniform vec4 uHero;\nvarying float vOccB;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n'
+            + '{ mat4 bm = modelMatrix;\n#ifdef USE_INSTANCING\nbm = modelMatrix * instanceMatrix;\n#endif\n'
+            + 'vec3 bc = (bm * vec4(' + [c.x, c.y, c.z].map(n).join(', ') + ', 1.0)).xyz; float br = length(bm[0].xyz) * ' + n(sph.radius) + ';\n'
+            + 'vec3 bd = uHero.xyz + vec3(0.0, 0.9, 0.0) - cameraPosition; float bl = max(length(bd), 0.001); bd /= bl; float bt = dot(bc - cameraPosition, bd);\n'
+            + 'float ld = distance(bc, cameraPosition + bd * clamp(bt, 0.0, bl)); vOccB = uHero.w > 0.0 ? (1.0 - smoothstep(br * 0.70, br * 0.98, ld)) * (1.0 - smoothstep(bl - 0.6, bl + 0.4, bt)) : 0.0; }\n');
+          sh.fragmentShader = 'varying float vOccB;\n' + sh.fragmentShader;
+        }
         const fin = voile
           ? 'if (f <= 0.01) discard; float ka = mix(1.0, 0.14, f); gl_FragColor.a *= ka; }\n' 
           : 'if (f > 0.01) discard; }\n';
@@ -19845,7 +19893,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     
     const brut = (R.lisse && R.lisse.length > 1) ? R.lisse : (typeof riviereLisse === 'function' ? riviereLisse(R.pts) : null);
     if (!brut) return null;
-    const lisse = brut;
+    const lisse = sc.type === 'region' ? riviereProlongee(brut, sc) : brut; 
     const bande = (hw, y0, riveSouple) => {
       const pos = [], uv = [], idx = []; let s = 0;
       for (let i = 0; i < lisse.length; i++) {
@@ -20642,6 +20690,9 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         }
         ASIE.parts[node.name] = reunirParts(parts);
       }
+      for (const nom of Object.keys(ASIE.parts)) if (/^falaise_/.test(nom)) ASIE.parts[nom].forEach((p, i) => { 
+        const m = p.mat.clone(); m.userData = { keep: true }; if (!p.geo.boundingSphere) p.geo.computeBoundingSphere(); occludeMat(m, nom + i, 'bloc', p.geo.boundingSphere); p.mat = m;
+      });
       ASIE.st = 'ready'; if (curScene && (curScene.bourg || curScene.planZones)) curScene = null; 
     }, (err) => { ASIE.st = 'failed'; try { console.warn('Bâtiments détaillés indisponibles, pièces dessinées conservées :', err && err.message); } catch (e) { } });
     return false;
@@ -24070,13 +24121,15 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     riviere3d = riverRibbons(sc); if (riviere3d) world.add(riviere3d);
     
     
+    const terreDehors = ground.visible && (sc.type === 'region' || sc.type === 'boss'); 
+    if (terreDehors) { const li = new T.Mesh(lisiere(T, gw, gh, lisiereOuvertures(sc, W), sc.seaY ? W(sc.seaY) - 2 : 0), ground.material); li.name = 'lisiere'; li.receiveShadow = true; li.userData.ownGeo = true; world.add(li); }
     const outer = new T.Mesh(ground.visible ? cadreSol(gw, gh) : new T.PlaneGeometry(gw * 5, gh * 5).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color: col(dark) }));
-    outer.position.set(gw / 2, -0.04, gh / 2); outer.receiveShadow = true; outer.userData.ownGeo = true; outer.userData.ownMat = true; world.add(outer);
+    outer.position.set(gw / 2, -0.04, gh / 2); outer.receiveShadow = true; outer.userData.ownGeo = true; outer.userData.ownMat = true; outer.visible = !terreDehors; world.add(outer);
     
     const edgeM = sharedToon(shade(pal.g, -0.4));
     const eh = sc.type === 'dungeon' ? 3.2 : 0.7;
     [[gw / 2, -0.5, gw + 2, 1], [gw / 2, gh + 0.5, gw + 2, 1], [-0.5, gh / 2, 1, gh + 2], [gw + 0.5, gh / 2, 1, gh + 2]].forEach(([x, z, sx, sz], i) => {
-      if ((sc.seaY && i === 1) || thD || sc.type === 'boss') return; 
+      if ((sc.seaY && i === 1) || thD || sc.type === 'boss' || terreDehors) return; 
       const m = mesh(world, 'box', sc.type === 'dungeon' ? sharedToon('#24212a') : edgeM, x, eh / 2 - 0.02, z, sx, eh, sz); m.receiveShadow = true;
     });
     if (sc.type !== 'dungeon' && sc.type !== 'interior') {
@@ -24222,14 +24275,17 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         const map = new T.CanvasTexture(c); map.colorSpace = T.NoColorSpace; map.userData.keep = true;
         const mat = new T.MeshBasicMaterial({ map, color: 0xffffff, transparent: true, opacity: 0.09, depthWrite: false, depthTest: true });
         mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -2;
+        const carte = R3.brumeCarte = { value: new T.Vector2(1, 1) }; 
         mat.onBeforeCompile = (sh) => {
-          sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>',
-            '#include <alphamap_fragment>\n { float d = max(abs(vMapUv.x - 0.5), abs(vMapUv.y - 0.5)); diffuseColor.a *= 1.0 - smoothstep(0.28, 0.48, d); }\n');
+          sh.uniforms.uCarte = carte;
+          sh.vertexShader = 'varying vec2 vCarte;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCarte = (modelMatrix * vec4(position, 1.0)).xz;');
+          sh.fragmentShader = 'uniform vec2 uCarte;\nvarying vec2 vCarte;\n' + sh.fragmentShader.replace('#include <alphamap_fragment>',
+            '#include <alphamap_fragment>\n { vec2 e = min(vCarte, uCarte - vCarte); diffuseColor.a *= smoothstep(0.0, 9.0, min(e.x, e.y)); }\n { float d = max(abs(vMapUv.x - 0.5), abs(vMapUv.y - 0.5)); diffuseColor.a *= 1.0 - smoothstep(0.28, 0.48, d); }\n');
         };
         mat.customProgramCacheKey = () => 'brume-voile-uniforme';
         mat.userData.keep = true; R3.brumeMat = mat;
       }
-      const mat = R3.brumeMat;
+      const mat = R3.brumeMat; R3.brumeCarte.value.set(gw, gh);
       mat.color.copy(col(sc.id === 'col' ? '#e4ebe8' : sc.id === 'marecages' ? '#c5d2bc' : '#eef2f6'));
       mat.opacity = sc.id === 'marecages' ? 0.12 : 0.09;
       const b = new T.Mesh(new T.PlaneGeometry(90, 70).rotateX(-Math.PI / 2), mat); b.userData.ownGeo = true; world.add(b);
@@ -65721,7 +65777,8 @@ function updateCamera(dt) {
   const maxY = sc.seaY ? sc.h : sc.h;
   
   
-  if (!(sc.type === 'interior' && typeof R3 !== 'undefined' && R3.shown)) {
+  
+  if (!(typeof R3 !== 'undefined' && R3.shown)) {
     tx = sc.w > hw * 2 ? clamp(tx, hw - 60, sc.w - hw + 60) : sc.w / 2;
     ty = maxY > hh * 2 ? clamp(ty, hh - 80, maxY - hh + 60) : maxY / 2;
   }
