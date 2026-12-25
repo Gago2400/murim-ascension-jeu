@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="110391945c7e">
+<meta name="murim-build" content="9e1b3a35f246">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2472,7 +2472,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="110391945c7e" aria-label="Identifiant de version">Version générée : 110391945c7e</div>
+      <div class="meta" id="t-build" data-build="9e1b3a35f246" aria-label="Identifiant de version">Version générée : 9e1b3a35f246</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -15735,6 +15735,114 @@ function salleDonjon(T, sc, m, temps) {
 
 
 
+const ETAL_TOILES = ['#b8574a', '#3f7280', '#c49a4c', '#6d8450', '#96586c', '#9a6b48'];
+const etalSorte = (v) => Math.floor(v * 97) % 4, etalToile = (v) => ETAL_TOILES[Math.floor(v * ETAL_TOILES.length) % ETAL_TOILES.length];
+
+
+function etalToileGeo(T, { L = 2.9, y0 = 2.34, z0 = -1.0, y1 = 1.74, z1 = 1.1, creux = 0.13, ya = 1.95, za = -1.12 } = {}) {
+  const NU = 14, NV = 6, P = [], C = [], I = [], pt = (u, v) => [(u - 0.5) * L, y0 + (y1 - y0) * v - creux * Math.sin(Math.PI * v) - 0.05 * Math.abs(Math.sin(Math.PI * u * 2)) * (0.3 + v), z0 + (z1 - z0) * v];
+  const quad = (a, b, c, d, t) => { const k = P.length / 3; P.push(...a, ...b, ...c, ...d); for (let i = 0; i < 4; i++) C.push(t, t, t); I.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+  for (let i = 0; i < NU; i++) {
+    const u0 = i / NU, u1 = (i + 1) / NU, t = Math.floor(i / 2) % 2 ? 1.75 : 1;
+    for (let j = 0; j < NV; j++) quad(pt(u0, j / NV), pt(u0, (j + 1) / NV), pt(u1, (j + 1) / NV), pt(u1, j / NV), t);
+    const a = pt(u0, 1), b = pt(u1, 1), bas = (k) => 0.13 + 0.11 * Math.sin(Math.PI * (k % 2) / 2 + 0.0001) * (k % 2); 
+    quad(a, [a[0], a[1] - bas(i), a[2] + 0.02], [b[0], b[1] - bas(i + 1), b[2] + 0.02], b, t * 0.86);
+  }
+  const r0 = 0, r1 = 1; quad(pt(r0, 0), pt(r1, 0), [L / 2, ya, za], [-L / 2, ya, za], 1.2); 
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3));
+  const uv = []; for (let i = 0; i < P.length; i += 3) uv.push(P[i] * 0.5, P[i + 2] * 0.5); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+
+function etalPieces(sorte) {
+  const o = [], p = (...a) => o.push(a), BOIS = ['#8a5c36', '#7a4f2e', '#966640'];
+  for (const [x, z, h] of [[-1.32, -0.95, 2.32], [1.32, -0.95, 2.32], [-1.32, 1.0, 1.70], [1.32, 1.0, 1.70]]) p('cyl', '#6e4628', x, h / 2, z, 0.05, h, 0.05);
+  p('cyl', '#7a4f2e', 0, 2.29, -0.97, 0.04, 2.85, 0.04, 0, 0, Math.PI / 2); p('cyl', '#7a4f2e', 0, 1.68, 1.02, 0.04, 2.85, 0.04, 0, 0, Math.PI / 2);
+  for (let k = 0; k < 5; k++) p('box', BOIS[k % 3], 0, 0.80 + (k % 2) * 0.004, -0.36 + k * 0.215, 2.36, 0.06, 0.205); 
+  for (const x of [-1.05, 0, 1.05]) p('box', '#6e4628', x, 0.39, 0.06, 0.08, 0.78, 0.9);
+  p('box', '#d9c8a2', 0, 0.56, 0.585, 2.30, 0.42, 0.02); p('box', '#a8443a', 0, 0.37, 0.59, 2.30, 0.05, 0.022); 
+  const tas = (x, y, z, r, c, n) => { for (let i = 0; i < n; i++) { const a = i * 2.4, d = i < 6 ? r * 1.65 : i < 9 ? r * 0.85 : 0; p('boule', c[i % c.length], x + Math.cos(a * (i < 6 ? 0.436 : 0.873)) * d, y + (i < 6 ? r : i < 9 ? r * 2.3 : r * 3.3), z + Math.sin(a * (i < 6 ? 0.436 : 0.873)) * d, r, r, r); } };
+  if (sorte === 0) [[-0.78, ['#e08a2c', '#e89a3a']], [0, ['#c43a30', '#d04a38']], [0.78, ['#86a83e', '#9ab64c']]].forEach(([x, c], i) => {
+    p('box', '#a87a48', x, 0.90, 0.06, 0.64, 0.14, 0.66); p('box', '#5a3a22', x, 0.972, 0.06, 0.56, 0.01, 0.58); tas(x, 0.95, 0.06, 0.092, c, 10);
+    if (i !== 1) tas(x + 0.02, 0.95, 0.27, 0.07, c, 3);
+  });
+  else if (sorte === 1) {
+    ['#a8344a', '#2f6a94', '#d2a63a', '#5a8a5a'].forEach((c, k) => { p('cyl', c, -0.74 + k * 0.2, 0.93, 0.04, 0.095, 0.8, 0.095, Math.PI / 2); p('cyl', '#efe2c4', -0.74 + k * 0.2, 0.93, 0.04, 0.035, 0.83, 0.035, Math.PI / 2); });
+    ['#d8cdb8', '#7a4a86', '#c0603a'].forEach((c, k) => { p('cyl', c, -0.64 + k * 0.2, 1.10, 0.04, 0.095, 0.8, 0.095, Math.PI / 2); p('cyl', '#efe2c4', -0.64 + k * 0.2, 1.10, 0.04, 0.035, 0.83, 0.035, Math.PI / 2); });
+    ['#2f6a94', '#e6d8b8', '#a8344a', '#d2a63a', '#3f7a6a'].forEach((c, k) => { p('box', c, 0.42, 0.865 + k * 0.062, 0.06, 0.5, 0.056, 0.42, 0, (k % 2 - 0.5) * 0.1); p('box', ['#7a4a86', '#d8cdb8', '#5a8a5a', '#c0603a', '#a8344a'][k], 0.96, 0.865 + k * 0.05, 0.02, 0.4, 0.045, 0.4, 0, (k % 2 - 0.5) * -0.12); });
+  } else if (sorte === 2) {
+    [['#4f7d8c', -0.92, -0.12, 0.19, 0.46], ['#c9bfa8', -0.52, -0.16, 0.16, 0.38], ['#8e4a2e', -0.08, -0.14, 0.21, 0.42], ['#5f8a6e', 0.38, -0.16, 0.16, 0.5], ['#c9bfa8', 0.86, -0.12, 0.2, 0.36]].forEach(([c, x, z, r, h]) => p('vase', c, x, 0.83, z, r, h, r));
+    [['#d9d2c0', -0.72], ['#4f7d8c', -0.26], ['#a85a34', 0.2], ['#d9d2c0', 0.62], ['#5f8a6e', 0.98]].forEach(([c, x], k) => { for (let i = 0; i < 2 + (k % 2); i++) p('bol', c, x, 0.83 + i * 0.05, 0.36, 0.13, 0.1, 0.13); });
+  } else [['#d8b25a', -0.84], ['#b8462c', -0.28], ['#e8dcc0', 0.28], ['#7a8a4a', 0.84]].forEach(([c, x], k) => {
+    p('boule', '#c2a67a', x, 0.94, 0.06, 0.25, 0.17, 0.27); p('cyl18', '#d6bf94', x, 1.02, 0.06, 0.20, 0.09, 0.215); p('cone', c, x, 1.10, 0.06, 0.175, 0.13, 0.19); p('box', '#7a4f2e', x + 0.1, 1.15, 0.12, 0.03, 0.02, 0.22, 0.5, 0.6 + k);
+  });
+  
+  for (const [x, c] of [[-0.92, sorte === 0 ? ['#d8b24a', '#e0c05a'] : ['#c9a86a', '#b89658']], [0.98, sorte === 1 ? ['#a8344a', '#2f6a94'] : ['#86a83e', '#6a8a3a']]]) { p('vannerie', '#b08850', x, 0, 1.02, 0.27, 0.36, 0.27); tas(x, 0.31, 1.02, 0.078, c, 10); }
+  return o;
+}
+
+function etalForme(T, k) {
+  const tour = (pr, n) => new T.LatheGeometry(pr.map(([x, y]) => new T.Vector2(x, y)), n);
+  if (k === 'boule') return new T.SphereGeometry(1, 8, 6);
+  if (k === 'vase') return tour([[0.001, 0], [0.5, 0], [0.86, 0.22], [1, 0.45], [0.82, 0.68], [0.42, 0.82], [0.40, 0.9], [0.58, 1], [0.44, 0.99], [0.3, 0.86]], 12);
+  if (k === 'bol') return tour([[0.001, 0], [0.45, 0], [0.8, 0.45], [1, 1], [0.92, 0.98], [0.7, 0.5], [0.001, 0.2]], 12);
+  if (k === 'vannerie') return tour([[0.001, 0], [0.74, 0], [0.84, 0.33], [0.80, 0.36], [0.92, 0.66], [0.88, 0.69], [1, 0.96], [1.04, 1], [0.94, 1], [0.86, 0.86], [0.001, 0.86]], 14);
+  return null;
+}
+
+function banniereTex(T, cars) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 384; const g = c.getContext('2d');
+  g.fillStyle = '#efe4c8'; g.fillRect(0, 0, 128, 384); for (let i = 0; i < 240; i++) { g.fillStyle = i % 2 ? 'rgba(120,90,50,0.05)' : 'rgba(255,255,255,0.10)'; g.fillRect(0, (i * 53) % 384, 128, 1 + (i % 3)); }
+  g.strokeStyle = '#a8342a'; g.lineWidth = 9; g.strokeRect(7, 7, 114, 370); g.strokeStyle = '#c99a3c'; g.lineWidth = 2; g.strokeRect(15, 15, 98, 354);
+  g.fillStyle = '#1c1512'; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = [...cars], n = L.length, h = 270 / n; g.font = 'bold ' + Math.min(88, h * 0.92) + 'px "Ma Shan Zheng","Noto Serif SC","KaiTi",serif'; L.forEach((k, i) => g.fillText(k, 64, 36 + h * (i + 0.5)));
+  g.fillStyle = '#b02c22'; g.fillRect(48, 318, 32, 32); g.strokeStyle = '#efe4c8'; g.lineWidth = 2; g.strokeRect(53, 323, 22, 22); g.beginPath(); g.moveTo(64, 323); g.lineTo(64, 345); g.moveTo(53, 334); g.lineTo(75, 334); g.stroke();
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
+function ombrelleGeo(T) {
+  const N = 16, R = [[0, 0.30, 1.5], [0.12, 0.285, 1.5], [0.13, 0.283, 0.8], [0.45, 0.20, 1], [0.70, 0.115, 1], [0.71, 0.112, 1.9], [0.80, 0.08, 1.9], [0.81, 0.077, 0.9], [1, 0, 0.9]], P = [], C = [], I = [];
+  for (let j = 0; j < R.length; j++) for (let i = 0; i <= N * 2; i++) { const a = i / (N * 2) * Math.PI * 2, cr = i % 2, r = R[j][0] * (cr && j === R.length - 1 ? 0.955 : 1), t = R[j][2] * (cr ? 0.93 : 1.04); P.push(Math.cos(a) * r, R[j][1] - (cr ? 0.012 * R[j][0] : 0), Math.sin(a) * r); C.push(t, t, t); }
+  const w = N * 2 + 1; for (let j = 0; j < R.length - 1; j++) for (let i = 0; i < N * 2; i++) { const a = j * w + i; if (j) I.push(a, a + 1, a + w); I.push(a + 1, a + w + 1, a + w); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+
+const POULES = [['#f3ead6', '#e2d4b8', '#d8c8aa', '#fbf5e6'], ['#a8622e', '#7e4420', '#33241c', '#d08a3c'], ['#efe4cc', '#cbb48c', '#5a4a3a', '#f6eeda'], ['#6e3420', '#1f3a34', '#16241f', '#e0942e']];
+function poulePieces(k) {
+  const [corps, aile, queue, camail] = POULES[k % POULES.length], coq = k % 4 === 3, o = [], p = (...a) => o.push(a);
+  p('boule', corps, 0, 0.215, 0, 0.165, 0.115, 0.115, 0, 0, 0.18); p('boule', corps, 0.075, 0.235, 0, 0.10, 0.105, 0.095); p('boule', aile, -0.02, 0.225, 0.088, 0.115, 0.07, 0.035, 0, 0, -0.12); p('boule', aile, -0.02, 0.225, -0.088, 0.115, 0.07, 0.035, 0, 0, -0.12);
+  p('taper', camail, 0.125, 0.325, 0, 0.062, 0.15, 0.058, 0, 0, -0.32); p('boule', camail, 0.158, 0.405, 0, 0.048, 0.046, 0.042);
+  p('cone', '#e0a030', 0.217, 0.40, 0, 0.017, 0.05, 0.015, 0, 0, -1.65); p('boule', '#c42a20', 0.215, 0.366, 0, 0.012, 0.026, 0.016);
+  for (const [x, y, r] of [[0.185, 0.452, 0.018], [0.158, 0.462, 0.022], [0.130, 0.452, 0.018]]) p('boule', '#c42a20', x, y + (coq ? 0.008 : 0), 0, r, r * (coq ? 1.7 : 1.1), 0.009);
+  for (const z of [-1, 1]) p('boule', '#17120e', 0.178, 0.413, z * 0.037, 0.008, 0.008, 0.006);
+  const n = coq ? 5 : 3; for (let i = 0; i < n; i++) p('boule', i % 2 ? aile : queue, -0.185 - (coq ? 0.03 : 0), 0.30 + (coq ? 0.05 : 0) - i * 0.012, (i - (n - 1) / 2) * 0.028, coq ? 0.135 : 0.095, 0.036, 0.016, 0, (i - (n - 1) / 2) * 0.14, -0.95 + Math.abs(i - (n - 1) / 2) * 0.22);
+  for (const z of [-0.042, 0.042]) { p('cyl6', '#d89a34', 0.005, 0.07, z, 0.009, 0.14, 0.009); for (const a of [-0.5, 0, 0.5]) p('box', '#d89a34', 0.03, 0.007, z + a * 0.035, 0.055, 0.01, 0.009, 0, -a, 0); }
+  return o;
+}
+
+function mangeoirePieces() {
+  const o = [], p = (...a) => o.push(a); p('box', '#8a5c36', 0, 0.05, 0, 0.78, 0.04, 0.24); for (const z of [-1, 1]) p('box', '#7a4f2e', 0, 0.12, z * 0.14, 0.82, 0.15, 0.03, z * 0.28); for (const x of [-1, 1]) p('box', '#6e4628', x * 0.40, 0.12, 0, 0.035, 0.17, 0.30);
+  p('boule', '#d8b25a', -0.12, 0.10, 0, 0.24, 0.045, 0.10); p('boule', '#c9a040', 0.16, 0.10, 0.01, 0.20, 0.04, 0.09);
+  for (let i = 0; i < 14; i++) p('box', i % 2 ? '#d8bc6a' : '#c2a050', Math.sin(i * 2.4) * (0.35 + 0.05 * i), 0.012, Math.cos(i * 2.4) * (0.22 + 0.04 * i), 0.15, 0.008, 0.012, 0, i * 1.3, 0); return o;
+}
+
+function pouleVie(t, ph) {
+  const T0 = t * 0.17 + ph * 0.61, n = Math.floor(T0), u = T0 - n, m = Math.min(1, u / 0.52), a = ph + (n + m * m * (3 - 2 * m)) * 0.85, marche = u < 0.52, q = (u - 0.52) / 0.48;
+  return { a, marche, pique: marche ? 0 : Math.max(0, Math.sin(q * Math.PI * 7)) * Math.min(1, q * 8, (1 - q) * 8), saut: marche ? Math.abs(Math.sin(t * 9 + ph)) * 0.014 * Math.sin(Math.PI * m) : 0 };
+}
+
+
+function placeSolGLSL(k) {
+  return ' { vec2 pc = vRW - uR.xy; float n1 = sBv(vRW * 0.45), n2 = sBv(vRW * 1.9 + 7.0), foule = 1.0 - smoothstep(2.5, 8.5, length(pc * vec2(0.8, 1.0)) + (n1 - 0.5) * 4.0);\n'
+    + ' diffuseColor.rgb *= 0.84 + 0.24 * n1 + 0.12 * n2; diffuseColor.rgb *= mix(vec3(1.0), ' + (k === 'sable' ? 'vec3(0.90, 0.86, 0.80)' : 'vec3(0.86, 0.83, 0.80)') + ', foule);\n'
+    + (k === 'sable'
+      ? ' float ri = sin((vRW.y + sBv(vRW * 0.35) * 3.0) * 8.5 + vRW.x * 0.8); diffuseColor.rgb *= 1.0 + 0.075 * ri * (1.0 - foule) * smoothstep(0.25, 0.7, n1);\n'
+      : ' float yo = pc.y - 3.4 + (sBv(vec2(vRW.x * 0.25, 3.0)) - 0.5) * 1.6; float orn = max(exp(-pow((yo - 0.6) / 0.13, 2.0)), exp(-pow((yo + 0.6) / 0.13, 2.0))); diffuseColor.rgb *= 1.0 - 0.17 * orn * (0.5 + 0.5 * n2);\n')
+    + ' vec2 g = floor(vRW * 2.2), f = fract(vRW * 2.2) - 0.5 - (vec2(sBh(g + 3.1), sBh(g + 9.7)) - 0.5) * 0.5; float h = sBh(g), r = 0.07 + 0.10 * sBh(g + 5.3), d = length(f * vec2(1.0, 1.35));\n'
+    + ' if (h > 0.87) { float s = smoothstep(r, r * 0.8, length((f - vec2(0.03, 0.045)) * vec2(1.0, 1.35))); diffuseColor.rgb *= 1.0 - 0.28 * s; diffuseColor.rgb = mix(diffuseColor.rgb, ' + (k === 'sable' ? 'vec3(0.60, 0.46, 0.32)' : 'vec3(0.50, 0.46, 0.40)') + ' * (1.05 - f.y / r * 0.22), smoothstep(r, r * 0.8, d) * 0.85); } }\n';
+}
+const PLACE_BORD_GLSL = ' diffuseColor.a = smoothstep(0.0, 1.0, e - 1.7 * sBv(vRW * 0.8) - 0.5 * sBv(vRW * 3.1));\n';
+
+
+
 
 const GORGES = {
   defaut: { fond: 11, haut: '#7f7c72', bas: '#45443f', brume: '#a9b4b6', dens: 0.85 },
@@ -18341,6 +18449,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       case 'torusY': g = new T.TorusGeometry(1, 0.06, 6, 32).rotateX(Math.PI / 2); break; 
       case 'disk': g = new T.CircleGeometry(1, 28).rotateX(-Math.PI / 2); break;
       case 'quad': g = new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); break; 
+      case 'boule': case 'vase': case 'bol': case 'vannerie': g = etalForme(T, k); break; 
       case 'plane1': g = new T.PlaneGeometry(1, 1); break; 
       case 'wing': { const s = new T.Shape(); s.moveTo(-0.35, 0); s.lineTo(0.35, 0); s.lineTo(0.2, 0.55); s.lineTo(-0.05, 1); s.lineTo(-0.25, 0.75); s.lineTo(-0.5, 0.45); s.closePath(); g = new T.ShapeGeometry(s).rotateX(Math.PI / 2); break; }
       
@@ -18783,6 +18892,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     
     
     if (surf === 'stone') c = lumCanvas(img, 0.86, 0.22);
+    if (surf === 'wood') c = lumCanvas(img, 0.86, 0.26); 
     
     if (surf === 'cloth') c = lumCanvas(img, 0.92, 0.06);
     if (surf === 'roof') {
@@ -20273,6 +20383,13 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   
   
   
+  
+  function matSommets() { let m = MATS.get('etal'); if (!m) { m = new T.MeshToonMaterial({ color: 0xffffff, gradientMap: gradTex, vertexColors: true }); MATS.set('etal', m); } return m; }
+  function pieceEtal(cle, liste) {
+    return GEO[cle] || (GEO[cle] = fusionTeinte(liste().map(([g, c, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0]) => ({ geo: g, c, m: new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(sx, sy, sz)) }))));
+  }
+  function matSommetsDeux(ton) { const k = 'ombrelle' + ton; let m = MATS.get(k); if (!m) { m = new T.MeshToonMaterial({ color: col(ton), gradientMap: gradTex, vertexColors: true, side: T.DoubleSide }); MATS.set(k, m); } return m; }
+  function matToile(ton) { const k = 'toile' + ton; let m = MATS.get(k); if (!m) { m = new T.MeshToonMaterial({ color: col(ton), gradientMap: gradTex, vertexColors: true, map: SURF.cloth, side: T.DoubleSide }); MATS.set(k, m); } return m; }
   function fusionTeinte(parts) {
     const P0 = [], N0 = [], C0 = [], v = new T.Vector3(), nm = new T.Matrix3();
     for (const p of parts) {
@@ -20350,9 +20467,9 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       
       for (const [cx, ton] of [[s.x - 92, '#c8692e'], [s.x + 92, '#2f4f7a']]) {
         const hw = 1.25, hd = 1.0, x = W(cx), z = W(yL);
-        for (const [dx, dz, h] of [[-hw, -hd, 3.3], [hw, -hd, 3.3], [-hw, hd, 2.8], [hw, hd, 2.8]]) poser(root, 'cyl', sharedToon('#5a4030', 'wood'), x + dx, h / 2, z + dz, 0.05, h, 0.05);
-        poser(root, 'box', sharedToon(ton, 'cloth'), x, 3.05, z, hw * 2 + 0.2, 0.03, hd * 2 + 0.2, Math.atan2(0.5, hd * 2), 0, 0);
-        poser(root, 'box', sharedToon('#e8d6b0', 'cloth'), x, 2.84, z + hd + 0.1, hw * 2 + 0.2, 0.3, 0.02, 0, 0, 0, false); 
+        for (const [dx, dz, h] of [[-hw, -hd, 3.20], [hw, -hd, 3.20], [-hw, hd, 2.70], [hw, hd, 2.70]]) poser(root, 'cyl', sharedToon('#5a4030', 'wood'), x + dx, h / 2, z + dz, 0.05, h, 0.05);
+        const b = new T.Mesh(GEO['voile-desert'] || (GEO['voile-desert'] = etalToileGeo(T, { L: 2.8, y0: 3.34, z0: -hd - 0.15, y1: 2.80, z1: hd + 0.2, creux: 0.24, ya: 3.12, za: -hd - 0.2 })), matToile(ton)); 
+        b.position.set(x, 0, z); b.castShadow = true; b.receiveShadow = true; root.add(b);
       }
     } else if (kind === 'ombrelles') {
       
@@ -20361,7 +20478,8 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       for (const [i, dx, dz, h] of [[0, -215, 0.5, 2.7], [1, -140, -0.5, 3.05], [2, 140, -0.5, 3.05], [3, 215, 0.5, 2.7]]) {
         const x = s.x + dx, z = W(yL) + dz;
         poser(root, 'cyl', sharedToon('#5a4030', 'wood'), W(x), h / 2, z, 0.035, h, 0.035);
-        poser(root, 'cone', sharedToon(tons[i], 'cloth'), W(x), h + 0.12, z, 0.8, 0.28, 0.8, 0, i * 0.7, 0, false);
+        const o = new T.Mesh(GEO.ombrelle || (GEO.ombrelle = ombrelleGeo(T)), matSommetsDeux(tons[i])); 
+        o.position.set(W(x), h - 0.02, z); o.scale.setScalar(0.98); o.rotation.y = i * 0.7; o.castShadow = true; root.add(o);
         poser(root, 'sph', sharedToon('#3a2a22', 'wood'), W(x), h + 0.3, z, 0.05, 0.05, 0.05, 0, 0, 0, false);
       }
     } else if (kind === 'banderoles') {
@@ -20382,8 +20500,9 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       for (const dx of [-80, -55, 55, 80]) { 
         const x = W(s.x + dx), z = W(yL), H = 4.2;
         poser(root, 'cyl', sharedToon('#3a2a22', 'wood'), x, H / 2, z, 0.06, H, 0.06);
-        poser(root, 'box', sharedToon('#3a2a22', 'wood'), x, H - 0.05, z, 0.8, 0.05, 0.05, 0, 0, 0, false);
-        poser(root, 'box', sharedToon('#ece2c8', 'cloth'), x, H - 1.05, z + 0.02, 0.7, 1.9, 0.02, 0, 0, 0, false);
+        poser(root, 'box', sharedToon('#3a2a22', 'wood'), x, H - 0.05, z + 0.05, 0.8, 0.05, 0.14, 0, 0, 0, false);
+        const b = new T.Mesh(geo('plane1'), MATS.get('banniere') || MATS.set('banniere', new T.MeshToonMaterial({ color: 0xffffff, gradientMap: gradTex, map: banniereTex(T, '玉院'), side: T.DoubleSide })).get('banniere')); 
+        b.position.set(x, H - 1.14, z + 0.10); b.scale.set(0.72, 2.12, 1); b.castShadow = true; root.add(b);
       }
     } else if (kind === 'dragon') {
       
@@ -21200,40 +21319,9 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     }
     
     
-    
-    function toileEtal(t, L, yR, zR, yB, zB, yF, zF) {
-      paint = 'wood'; put('cyl', 't', '#5a3a22', 0, yR + 0.02, zR, 0.05, L + 0.1, 0.05, 0, 0, Math.PI / 2);
-      paint = 'cloth';
-      const pan = (y0, z0, y1, z1, c) => { 
-        const dy = y1 - y0, dz = z1 - z0, l = Math.hypot(dy, dz), n = 5, w = L / n;
-        for (let k = 0; k < n; k++) put('box', 't', k % 2 ? shade(c, -0.1) : c, -L / 2 + w * (k + 0.5), (y0 + y1) / 2, (z0 + z1) / 2, w + 0.01, 0.06, l, Math.atan2(-dy, dz), 0, 0, k === 0);
-      };
-      pan(yR, zR, yB, zB, shade(t, 0.06)); 
-      pan(yR, zR, yF, zF, t);
-      put('box', 't', shade(t, -0.22), 0, yF - 0.07, zF + 0.01, L + 0.04, 0.14, 0.05, 0, 0, 0, false); 
-      paint = '';
-    }
+    const etals = []; 
     function qingheEtal(d) {
-      const toiles = ['#a8564a', '#4a6a74', '#b89c62', '#6a7a58', '#8c5466', '#7a5e46']; 
-      const t = toiles[Math.floor(d.v * toiles.length) % toiles.length], kind = Math.floor(d.v * 97) % 4;
-      const MARCH = [['#e0a040', '#c44838', '#6a9a40'], ['#b0304a', '#2f6a9a', '#d8b040'], ['#4a6a7a', '#c8c0b0', '#8a4a30'], ['#d8d0c4', '#8a6a44', '#c9a85a']];
-      paint = 'wood';
-      for (const [x, z, h] of [[-1.2, -0.85, 2.35], [1.2, -0.85, 2.35], [-1.2, 0.82, 1.85], [1.2, 0.82, 1.85]]) put('box', 't', '#5a3a22', x, h / 2, z, 0.1, h, 0.1);
-      put('box', 't', '#6a4a30', 0, 2.28, -0.85, 2.5, 0.1, 0.1); put('box', 't', '#6a4a30', 0, 1.78, 0.82, 2.5, 0.1, 0.1);
-      put('box', 't', '#7a5a38', 0, 0.78, 0.05, 2.25, 0.08, 1.15); put('box', 't', '#5a3a22', 0, 0.38, 0.05, 2.15, 0.68, 0.08);
-      toileEtal(t, 2.75, 2.45, -0.3, 2.2, -1.02, 1.72, 1.0);
-      paint = 'cloth';
-      for (let k = 0; k < 7; k++) put('box', 't', shade(t, k % 2 ? -0.16 : -0.05), -1.15 + k * 0.38, 1.5, 1.02, 0.28, 0.3, 0.045, 0, 0, 0, false); 
-      paint = '';
-      for (let k = 0; k < 6; k++) {
-        const x = -0.9 + k * 0.36, z = -0.15 + (k % 2) * 0.28, c = MARCH[kind][k % 3];
-        if (kind === 0) put('sph', 't', c, x, 0.92, z, 0.14, 0.12, 0.14, 0, 0, 0, false);
-        else if (kind === 1) put('cyl', 't', c, x, 0.95, z, 0.09, 0.32, 0.09, Math.PI / 2, 0.4, 0, false);
-        else if (kind === 2) put('cyl', 't', c, x, 0.96, z, 0.11, 0.26, 0.11, 0, 0, 0, false);
-        else { put('cyl', 't', '#8a6a44', x, 0.95, z, 0.12, 0.22, 0.12, 0, 0, 0, false); put('sph', 't', c, x, 1.08, z, 0.13, 0.07, 0.13, 0, 0, 0, false); }
-      }
-      paint = 'wood';
-      for (const x of [-0.85, 0.9]) { put('cyl', 't', '#8a6a44', x, 0.18, 1.05, 0.26, 0.36, 0.26); paint = ''; put('sph', 't', kind === 1 ? '#b0304a' : '#d4b24a', x, 0.4, 1.05, 0.2, 0.1, 0.2, 0, 0, 0, false); paint = 'wood'; }
+      etals.push({ m: base.clone(), v: d.v || 0 });
       qhLanterne(d, -1.15, 1.82, 0.72, 0.4); qhLanterne(d, 1.15, 1.82, 0.72, 0.4);
     }
     const AM = (!!sc.bourg || !!sc.planZones) && asieReady(); const asieInst = new Map(); 
@@ -21909,25 +21997,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           paint = '';
           break;
         }
-        case 'etal': {
-          if (id === 'qinghe') { qingheEtal(d); break; }
-          const toiles = ['#a8564a', '#4a6a74', '#b89c62', '#6a7a58', '#8c5466', '#7a5e46']; 
-          const t = toiles[Math.floor(d.v * toiles.length) % toiles.length], kind = Math.floor(d.v * 97) % 4;
-          paint = 'wood';
-          for (const [x, z] of [[-1.25, -0.85], [1.25, -0.85], [-1.25, 0.85], [1.25, 0.85]]) put('box', 't', '#5a3a22', x, 1.05, z, 0.08, z < 0 ? 2.3 : 1.9, 0.08);
-          put('box', 't', '#6a4a30', 0, 0.82, 0.25, 2.4, 0.08, 1.05); put('box', 't', '#5a3a22', 0, 0.4, 0.25, 2.2, 0.7, 0.05);
-          toileEtal(t, 2.95, 2.4, -0.2, 2.15, -1.1, 1.78, 1.05);
-          for (let k = 0; k < 6; k++) {
-            const x = -0.95 + k * 0.38, z = 0.05 + (k % 2) * 0.35;
-            if (kind === 0) put('sph', 't', ['#e0a040', '#c44838', '#6a9a40'][k % 3], x, 0.95, z, 0.13);
-            else if (kind === 1) put('cyl', 't', ['#b0304a', '#2f6a9a', '#d8b040'][k % 3], x, 0.95, z, 0.1, 0.35, 0.1, Math.PI / 2, 0, 0, false);
-            else if (kind === 2) put('cyl', 't', ['#4a6a7a', '#c8c0b0', '#8a4a30'][k % 3], x, 1.0, z, 0.12, 0.28, 0.12, 0, 0, 0, false);
-            else put('cone', 't', '#b8c4cc', x, 0.92, z, 0.08, 0.36, 0.08, 0, 0, Math.PI / 2, false);
-          }
-          paint = 'wood';
-          for (const x of [-0.8, 0.9]) { put('cyl', 't', '#8a6a44', x, 0.2, 1.15, 0.28, 0.4, 0.28); paint = ''; put('sph', 't', kind === 0 ? '#d4b24a' : '#6a9a40', x, 0.42, 1.15, 0.22, 0.1, 0.22, 0, 0, 0, false); paint = 'wood'; }
-          break;
-        }
+        case 'etal': if (id === 'qinghe') qingheEtal(d); else etals.push({ m: base.clone(), v: d.v || 0 }); break;
         case 'bassin_koi': { 
           paint = 'stone'; put('cyl', 't', '#8a8276', 0, 0.06, 0, 2.1, 0.12, 2.1);
           paint = 'waterd'; put('cyl', 't', '#1e6070', 0, 0.13, 0, 1.85, 0.02, 1.85, 0, 0, 0, false);
@@ -22800,6 +22870,18 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       if (b.surf === 'riziere') im.renderOrder = 2;
       im.computeBoundingSphere(); root.add(im); jumeauOcc(im); if (im.userData.arbre) lierVoile(im); cullable(im);
     }
+    if (etals.length) {
+      const lot = (cle, faire, mat, L, teinte) => {
+        const g = GEO[cle] || (GEO[cle] = faire()), im = new T.InstancedMesh(g, mat, L.length); L.forEach((e, i) => { im.setMatrixAt(i, e.m); if (teinte) im.setColorAt(i, col(etalToile(e.v))); });
+        im.name = cle; im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); root.add(im); cullable(im);
+      };
+      const matE = matSommets(), matT = matToile('#ffffff');
+      lot('etal-toile', () => etalToileGeo(T), matT, etals, true);
+      for (let k = 0; k < 4; k++) {
+        const L = etals.filter((e) => etalSorte(e.v) === k); if (!L.length) continue;
+        lot('etal-' + k, () => pieceEtal('etal-' + k, () => etalPieces(k)), matE, L, false);
+      }
+    }
     for (const [nom, list] of asieInst) for (const part of (ASIE.parts[nom] || [])) {
       
       const items = part.toitHouse ? list.filter((it) => !it.toit) : list;
@@ -22980,13 +23062,9 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     poules = [];
     if (sc.safe && sc.type === 'region' && pal.mood !== 'corrompu') {
       const cx = W(sc.safe.x - 88), cz = W(sc.safe.y + 62);
-      mesh(root, 'box', sharedToon('#6a4a30', 'wood'), cx, 0.12, cz - 0.8, 0.7, 0.16, 0.28);
+      const matB = matSommets(), au = new T.Mesh(pieceEtal('mangeoire', mangeoirePieces), matB); au.position.set(cx, 0, cz - 0.8); au.receiveShadow = true; root.add(au); 
       for (let i = 0; i < 4; i++) {
-        const g = group(root);
-        mesh(g, 'sph', sharedToon(i % 2 ? '#f0e2c0' : '#c4a060'), 0, 0.16, 0, 0.15, 0.11, 0.2);
-        mesh(g, 'sph', sharedToon('#f4ead4'), 0.16, 0.26, 0, 0.065, 0.06, 0.07);
-        mesh(g, 'cone', sharedToon('#e09030'), 0.23, 0.25, 0, 0.02, 0.05, 0.016, 0, 0, -1.2);
-        mesh(g, 'box', sharedBasic('#c43828'), 0.14, 0.33, 0, 0.02, 0.045, 0.035, 0, 0, 0, false);
+        const g = new T.Mesh(pieceEtal('poule' + i, () => poulePieces(i)), matB); g.castShadow = true; root.add(g);
         poules.push({ g, ph: i * 1.5, rad: 0.7 + (i % 2) * 0.45, cx, cz });
       }
     }
@@ -24055,6 +24133,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       const uR = { value: new T.Vector4((x0 + x1) / 2, (z0 + z1) / 2, ca, sa) }, uH = { value: new T.Vector2((x1 - x0) / 2, (z1 - z0) / 2) };
       const voie = knd === 'rue' || knd === 'terre' || knd === 'pierre';
       const doux = !voie && (knd === 'jardin' || knd === 'sable');
+      const placeNue = !!r.place && (knd === 'sable' || knd === 'terre'); 
       
       
       
@@ -24082,7 +24161,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         
         const geom = ' vec2 q = vRW - uR.xy; vec2 l = vec2(q.x * uR.z + q.y * uR.w, -q.x * uR.w + q.y * uR.z);\n float e = min(uH.x - abs(l.x), uH.y - abs(l.y));\n';
         const corps = r.k === 'eau' ? geom + EAU_GLSL + ' diffuseColor.a = smoothstep(0.0, 0.5, e);\n'
-          : (r.k === 'bois' ? BOIS_GLSL : r.k === 'the' ? THE_GLSL : teinte) + geom + bord;
+          : (r.k === 'bois' ? BOIS_GLSL : r.k === 'the' ? THE_GLSL : teinte) + geom + (placeNue ? placeSolGLSL(knd) + PLACE_BORD_GLSL : bord);
         sh.fragmentShader = 'varying vec2 vRW; uniform sampler2D tStone; uniform vec4 uR; uniform vec2 uH; uniform float uT;\n'
           + 'float sBh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n'
           + 'float sBv(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);\n'
@@ -24090,7 +24169,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           + (r.k === 'eau' ? 'uniform vec2 uPiles[8];\nuniform vec3 uCielEau, uSolEau;\nfloat vBord; vec2 vW;\n' : '')
           + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + corps);
       };
-      mat.customProgramCacheKey = () => 'rue-sol7' + knd + (sableForet ? '-sable' : '') + (longwanRue ? '-lw' : '') + (longwanCour ? '-lwc' : '');
+      mat.customProgramCacheKey = () => 'rue-sol7' + knd + (sableForet ? '-sable' : '') + (longwanRue ? '-lw' : '') + (longwanCour ? '-lwc' : '') + (placeNue ? '-place' : '');
       const marge = (knd === 'rue' || knd === 'terre' || knd === 'pierre') ? 0.95 : 0;
       const plate = new T.Mesh(new T.PlaneGeometry(Math.max(0.2, x1 - x0 + marge * 2), Math.max(0.2, z1 - z0 + marge * 2)).rotateX(-Math.PI / 2), mat);
       plate.position.set((x0 + x1) / 2, sol[3] + (r.h || 0), (z0 + z1) / 2); if (rot) plate.rotation.y = -r.ang; plate.receiveShadow = true; plate.renderOrder = r.place ? 0.5 : { cour: -4, terre: -3, sable: -3, neige: -3, jardin: -2, pierre: -1, eau: -1, the: -1, bois: -0.5 }[r.k] || 0; 
@@ -30604,9 +30683,9 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       }
     }
     for (const p of poules) {
-      const a = t * 0.45 + p.ph;
-      p.g.position.set(p.cx + Math.cos(a) * p.rad, Math.abs(Math.sin(t * 7 + p.ph)) * 0.025, p.cz + Math.sin(a) * p.rad * 0.7);
-      p.g.rotation.y = -a;
+      const v = pouleVie(t, p.ph), dx = -Math.sin(v.a) * p.rad, dz = Math.cos(v.a) * p.rad * 0.7; 
+      p.g.position.set(p.cx + Math.cos(v.a) * p.rad, v.saut, p.cz + Math.sin(v.a) * p.rad * 0.7);
+      p.g.rotation.set(0, Math.atan2(-dz, dx), -v.pique * 0.75);
     }
     for (const fl of floaters) { const by = Math.sin(t * 1.2 + fl.d.v * 9) * 0.25; fl.rock.position.y = 1.9 + by; }
     const ang = typeof roueAngle === 'function' ? roueAngle(t) : t * 0.35;
