@@ -2340,6 +2340,10 @@ body:has(#vcour) #net-parler { display: none !important; }
    uiEchelleAppliquer). `zoom` garde la boîte à la taille de la fenêtre : seuls les contenus grossissent. */
 html[data-grand] #hud { zoom: var(--k, 1); }
 html[data-grand] #story { zoom: var(--k, 1); }
+/* [Claude] Le bandeau du nom de technique ne passe plus sur la carte « Montée de niveau » (vidéo de l'iPhone de Gago,
+   24 décembre : « PAUME DE QI » barrait « NIVEAU 2 »). Sur grand écran, il suit l'échelle du HUD. */
+body:has(#h-center.lv-moment) #tcri { visibility: hidden; }
+html[data-grand] #tcri { zoom: var(--k, 1); }
 </style>
 
 <div id="app">
@@ -2407,7 +2411,7 @@ html[data-grand] #story { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="602556e9894d" aria-label="Identifiant de version">Version générée : 602556e9894d</div>
+      <div class="meta" id="t-build" data-build="9800ff6a220d" aria-label="Identifiant de version">Version générée : 9800ff6a220d</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
