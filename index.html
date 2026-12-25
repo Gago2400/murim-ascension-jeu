@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="e63f3bcf5e99">
+<meta name="murim-build" content="10126c7f0297">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -248,6 +248,14 @@ html[data-cb="tritan"] #cv, html[data-cb="tritan"] #cv3, html[data-cb="tritan"] 
 /* techniques */
 .tech { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; background: rgba(0,0,0,.28); box-shadow: 0 0 0 1px rgba(217,180,94,.1); }
 .tech + .tech { margin-top: 6px; }
+/* [Claude] ouverture jouée : consigne, temps restant et « Passer » */
+#ouv { position: absolute; z-index: 6; left: 50%; top: calc(var(--sat, 0px) + 118px); transform: translateX(-50%); width: min(340px, calc(100vw - 24px)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(14,10,8,.86); box-shadow: 0 0 0 1px rgba(224,192,112,.45), 0 8px 24px rgba(0,0,0,.4); }
+#ouv[hidden] { display: none; }
+#app.ouv :is(#b-auto, #h-quest, #h-menu, #b-interact, #coach, #minimap, #h-region, .pill, #toasts, #guide-pin, #guide-edge, #roue-btn) { visibility: hidden !important; }
+#ouv b { color: #e0c070; font-size: 16px; } #ouv span { grid-column: 1; font-size: 13.5px; line-height: 1.3; } #ouv .btn { grid-column: 2; grid-row: 1 / span 2; min-height: 44px; min-width: 84px; }
+#ouv i { grid-column: 1 / -1; height: 3px; margin-top: 6px; border-radius: 2px; background: rgba(255,255,255,.14); overflow: hidden; } #ouv u { display: block; height: 100%; width: 100%; background: #e0c070; }
+@media (max-height: 480px) { #ouv { top: calc(var(--sat, 0px) + 8px); padding: 6px 10px; } }
+@media (max-height: 480px) and (max-width: 760px) { #ouv { left: auto; right: calc(var(--sar, 0px) + 10px); transform: none; width: min(340px, 52vw); } }
 .ptech { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
 .ptech-c { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 12px; row-gap: 3px; align-items: center; text-align: left; padding: 12px; min-height: 44px; border: 0; border-radius: 12px; font: inherit; color: var(--paper, #f1e9d6); cursor: pointer; background: linear-gradient(160deg, color-mix(in srgb, var(--cc) 20%, #17110d), #120d0a); box-shadow: 0 0 0 1px color-mix(in srgb, var(--cc) 60%, transparent), 0 6px 16px rgba(0,0,0,.35); }
 .ptech-c:hover, .ptech-c:focus-visible { box-shadow: 0 0 0 2px var(--gold, #e0c070), 0 6px 18px rgba(0,0,0,.45); }
@@ -2434,7 +2442,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="e63f3bcf5e99" aria-label="Identifiant de version">Version générée : e63f3bcf5e99</div>
+      <div class="meta" id="t-build" data-build="10126c7f0297" aria-label="Identifiant de version">Version générée : 10126c7f0297</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -3565,7 +3573,7 @@ const MAIN_QUESTS = [
   
   { chap: 1, t: 'talk', who: 'master', txt: 'Parle à ton maître : il a promis de t\'enseigner', short: 'Recevoir l\'enseignement du maître', lore: 'On te dit sans talent. Cette nuit, une lumière est sortie de ta poitrine.', scene: 'q_maitre' },
   { chap: 1, t: 'kill', n: 5, txt: 'Chasse 5 bêtes rôdant hors du village', short: 'Chasser les bêtes du village', lore: 'Depuis la nuit des lanternes, les bêtes sont nerveuses.', reward: { pills: 2 }, after: 'q_betes' },
-  { chap: 1, t: 'tech', n: 10, txt: 'Répète ta technique 10 fois jusqu\'à la sentir', short: 'Maîtriser sa première technique', lore: '« Dix fois mal, puis une fois juste. » — ton maître', reward: { gold: 150 } },
+  { chap: 1, t: 'tech', n: 3, txt: 'Lance ta technique 3 fois : le maître regarde', short: 'Maîtriser sa première technique', lore: '« Deux fois mal, puis une fois juste. » — ton maître', reward: { gold: 150 } },
   { chap: 1, t: 'alloc', txt: 'Choisis ta voie : investis tes points de caractéristiques', short: 'Choisir sa voie', lore: 'Pas de classe dans le Murim : seulement ce que tu fais de ton corps et de ton Qi.' },
   { chap: 1, t: 'level', n: 5, txt: 'Atteins le niveau 5 : le gardien de la région devient fou', short: 'Atteindre le niveau 5', lore: 'Les villageois parlent d\'un gardien ancien qui hurle la nuit.', reward: { gold: 300 }, after: 'q_gardien' },
   { chap: 1, t: 'boss', id: 'start', txt: 'Abats le gardien corrompu et arrache le clou de cendre', short: 'Libérer le gardien corrompu', lore: 'Un clou noir dans sa chair. Le même que celui du Masque de Cendre.', reward: { item: { rar: 2, slot: 'arme', name: 'Lame de l\'Aube fêlée' }, comp: 5 }, after: 'q_clou' },
@@ -27576,6 +27584,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       const cible = e.isBoss ? Math.min(3.15, 2.2 + Math.max(0, d.size - 0.5) * 0.65) : Math.min(1.86, Math.max(1.58, look.h));
       g.scale.setScalar(cible / look.h);
     }
+    if (e.look) Object.assign(look, e.look); 
     const md = buildHumanModel(g, look, K.mats);
     if (md) { 
       o.md = md; o.inkM = md.ink; o.mortClip = !!md.m.acts.death; 
@@ -28869,8 +28878,9 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   function updateStatics3D(tx, tz) {
     updateFrustum(); 
     statTick++; let anim = 0;
+    if (!PROLO.on && !R3.fouleVide && PROLO.caches.size) { for (const o of PROLO.caches) o.visible = true; PROLO.caches.clear(); } 
     R3.statics.forEach((o, i) => {
-      if (PROLO.on && prologueVide(o)) { o.root.visible = false; return; } 
+      if ((PROLO.on || R3.fouleVide) && prologueVide(o)) { o.root.visible = false; return; } 
       
       if (o.n && o.n.crowd) {
         if (o.n.dort) { o.root.visible = false; return; }
@@ -30021,8 +30031,8 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     const dimFactor = curScene && curScene.type === 'dungeon' ? 1.6 : (R3.mood && R3.mood.sunI < 1.5 ? 1.2 : 0.7);
     
     const nk = nuitK(); if (nk > 0.001 && R3.mood) {
-      sun.intensity = R3.sunBase * (1 - 0.75 * nk); hemiLamps(); hemi.intensity *= 1 - (PROLO.on ? 0.2 : 0.6) * nk;
-      if (R3.fogBase) { const c = R3.fogBase.clone().lerp(NUIT_C, (PROLO.on ? 0.96 : 0.6) * nk); fog.color.copy(c); scn.background = c; }
+      sun.intensity = R3.sunBase * (1 - 0.75 * nk); hemiLamps(); hemi.intensity *= 1 - (nuitDeRecit() ? 0.2 : 0.6) * nk;
+      if (R3.fogBase) { const c = R3.fogBase.clone().lerp(NUIT_C, (nuitDeRecit() ? 0.96 : 0.6) * nk); fog.color.copy(c); scn.background = c; }
     } else if (R3.nkPrev > 0.001 && R3.mood) { sun.intensity = R3.sunBase; hemiLamps(); if (R3.fogBase) { fog.color.copy(R3.fogBase); scn.background = R3.fogBase.clone(); } }
     const crypte = curScene && curScene.dungeon === 'crypte_sceau';
     ren.toneMappingExposure = (crypte ? 1.32 : 1.15) * (1 - 0.38 * nk); 
@@ -30809,10 +30819,11 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     masque: { a: [-1.5, 1.15, 3.0], b: [-1.1, 1.3, 2.5], v: [2.0, 1.35, -0.6], fov: 38 },
     aube: { a: [2.2, 0.8, 3.4], b: [3.4, 1.5, 5.2], v: [0, 1.25, 0], fov: 38 },
   };
+  function nuitDeRecit() { return PROLO.on || R3.fouleVide > 20; } 
   function prologueVide(o) {
     if (!o.root || !(o.n || o.f)) return false; 
     const d = Math.hypot((o.n ? W(o.n.x) : o.root.position.x) - W(P.x), (o.n ? W(o.n.y) : o.root.position.z) - W(P.y));
-    if (d > (PROLO.art === 'lanternes' ? 4.5 : 40)) return false; PROLO.caches.add(o.root); return true;
+    if (d > (!PROLO.on ? R3.fouleVide : PROLO.art === 'lanternes' ? 4.5 : 40)) return false; PROLO.caches.add(o.root); return true;
   }
   function prologueGens() {
     const acteur = (look, seed) => {
@@ -31063,7 +31074,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     plateRefreshHud();
     const cine = typeof STORY !== 'undefined' && STORY.cur;
     if (!cine) {
-    questArrow(sc);
+    if (!R3.fouleVide) questArrow(sc);
     
     
     let heroBox = null;
@@ -31090,7 +31101,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       const p = project(lb.x, 0.2, lb.y); if (p.vis) labelPlate(lb.nom, p.x, p.y + 14, 11, 'rgba(255,232,170,0.95)', a * 0.85);
     }
     
-    for (const o of R3.statics) {
+    if (!R3.fouleVide) for (const o of R3.statics) { 
       if (o.n) {
         const n = o.n; const st = NPC_STYLE[n.role] || NPC_STYLE.voix; const p = project(n.x, o.top + 0.45, n.y); if (!p.vis || n.crowd) continue; 
         const surBouton = labelUnderUi(p.x, p.y) || hudCoupe(p.x - 12, p.y - 12, 24, 24)
@@ -38828,10 +38839,13 @@ function playScene(id, force, onEnd) {
   if (typeof P !== 'undefined' && P.monte) { P.monte = false; if (typeof montureFx === 'function') montureFx(false); }
   d.root.hidden = false; storyCine(true);
   storyShowLine();
+  storyBoucle();
+  return true;
+}
+function storyBoucle() {
   cancelAnimationFrame(STORY.raf);
   const loop = (ts) => { if (!STORY.cur) return; STORY.raf = requestAnimationFrame(loop); storyTick(ts / 1000); };
   STORY.raf = requestAnimationFrame(loop);
-  return true;
 }
 
 function storyCompte() {
@@ -39149,7 +39163,7 @@ const newGameBeforeStory = newGame;
 newGame = function () {
   newGameBeforeStory();
   if (S && S.story && !S.story.prologue && storyAuto()) {
-    playScene('prologue', true);
+    if (typeof ouvertureDemarrer === 'function') ouvertureDemarrer(); else playScene('prologue', true); 
   }
 };
 
@@ -39881,6 +39895,7 @@ function startEncounter(k) {
 
 
 function crowdTick(dt) {
+  if (typeof ouvEnJeu === 'function' && ouvEnJeu()) return; 
   MONDE.chat = (MONDE.chat || 2) - dt; if (MONDE.chat > 0) return; MONDE.chat = (S.level < 3 ? 6 : 2.5) + Math.random() * (S.level < 3 ? 4 : 2.5); 
   const near = G.scene.npcs.filter((n) => n.crowd && !n.dort && dist2(n.x, n.y, P.x, P.y) < (11 * M) ** 2);
   if (!near.length) return;
@@ -47410,6 +47425,144 @@ const updateAvantCh1 = update;
 update = function (dt) {
   updateAvantCh1(dt);
   CH1_ETAT.t -= dt; if (CH1_ETAT.t <= 0) { CH1_ETAT.t = 0.25; ch1Tick(); }
+};
+
+
+
+
+
+
+
+const OUV = { phase: '', t: 0, foes: [], chef: null, serie: 0, frappes: 0, vague: 0, bouton: null, fin: null };
+const OUV_CFG = { duel: { min: 9, max: 24, plancher: 0.28, rivalPlancher: 0.4, presse: 13 }, eclat: { duree: 15, rayon: 6, total: 9, plancher: 0.5 } };
+
+Object.assign(STORY_SCENES, {
+  ouv_pierre: { title: 'La pierre grise', chap: 'Chapitre I · L\'enfant sans talent', lines: [
+    { who: 'narr', txt: 'Fête des lanternes au {village}. Les jeunes posent la main sur la pierre d\'éveil. Elle brille pour chacun. Sous la tienne, elle reste grise.' },
+    { who: 'rival', txt: '« Encore grise ! Dégaine, {nom}. Que tout le {village} voie la différence entre nous. »' },
+  ] },
+  ouv_serment: { title: 'Le serment', lines: [
+    { who: 'rival', txt: '« Reste à genoux. C\'est ta place, sans-talent. » Des rires, puis les gens retournent à la fête.' },
+    { who: 'toi', key: 'prologue:serment', txt: 'La poussière dans la bouche, tu te fais une promesse.', choice: [
+      { k: 'proteger', txt: 'Plus personne ici ne sera mis à genoux', hint: 'Voie orthodoxe', voie: 3 },
+      { k: 'prendre', txt: 'Un jour, c\'est lui qui baissera les yeux', hint: 'Voie démoniaque', voie: -3 },
+      { k: 'partir', txt: 'Je n\'ai pas besoin de leur pierre', hint: 'Voie libre', voie: 0 },
+    ] },
+  ] },
+});
+
+(() => {
+  const L = STORY_SCENES.prologue.lines, i = L.findIndex((l) => l.art === 'aube');
+  L.splice(i, 1,
+    { art: 'aube', who: 'narr', txt: 'Le clou touche ta poitrine. Une lumière d\'aube en jaillit. Pour la première fois de ta vie, quelque chose t\'obéit.' },
+    { art: 'aube', who: 'masque', jeu: 'eclat', txt: '« Impossible… » Son masque se fend. « Dis à ton maître que Hu Lie est passé. » La lumière s\'éteint d\'un coup. Puis le noir.' });
+  STORY_SCENES.q_bao.lines.find((l) => /Je suis Hu Lie/.test(l.txt)).txt = '« Hu Lie, Cendre Grise. Tu te souviens de la nuit des lanternes ? Rends-moi le clou que tu as volé, petit, et je te laisse mourir sans douleur. »';
+})();
+
+
+function ouvPermise() { return !(S.settings && S.settings.auto) && (!window.__m || window.__ouverture === true); }
+function ouvEnJeu() { return OUV.phase === 'duel' || OUV.phase === 'eclat'; }
+function ouvSoigner() { if (P && P.st) { P.hp = P.st.hp; P.qi = P.st.qimax; P.status = Object.assign(P.status || {}, { burn: 0, slow: 0, stun: 0 }); P.dead = false; } }
+function ouvEnnemi(id, x, y, o) {
+  const e = makeEnemy(id, 1, x, y, { aggro: true }); Object.assign(e, { aggro: true, ouv: 1, ch1: 'ouv', face: angTo(x, y, P.x, P.y) }, o || {}); G.enemies.push(e); OUV.foes.push(e); return e;
+}
+function ouvRanger() {
+  for (const e of OUV.foes) { e.dead = true; e.deathT = 1; e.hp = 0; } 
+  if (G.enemies) G.enemies = G.enemies.filter((e) => !e.ouv); if (G.zones) for (const z of G.zones) if (z.owner && z.owner.ouv) z.dead = true;
+  OUV.foes = []; OUV.chef = null; if (OUV.bouton) OUV.bouton.hidden = true; ouvHud(false); if (typeof R3 !== 'undefined') { R3.nuitForce = null; R3.fouleVide = 0; }
+}
+
+function ouvHud(on) { const a = document.getElementById('app'); if (a && a.classList) a.classList.toggle('ouv', !!on); }
+function ouvBandeau(titre, aide) {
+  let b = OUV.bouton; if (!b) {
+    OUV.titre = el('b', null, ''); OUV.aide = el('span', null, ''); OUV.jauge = el('u', null); b = OUV.bouton = el('div', { id: 'ouv', role: 'status' }, OUV.titre, OUV.aide, el('i', null, OUV.jauge), el('button', { class: 'btn sm', type: 'button', onclick: () => ouvTerminer(true) }, 'Passer ⏭'));
+    (document.getElementById('app') || document.body).append(b);
+  }
+  ouvHud(true); OUV.titre.textContent = titre; OUV.aide.textContent = aide; b.hidden = false;
+}
+function ouvLancer(phase, fin) {
+  OUV.phase = phase; OUV.t = 0; OUV.serie = P.serial || 0; OUV.frappes = 0; OUV.vague = 0; OUV.fin = fin; OUV.scene = G.scene; ouvSoigner(); if (typeof cancelMed === 'function' && P.med) cancelMed('');
+  const tactile = typeof isTouch !== 'undefined' && isTouch;
+  if (phase === 'duel') {
+    if (typeof R3 !== 'undefined') R3.fouleVide = 5.5; 
+    const r = ch1Rival(); OUV.chef = ouvEnnemi(r.base, P.x - 3.4 * M, P.y + 0.4 * M, { name: r.nom + ' · ' + r.titre, look: { robe: '#8a5a1e', robe2: '#f0d9a0', sash: '#a02c22', hair: '#1a1210', hat: null, eyeGlow: false, eye: '#2a1c12', skin: '#e8c4a0', weapon: 'sword' } }); OUV.chef.maxHp = OUV.chef.hp = Math.max(OUV.chef.hp * 4, P.st.atk * 40); P.face = angTo(P.x, P.y, OUV.chef.x, OUV.chef.y);
+    ouvBandeau('Duel sur la place', tactile ? '« Attaque » pour frapper, « Esquive » hors de la zone rouge.' : 'Clic : frapper. Espace : éviter la zone rouge.');
+  } else {
+    if (typeof R3 !== 'undefined') { OUV.lueur = 0; R3.nuitForce = 0.85; R3.fouleVide = 40; }
+    OUV.chef = ouvEnnemi('bandit', P.x - 5 * M, P.y - 1.5 * M, { name: 'Masque de Cendre', invuln: 99 }); OUV.chef.atk *= 0.5; P.face = angTo(P.x, P.y, OUV.chef.x, OUV.chef.y); ouvVague(3);
+    ouvBandeau('L\'Éclat de l\'Aube', tactile ? 'Touche « Attaque » : la lumière jaillit.' : 'Clique : la lumière jaillit.');
+  }
+  if (typeof sfx === 'function') sfx('gong');
+}
+function ouvVague(n) {
+  for (let i = 0; i < n && OUV.vague < OUV_CFG.eclat.total; i++, OUV.vague++) { const a = OUV.vague * 2.4 + 0.5, e = ouvEnnemi('bandit', P.x + Math.cos(a) * 6.5 * M, P.y + Math.sin(a) * 4.8 * M, { name: 'Ombre de cendre', ouvOmbre: 1 }); e.atk *= 0.35; clampToScene(e, e.r); }
+}
+function ouvEclat() { 
+  OUV.lueur = 1; G.fx.push({ type: 'pillar', x: P.x, y: P.y, r: 1.5 * M, color: '#ffd98a', t: 0, dur: 0.7 });
+  OUV.frappes++; const R = OUV_CFG.eclat.rayon * M;
+  for (let k = 0; k < 3; k++) burstRing(P.x, P.y, k ? '#ffe9a8' : '#ffb84a', R * (0.5 + k * 0.25), 0.45 + k * 0.12, 6 - k); G.fx.push({ type: 'flash', color: '#ffe2a0', t: 0, dur: 0.22, a: 0.22 }); addShake(5); if (typeof sfx === 'function') sfx('qi');
+  for (const e of OUV.foes) {
+    if (e.dead || dist2(e.x, e.y, P.x, P.y) > R * R) continue; const a = angTo(P.x, P.y, e.x, e.y);
+    if (e.ouvOmbre) { floatText(e.x, e.y - e.r - 12, 'Dissipée', '#ffe9a8', 0.8); burstRing(e.x, e.y, '#ffd070', 1.4 * M, 0.4, 3); e.dead = true; e.deathT = 0.2; e.hp = 0; }
+    else { e.x += Math.cos(a) * 2.6 * M; e.y += Math.sin(a) * 2.6 * M; clampToScene(e, e.r); e.flash = 0.2; e.flashC = '#ffe2a0'; e.gap = Math.max(e.gap || 0, 0.9); if (e.state === 'wind') { e.state = 'recover'; e.st = 0; } }
+  }
+}
+function ouvTick(dt) {
+  if (!ouvEnJeu()) return; if (G.scene !== OUV.scene || !OUV.chef) { ouvRanger(); OUV.phase = ''; return; }
+  if (G.paused) return; OUV.t += dt; const c = OUV_CFG[OUV.phase], e = OUV.chef; let u = 0;
+  if (!e.dead) e.aggro = true; if (OUV.phase === 'eclat' && typeof R3 !== 'undefined') { OUV.lueur = Math.max(0, (OUV.lueur || 0) - dt * 1.6); R3.nuitForce = 0.85 - 0.8 * OUV.lueur; R3.fouleVide = 40; } 
+  if (OUV.phase === 'duel') {
+    if (OUV.t > c.presse && !OUV.presse) { OUV.presse = 1; e.atk *= 2.6; e.speed *= 1.25; centerMsg('« Ça suffit ! »', ch1Rival().nom, 'now'); }
+    u = OUV.t / c.max; if (OUV.t > c.max || (OUV.t > c.min && P.hp <= P.st.hp * c.plancher)) { G.fx.push({ type: 'flash', color: '#c9432f', t: 0, dur: 0.5, a: 0.4 }); addShake(9); ouvTerminer(false); return; }
+  } else {
+    if ((P.serial || 0) !== OUV.serie) { OUV.serie = P.serial || 0; ouvEclat(); }
+    P.qi = P.st.qimax; const reste = OUV.foes.filter((f) => f.ouvOmbre && !f.dead).length; if (reste < 2 && OUV.t > 1.5) ouvVague(3);
+    u = OUV.t / c.duree; if (u >= 1) { ouvTerminer(false); return; }
+  }
+  if (OUV.jauge) OUV.jauge.style.width = Math.round(100 - Math.min(1, u) * 100) + '%';
+}
+function ouvTerminer(passe) { if (!ouvEnJeu()) return; const f = OUV.fin; OUV.phase = ''; OUV.fin = null; OUV.presse = 0; ouvRanger(); ouvSoigner(); if (P.pending) P.pending = []; I.atkHeld = false; if (f) f(passe); }
+
+
+const hurtPlayerAvantOuv = hurtPlayer;
+hurtPlayer = function (raw, o) {
+  if (!ouvEnJeu()) return hurtPlayerAvantOuv(raw, o);
+  const bas = Math.ceil(P.st.hp * (OUV.phase === 'duel' ? 0.2 : OUV_CFG.eclat.plancher)); if (P.hp <= bas) P.hp = bas;
+  const r = hurtPlayerAvantOuv(Math.min(raw, Math.max(1, P.st.hp * 0.22)), o); if (P.hp < bas) P.hp = bas; return r;
+};
+const dieAvantOuv = die;
+die = function () { if (ouvEnJeu()) { P.hp = Math.max(1, Math.ceil(P.st.hp * 0.2)); P.dead = false; return; } return dieAvantOuv(); };
+const hitEnemyAvantOuv = hitEnemy;
+hitEnemy = function (e, raw, o) {
+  if (!e || !e.ouv) return hitEnemyAvantOuv(e, raw, o);
+  if (OUV.phase === 'duel' && e.hp - raw * 3 < e.maxHp * OUV_CFG.duel.rivalPlancher) e.hp = Math.min(e.maxHp, e.maxHp * OUV_CFG.duel.rivalPlancher + raw * 3 + 1);
+  if (e.ouvOmbre) return 0; return hitEnemyAvantOuv(e, raw, o);
+};
+const updateAvantOuv = update;
+update = function (dt) { updateAvantOuv(dt); ouvTick(dt); };
+
+
+function ouvertureDemarrer() {
+  OUV.phase = ''; OUV.foes = []; OUV.chef = null; if (OUV.bouton) OUV.bouton.hidden = true;
+  const nuit = () => playScene('prologue', true);
+  if (!ouvPermise()) { nuit(); return; }
+  playScene('ouv_pierre', true, (passe) => {
+    if (passe) { nuit(); return; }
+    ouvLancer('duel', (saut) => { if (saut) nuit(); else playScene('ouv_serment', true, nuit); });
+  });
+}
+
+
+const storyShowLineAvantOuv = storyShowLine;
+storyShowLine = function () {
+  const L = storyLine();
+  if (L && L.jeu && STORY.cur && STORY.jeuFait !== STORY.cur && ouvPermise() && !S.story.prologue) {
+    
+    const cur = STORY.cur; STORY.jeuFait = cur; STORY.cur = null; cancelAnimationFrame(STORY.raf); STORY.dom.root.hidden = true; storyCine(false); G.paused = false; if (typeof voixStop === 'function') voixStop();
+    ouvLancer(L.jeu, () => { STORY.cur = cur; G.paused = true; STORY.dom.root.hidden = false; storyCine(true); storyShowLineAvantOuv(); storyBoucle(); });
+    return;
+  }
+  storyShowLineAvantOuv();
 };
 
 
