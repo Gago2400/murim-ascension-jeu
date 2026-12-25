@@ -2456,7 +2456,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="2e248aad15fa" aria-label="Identifiant de version">Version générée : 2e248aad15fa</div>
+      <div class="meta" id="t-build" data-build="39ceb0fa75dc" aria-label="Identifiant de version">Version générée : 39ceb0fa75dc</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -23996,7 +23996,9 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     lisiereVoie(sc, world);
     eauRecueille(sc);
     riviere3d = riverRibbons(sc); if (riviere3d) world.add(riviere3d);
-    const outer = new T.Mesh(new T.PlaneGeometry(gw * 5, gh * 5).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color: col(dark) }));
+    
+    
+    const outer = new T.Mesh(ground.visible ? cadreSol(gw, gh) : new T.PlaneGeometry(gw * 5, gh * 5).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color: col(dark) }));
     outer.position.set(gw / 2, -0.04, gh / 2); outer.receiveShadow = true; outer.userData.ownGeo = true; outer.userData.ownMat = true; world.add(outer);
     
     const edgeM = sharedToon(shade(pal.g, -0.4));
@@ -24424,6 +24426,13 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     if (sc.nexus) R3.statics.push(buildNexus(sc.nexus));
     
     applyQuality();
+  }
+  
+  function cadreSol(gw, gh) {
+    const X = gw * 2.5, Z = gh * 2.5, x = Math.max(0, gw / 2 - 0.5), z = Math.max(0, gh / 2 - 0.5), g = new T.BufferGeometry(), I = [];
+    const P0 = [[-X, -Z], [X, -Z], [X, Z], [-X, Z], [-x, -z], [x, -z], [x, z], [-x, z]];
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; I.push(i, i + 4, j, j, i + 4, j + 4); }
+    g.setAttribute('position', new T.Float32BufferAttribute(P0.flatMap(([a, b]) => [a, 0, b]), 3)); g.setAttribute('normal', new T.Float32BufferAttribute(P0.flatMap(() => [0, 1, 0]), 3)); g.setIndex(I); return g;
   }
   
   
@@ -30957,9 +30966,53 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       if (!vue.ren) { ren.setPixelRatio(ancienRatio); ren.setRenderTarget(null); ren.setSize(VW, VH, false); }
     }
   }
+  
+  
+  
+  
+  const PIECES = { on: false, w: 0, lots: new Map(), caches: [], vus: 0 };
+  function piecesDe(o) {
+    if (o.pcs && o.pcs.md === o.md) return o.pcs.l;
+    const l = [];
+    o.root.traverse((q) => {
+      const m = q.material, g = q.geometry;
+      if (!q.isMesh || q.isSkinnedMesh || q.isInstancedMesh || !q.layers.mask || Array.isArray(m) || !m.isMeshToonMaterial || g.morphAttributes.position) return;
+      if (m.transparent || m.side !== T.FrontSide || m.alphaTest > 0 || Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || (m.emissive.getHex() !== 0 && m.emissiveIntensity > 0)) return;
+      l.push({ q, k: [g.uuid, m.map ? m.map.uuid : '-', m.gradientMap ? m.gradientMap.uuid : '-', m.vertexColors ? 1 : 0].join('|') });
+    });
+    o.pcs = { md: o.md, l }; return l;
+  }
+  function piecesVider() { for (const L of PIECES.lots.values()) { if (L.im) { scn.remove(L.im); L.im.dispose(); L.im.material.dispose(); } } PIECES.lots.clear(); }
+  function piecesRemplir() {
+    if (!PIECES.on) return; const P0 = PIECES; P0.vus = 0;
+    if (world && P0.w !== world.id) { piecesVider(); P0.w = world.id; }
+    for (const L of P0.lots.values()) L.v.length = 0;
+    for (const o of R3.statics || []) {
+      if (!o.md || !o.root.visible) continue;
+      for (const { q, k } of piecesDe(o)) {
+        let vu = !!q.layers.mask; for (let a = q; vu && a; a = a.parent) vu = a.visible;
+        if (!vu || q.matrixWorld.determinant() < 0) continue; 
+        const c = k + (q.castShadow ? '|o' : '|-') + (q.receiveShadow ? 'r' : ''); let L = P0.lots.get(c); if (!L) P0.lots.set(c, L = { im: null, cap: 0, v: [] });
+        L.v.push(q);
+      }
+    }
+    for (const L of P0.lots.values()) {
+      const n = L.v.length; if (n < 2) { if (L.im) L.im.visible = false; continue; }
+      if (n > L.cap) {
+        if (L.im) { scn.remove(L.im); L.im.dispose(); L.im.material.dispose(); }
+        const q = L.v[0], mat = q.material.clone(); mat.color.setRGB(1, 1, 1); L.cap = Math.max(8, Math.ceil(n * 1.5));
+        const im = L.im = new T.InstancedMesh(q.geometry, mat, L.cap); im.instanceColor = new T.InstancedBufferAttribute(new Float32Array(L.cap * 3), 3);
+        im.name = 'pieces'; im.frustumCulled = false; im.castShadow = q.castShadow; im.receiveShadow = q.receiveShadow; scn.add(im);
+      }
+      for (let i = 0; i < n; i++) { const q = L.v[i]; L.im.setMatrixAt(i, q.matrixWorld); L.im.setColorAt(i, q.material.color); P0.caches.push(q, q.layers.mask); q.layers.mask = 0; }
+      L.im.count = n; L.im.visible = true; L.im.instanceMatrix.needsUpdate = true; L.im.instanceColor.needsUpdate = true; P0.vus += n;
+    }
+  }
+  function piecesRendre() { const c = PIECES.caches; for (let i = 0; i < c.length; i += 2) c[i].layers.mask = c[i + 1]; c.length = 0; PIECES.on = false; for (const L of PIECES.lots.values()) if (L.im) L.im.visible = false; }
   function drawScene3D() {
     const allW = sansCaches(world, VIS_W), allD = sansCaches(dyn, VIS_D);
-    try { drawScene3Dvis(); } finally { if (allW) world.children = allW; if (allD) dyn.children = allD; }
+    scn.onBeforeRender = piecesRemplir; PIECES.on = true;
+    try { drawScene3Dvis(); } finally { piecesRendre(); if (allW) world.children = allW; if (allD) dyn.children = allD; }
   }
   function drawScene3Dvis() {
     if (!BLOOM.on || BLOOM.bad || !BLOOM_OK || !bloomTargets()) { ren.setRenderTarget(null); ren.render(scn, cam); FI.calls = ren.info.render.calls; FI.tris = ren.info.render.triangles; return; }
