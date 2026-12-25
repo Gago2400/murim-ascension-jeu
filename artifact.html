@@ -232,6 +232,13 @@ html[data-cb="tritan"] #cv, html[data-cb="tritan"] #cv3, html[data-cb="tritan"] 
 /* techniques */
 .tech { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; background: rgba(0,0,0,.28); box-shadow: 0 0 0 1px rgba(217,180,94,.1); }
 .tech + .tech { margin-top: 6px; }
+.ptech { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+.ptech-c { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 12px; row-gap: 3px; align-items: center; text-align: left; padding: 12px; min-height: 44px; border: 0; border-radius: 12px; font: inherit; color: var(--paper, #f1e9d6); cursor: pointer; background: linear-gradient(160deg, color-mix(in srgb, var(--cc) 20%, #17110d), #120d0a); box-shadow: 0 0 0 1px color-mix(in srgb, var(--cc) 60%, transparent), 0 6px 16px rgba(0,0,0,.35); }
+.ptech-c:hover, .ptech-c:focus-visible { box-shadow: 0 0 0 2px var(--gold, #e0c070), 0 6px 18px rgba(0,0,0,.45); }
+.ptech-c:active { transform: translateY(1px); }
+.ptech-ic { grid-row: 1 / span 3; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; background: rgba(0,0,0,.45); box-shadow: inset 0 0 0 1px var(--cc); }
+.ptech-c b { font-size: 16px; } .ptech-c span:not(.ptech-ic) { font-size: 13.5px; line-height: 1.35; } .ptech-c em { font-style: normal; font-size: 12.5px; color: var(--gold, #e0c070); }
+@media (min-width: 600px) { .ptech { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* rouleaux du panneau Techniques : papier ivoire entre deux baguettes de bois, encre sombre */
 .tech.rouleau { position: relative; margin-left: 7px; margin-right: 7px; border-radius: 3px; background: radial-gradient(ellipse at 40% 30%, #f3e8cc, #dcc79c 80%); box-shadow: 0 2px 6px rgba(0,0,0,.45); color: #2a1a10; }
 .tech.rouleau::before, .tech.rouleau::after { content: ''; position: absolute; top: -4px; bottom: -4px; width: 8px; border-radius: 4px; background: linear-gradient(90deg, #3a2414, #8a5a32 45%, #3a2414); }
@@ -2411,7 +2418,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="2cadd303ee46" aria-label="Identifiant de version">Version générée : 2cadd303ee46</div>
+      <div class="meta" id="t-build" data-build="cb2bea0dfc8e" aria-label="Identifiant de version">Version générée : cb2bea0dfc8e</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -3798,7 +3805,8 @@ const STORY_CAST = {
 
 const STORY_SCENES = {
   
-  prologue: { title: 'Prologue', chap: 'Chapitre I · L\'enfant sans talent', lines: [
+  
+  prologue: { title: 'Prologue', tableaux: true, chap: 'Chapitre I · L\'enfant sans talent', lines: [
     { art: 'lanternes', who: 'narr', txt: 'Nuit des lanternes au {village}. « Méridiens morts », disent les sectes. Même {maitre} refuse encore de t\'enseigner.' },
     { art: 'inconnue', who: 'inconnue', txt: 'Une femme masquée de jade s\'effondre à tes pieds, en sang. « Tu as ses yeux… Ils arrivent, enfant. »' },
     { art: 'inconnue', who: 'toi', key: 'prologue:inconnue', txt: 'Derrière elle, les bambous bruissent. Que fais-tu ?', choice: [
@@ -18051,6 +18059,31 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   }
   
   
+  function souderMeubles(parent, debut) {
+    const lots = new Map(), V = new T.Vector3(), M3 = new T.Matrix3();
+    for (const o of parent.children.slice(debut)) {
+      if (!o.isMesh || o.children.length || o.material.transparent || !(o.material.isMeshToonMaterial || o.material.isMeshBasicMaterial)) continue;
+      const k = (o.material.isMeshBasicMaterial ? 'B' : 'T') + (o.material.map ? o.material.map.uuid : '') + (o.castShadow ? 'o' : ''); if (!lots.has(k)) lots.set(k, []); lots.get(k).push(o);
+    }
+    for (const L of lots.values()) {
+      const p = [], n = [], u = [], c = [], idx = [], m0 = L[0].material;
+      for (const o of L) {
+        o.updateMatrix(); M3.getNormalMatrix(o.matrix); const g = o.geometry, a = g.attributes, b = p.length / 3, q = o.material.color;
+        for (let i = 0; i < a.position.count; i++) {
+          V.fromBufferAttribute(a.position, i).applyMatrix4(o.matrix); p.push(V.x, V.y, V.z); V.fromBufferAttribute(a.normal, i).applyMatrix3(M3).normalize(); n.push(V.x, V.y, V.z);
+          u.push(a.uv ? a.uv.getX(i) : 0, a.uv ? a.uv.getY(i) : 0); c.push(q.r, q.g, q.b);
+        }
+        if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(b + g.index.getX(i)); else for (let i = 0; i < a.position.count; i++) idx.push(b + i);
+        parent.remove(o);
+      }
+      if (m0.map) m0.map.userData.keep = true; 
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(idx);
+      const mt = m0.isMeshBasicMaterial ? new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) : new T.MeshToonMaterial({ vertexColors: true, gradientMap: gradTex, map: m0.map });
+      const o = new T.Mesh(g, mt); o.name = 'meubles'; o.castShadow = L[0].castShadow; o.receiveShadow = !m0.isMeshBasicMaterial; o.userData.ownGeo = o.userData.ownMat = true; parent.add(o);
+    }
+  }
+  
+  
   
   function souderPieces(parent, tmp, cle) {
     const lots = [['T', (q) => q.material.isMeshToonMaterial, true], ['B', (q) => q.material.isMeshBasicMaterial, false]];
@@ -23278,8 +23311,8 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       
       
       hemi.color.copy(col('#f0e0cc')); hemi.groundColor.copy(col('#6a5040'));
-      R3.hemiBase = 1.72; hemiLamps();
-      const fc = col('#5a4c44'); fog.color.copy(fc); scn.background = fc.clone();
+      R3.hemiBase = 2.2; hemiLamps(); 
+      const fc = col(themeSalle(sc).brume); fog.color.copy(fc); scn.background = fc.clone(); 
       R3.fogBase = null;
     }
     const thD = themeDonjon(sc); 
@@ -23294,6 +23327,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     const ground = new T.Mesh(new T.PlaneGeometry(gw, gh).rotateX(-Math.PI / 2), groundMaterial(sc, tex));
     ground.position.set(gw / 2, 0, gh / 2); ground.receiveShadow = true; ground.userData.ownGeo = true; ground.userData.ownMat = true; world.add(ground);
     if (thD) { ground.visible = false; world.add(salleDonjon(T, sc, M, EAU_T)); }
+    if (themeSalle(sc)) { ground.visible = false; world.add(salleInterieure(T, sc, M, EAU_T)); }
     if (sc.yards) for (const yrd of sc.yards) {
       const disc = new T.CircleGeometry(1, 28); disc.rotateX(-Math.PI / 2);
       const mat = new T.MeshLambertMaterial({ color: 0xffffff, transparent: true, depthWrite: false });
@@ -23598,12 +23632,13 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     }
     buildCrypteCoque(sc);
     if (sc.interiorPieces) {
+      const nMeubles = world.children.length;
       
       
       
-      const wood = sharedToon('#3c2818', 'wood'), lacquer = sharedToon('#5c3028'), plaster = sharedToon('#e0c69c', 'plaster');
+      const wood = sharedToon('#7c5636', 'wood'), lacquer = sharedToon('#6c342a'), plaster = sharedToon('#e0c69c', 'plaster');
       
-      const plateau = sharedToon('#8a6238', 'wood'), plateau2 = sharedToon('#5c3a1e', 'wood'), chant = sharedToon('#24160e', 'wood');
+      const plateau = sharedToon('#c08c54', 'wood'), plateau2 = sharedToon('#a07040', 'wood'), chant = sharedToon('#5c4028', 'wood'); 
       const iron = sharedToon('#3a3c42', 'metal'), stone = sharedToon('#5e5650', 'stone'), steel = sharedToon('#b8c0c8', 'metal');
       const fire = (x, y, h, size) => sceneLights.push({ X: W(x), Y: h, Z: W(y), c: pc('#ff8a3a'), size, flick: true, ph: Math.random() * 9, lamp: pc('#ff9050').c });
       
@@ -23781,6 +23816,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           mesh(world, 'cyl', sharedToon('#2a2420'), x, 0.43, z, 0.28, 0.06, 0.28);
           mesh(world, 'cone', sharedBasic('#ff7a2a'), x, 0.6, z, 0.12, 0.28, 0.12, 0, 0, 0, false);
           fire(p.x + p.w / 2, p.y + p.h / 2, 0.65, 2.6);
+        } else if (murDePourtour(sc, p)) { 
         } else if (p.kind === 'wall') {
           mesh(world, 'box', plaster, x, p.height / 2, z, width, p.height, depth);
           mesh(world, 'box', lacquer, x, p.height + 0.05, z, width + 0.08, 0.1, depth + 0.08);
@@ -23815,20 +23851,6 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           poserDessus(p, x, z, width, depth, haut); 
         }
       }
-      
-      const zPil = W(34) + 0.11 + 0.08;
-      for (const x of [90, sc.w - 90]) mesh(world, 'box', lacquer, W(x), 1.2, zPil, 0.22, 2.4, 0.22);
-      
-      
-      {
-        const zS = W(34) + 0.12, cxw = W(sc.w / 2), off = W(Math.min(170, sc.w * 0.26));
-        for (const s of [-1, 1]) {
-          const sx = cxw + s * off;
-          mesh(world, 'box', sharedToon(s < 0 ? '#ece0c6' : '#e6d6b6', 'cloth'), sx, 1.75, zS, 0.5, 1.4, 0.02, 0, 0, 0, false); 
-          mesh(world, 'box', lacquer, sx, 2.46, zS, 0.56, 0.06, 0.05); 
-          mesh(world, 'box', lacquer, sx, 1.05, zS, 0.56, 0.06, 0.05); 
-        }
-      }
       if (sc.id === 'qinghe_inn') {
         
         const zE = W(34) + 0.08 + 0.21;
@@ -23856,11 +23878,12 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       
       for (const n of sc.npcs || []) {
         const nx = W(n.x), nz = W(n.y), ly = 2.05;
-        mesh(world, 'cyl', sharedToon('#2a1e18'), nx, 2.36, nz, 0.012, 0.52, 0.012, 0, 0, 0, false); 
+        mesh(world, 'cyl', sharedToon('#2a1e18'), nx, 4.4, nz, 0.012, 4.6, 0.012, 0, 0, 0, false); 
         mesh(world, 'cyl', sharedBasic('#ffcf87'), nx, ly, nz, 0.15, 0.30, 0.15, 0, 0, 0, false); 
         mesh(world, 'cyl', lacquer, nx, ly + 0.17, nz, 0.10, 0.05, 0.10); 
         fire(n.x, n.y, ly, 2.2);
       }
+      souderMeubles(world, nMeubles);
     }
     
     R3.statics = [];
@@ -23913,7 +23936,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       VOUTE.m = new T.Mesh(new T.SphereGeometry(40, 48, 8, 0, TAU, 50 * Math.PI / 180, 45 * Math.PI / 180), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, depthWrite: false, depthTest: false, toneMapped: false }));
       VOUTE.m.renderOrder = -30; VOUTE.m.frustumCulled = false; VOUTE.m.name = 'voute'; scn.add(VOUTE.m);
     }
-    const m = VOUTE.m; m.visible = !!vueCine && !themeDonjon(curScene); if (!m.visible || !curScene) return;
+    const m = VOUTE.m; m.visible = !!vueCine && !themeDonjon(curScene) && !themeSalle(curScene); if (!m.visible || !curScene) return;
     const id = CIEL_REGION[curScene.id] ? curScene.id : CIEL_REGION[curScene.region && curScene.region.id] ? curScene.region.id : 'qinghe';
     if (VOUTE.k !== id) { VOUTE.k = id; if (m.material.map) m.material.map.dispose(); m.material.map = voutePeindre(id); m.material.needsUpdate = true; VOUTE.hor = col(brumeCine(id, CIEL_REGION[id])).clone(); } 
     m.position.copy(cam.position); const H = VOUTE.hor, v = (a, b) => Math.min(1.5, a / Math.max(0.004, b));
@@ -28639,6 +28662,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     updateFrustum(); 
     statTick++; let anim = 0;
     R3.statics.forEach((o, i) => {
+      if (PROLO.on && prologueVide(o)) { o.root.visible = false; return; } 
       
       if (o.n && o.n.crowd) {
         if (o.n.dort) { o.root.visible = false; return; }
@@ -29789,8 +29813,8 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     const dimFactor = curScene && curScene.type === 'dungeon' ? 1.6 : (R3.mood && R3.mood.sunI < 1.5 ? 1.2 : 0.7);
     
     const nk = nuitK(); if (nk > 0.001 && R3.mood) {
-      sun.intensity = R3.sunBase * (1 - 0.75 * nk); hemiLamps(); hemi.intensity *= 1 - 0.6 * nk;
-      if (R3.fogBase) { const c = R3.fogBase.clone().lerp(NUIT_C, 0.6 * nk); fog.color.copy(c); scn.background = c; }
+      sun.intensity = R3.sunBase * (1 - 0.75 * nk); hemiLamps(); hemi.intensity *= 1 - (PROLO.on ? 0.2 : 0.6) * nk;
+      if (R3.fogBase) { const c = R3.fogBase.clone().lerp(NUIT_C, (PROLO.on ? 0.96 : 0.6) * nk); fog.color.copy(c); scn.background = c; }
     } else if (R3.nkPrev > 0.001 && R3.mood) { sun.intensity = R3.sunBase; hemiLamps(); if (R3.fogBase) { fog.color.copy(R3.fogBase); scn.background = R3.fogBase.clone(); } }
     const crypte = curScene && curScene.dungeon === 'crypte_sceau';
     ren.toneMappingExposure = (crypte ? 1.32 : 1.15) * (1 - 0.38 * nk); 
@@ -30386,7 +30410,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     large: { fov: 40, elev: 25 * Math.PI / 180, axe: 15 * Math.PI / 180 } }; 
   const VUE0 = { base: CAM.base, min: CAM.min, max: CAM.max, boss: CAM.boss, fov: CAM.fov };
   R3.vue = VUE; let vueCine = null;
-  function vueActive() { const ty = G.scene && G.scene.type; return ty === 'region' || ty === 'boss' || !!themeDonjon(G.scene); }
+  function vueActive() { const ty = G.scene && G.scene.type; return ty === 'region' || ty === 'boss' || !!themeDonjon(G.scene) || !!themeSalle(G.scene); }
   
   
   VUE.kc = 0; VUE.combat = { recul: 3, elev: 8 * Math.PI / 180, axe: 9 * Math.PI / 180, axeLarge: 14 * Math.PI / 180 };
@@ -30568,6 +30592,78 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     return nuitMonde(); 
   }
   function hemiLamps() { if (R3.hemiBase) hemi.intensity = R3.hemiBase + JOUR.lampe * (3 - lamps.filter((l) => l.visible && l.userData.on).length); }
+  
+  
+  const PROLO = { on: false, art: '', t0: 0, k: 0, gens: null, caches: new Set() };
+  const PROLO_PLANS = { 
+    lanternes: { a: [3.4, 1.5, 6.2], b: [1.6, 1.9, 4.6], v: [-0.4, 2.0, -3], fov: 40 },
+    inconnue: { a: [2.4, 1.3, 4.9], b: [1.7, 1.15, 4.1], v: [0.7, 0.95, 0], fov: 38 },
+    masque: { a: [-1.5, 1.15, 3.0], b: [-1.1, 1.3, 2.5], v: [2.0, 1.35, -0.6], fov: 38 },
+    aube: { a: [2.2, 0.8, 3.4], b: [3.4, 1.5, 5.2], v: [0, 1.25, 0], fov: 38 },
+  };
+  function prologueVide(o) {
+    if (!o.root || !(o.n || o.f)) return false; 
+    const d = Math.hypot((o.n ? W(o.n.x) : o.root.position.x) - W(P.x), (o.n ? W(o.n.y) : o.root.position.z) - W(P.y));
+    if (d > (PROLO.art === 'lanternes' ? 4.5 : 40)) return false; PROLO.caches.add(o.root); return true;
+  }
+  function prologueGens() {
+    const acteur = (look, seed) => {
+      const root = group(dyn), mats = [], o = Object.assign(teintePnj(pnjLook('erudit', seed), ''), { pnj: true, hat: null, beard: null, bald: false, armor: null, apron: null, cape: null }, look), md = buildHumanModel(root, o, mats);
+      blobShadow(root, 0.42, 0.42); root.visible = false; return { root, md, mats };
+    };
+    const g = { inconnue: acteur({ female: true, robe: '#1c2a2a', robe2: '#0e1616', hair: '#0c0a0c', sash: '#4a9a7c', weapon: null }, 'prologue:yan'), masque: acteur({ female: false, robe: '#1a1620', robe2: '#0c0a10', hair: '#0a0808', hat: 'hood', sash: '#6a1a1a', weapon: null }, 'prologue:masque') };
+    for (const [n, c] of [['inconnue', '#7ce8b8'], ['masque', '#b4b4bc']]) { const m = mesh(dyn, 'sph2', sharedToon(c), 0, 0, 0, 0.062, 0.118, 0.088, 0, 0, 0, false); m.visible = false; g[n].face = m; if (g[n].md) g[n].tete = modelBone(g[n].md.m, /head/i); }
+    const cl = mesh(dyn, 'cone', sharedToon('#141018'), 0, 0, 0, 0.022, 0.34, 0.022, 0, 0, Math.PI / 2, false); cl.visible = false; g.clou = cl; g.lune = mesh(dyn, 'sph2', new T.MeshBasicMaterial({ color: col('#fff0cc'), fog: false, toneMapped: false }), 0, 0, 0, 1, 1, 1, 0, 0, 0, false); g.monde = world;
+    { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), q = x.createRadialGradient(128, 128, 0, 128, 128, 128); 
+      for (const [o, k] of [[0, 'rgba(255,250,232,1)'], [0.1, 'rgba(255,232,170,.9)'], [0.35, 'rgba(255,190,90,.34)'], [1, 'rgba(255,160,60,0)']]) q.addColorStop(o, k); x.fillStyle = q; x.fillRect(0, 0, 256, 256);
+      x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 18; i++) { const a = i * 0.349 + (i % 3) * 0.07, l = 70 + (i * 37 % 56), w = 0.02 + (i % 4) * 0.012, d = x.createRadialGradient(128, 128, 8, 128, 128, l); d.addColorStop(0, 'rgba(255,226,160,.55)'); d.addColorStop(1, 'rgba(255,200,110,0)'); x.fillStyle = d; x.beginPath(); x.moveTo(128, 128); x.arc(128, 128, l, a - w, a + w); x.fill(); }
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; g.eclat = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: t, transparent: true, blending: T.AdditiveBlending, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); g.eclat.renderOrder = 60; g.eclat.visible = false; dyn.add(g.eclat); }
+    g.lampe = { X: 0, Y: 2.5, Z: 0, c: pc('#ffb060'), size: 0.01, flick: false, ph: 0, lamp: pc('#ffb878').c }; sceneLights.unshift(g.lampe); return g; 
+  }
+  function prologueFin() {
+    if (!PROLO.on) return; PROLO.on = false; R3.nuitForce = null; cam.clearViewOffset(); lastW = 0;
+    for (const o of PROLO.caches) o.visible = true; PROLO.caches.clear(); prologueSortie();
+  }
+  function prologueSortie() {
+    if (PROLO.gens) { for (const n of ['inconnue', 'masque']) { const a = PROLO.gens[n]; oublierOmbres(a.root); dyn.remove(a.root); dyn.remove(a.face); a.mats.forEach(libererMat); if (a.md) disposeModel(a.md.m); } dyn.remove(PROLO.gens.clou); dyn.remove(PROLO.gens.lune); { const e = PROLO.gens.eclat; dyn.remove(e); e.geometry.dispose(); e.material.map.dispose(); e.material.dispose(); } PROLO.gens.lune.material.dispose(); sceneLights = sceneLights.filter((l) => l !== PROLO.gens.lampe); PROLO.gens = null; }
+  }
+  
+  function prologueJoue() {
+    const st = typeof STORY !== 'undefined' && STORY.cur && STORY.cur.id === 'prologue' ? STORY : null, art = st && st.art;
+    if (!st || !curScene || curScene.type !== 'region' || !PROLO_PLANS[art] || !MDL.lib.joueur) { prologueFin(); return false; }
+    const t = performance.now() / 1000, hx = W(P.x), hz = W(P.y);
+    if (!PROLO.on) { PROLO.on = true; PROLO.art = ''; }
+    if (!PROLO.gens || PROLO.gens.monde !== world) { prologueSortie(); PROLO.caches.clear(); PROLO.gens = prologueGens(); } 
+    if (PROLO.art !== art) { PROLO.art = art; PROLO.t0 = t; }
+    const G2 = PROLO.gens, u = t - PROLO.t0, pl = PROLO_PLANS[art], q = 1 - Math.exp(-u * 0.35), por = VW < VH, fixe = typeof reducePref === 'function' && reducePref();
+    R3.nuitForce = 0.95;
+    const poser = (a, x, z, ry, cle, vu) => {
+      a.root.visible = vu; a.face.visible = vu && !!a.tete; if (!vu) return; a.root.position.set(hx + x, hSol(P.x, P.y), hz + z); a.root.rotation.set(0, ry, 0); if (a.md) poseHumanModel(a.md, cle, cle === 'walk' ? 0.8 : 0.5, false, t, 0.3);
+      if (a.tete) { a.root.updateMatrixWorld(true); a.tete.getWorldPosition(a.face.position); a.face.position.x += Math.cos(ry) * 0.075; a.face.position.z -= Math.sin(ry) * 0.075; a.face.position.y += 0.085; a.face.rotation.set(0, ry, 0); }
+    };
+    const pas = Math.min(1, u / 2.6);
+    poser(G2.inconnue, 1.55, 0, Math.PI, 'sit', art === 'inconnue');
+    poser(G2.masque, art === 'aube' ? 1.1 + Math.min(1, Math.max(0, u - 0.5) * 1.6) * 5.5 : 3.6 - pas * 1.7, -0.3, Math.PI, art === 'masque' && pas < 1 ? 'walk' : art === 'aube' && u > 0.5 ? 'death' : 'idle', art === 'masque' || art === 'aube');
+    G2.clou.visible = art === 'masque' && pas > 0.6; G2.clou.position.set(G2.masque.root.position.x - 0.5, 1.25, hz - 0.05);
+    { const L = G2.lampe, x = art === 'masque' ? 1.1 : art === 'inconnue' ? 0.9 : 0.4; L.X = hx + x; L.Z = hz + (art === 'aube' ? 0.8 : 2.0); L.Y = art === 'aube' ? 1.5 : 2.3; }
+    if (art === 'aube') { 
+      const f = Math.max(0, Math.min(1, (u - 0.35) * 3)) * (0.75 + 0.25 * Math.sin(t * 9)) * (0.45 + 0.55 * Math.exp(-Math.max(0, u - 1.2) * 0.5));
+      G2.eclat.position.set(hx + 0.12, 1.3, hz + 0.25); G2.eclat.scale.setScalar(1.5 + 7.5 * f); G2.eclat.material.opacity = Math.min(1, f * 1.1); G2.eclat.userData.on = f > 0.01;
+      for (let i = 0; i < 26; i++) { const an = i * 2.4, d = ((u * (0.7 + (i % 5) * 0.2) + i * 0.13) % 1) * 4.2; glows.add(hx + Math.cos(an) * d, 1.25 + Math.sin(i * 1.7) * d * 0.4, hz + Math.sin(an) * d * 0.7, 0.4 * f, pc('#ffe8b0').c, f * (1 - d / 4.2)); }
+    }
+    G2.eclat.visible = art === 'aube' && !!G2.eclat.userData.on;
+    const m = (i) => pl.a[i] + (pl.b[i] - pl.a[i]) * (fixe ? 1 : q), rc = por ? 1.35 : 1;
+    cam.position.set(hx + pl.v[0] + (m(0) - pl.v[0]) * rc, m(1), hz + pl.v[2] + (m(2) - pl.v[2]) * rc); cam.lookAt(hx + pl.v[0], pl.v[1], hz + pl.v[2]);
+    G2.eclat.quaternion.copy(cam.quaternion);
+    cam.fov = por ? Math.min(58, pl.fov * 1.35) : pl.fov;
+    
+    cam.setViewOffset(VW, VH, por ? 0 : VW * 0.17, por ? VH * (st.dom && !st.dom.choices.hidden ? 0.2 : 0.1) : 0, VW, VH);
+    
+    cam.updateMatrixWorld(); PV3.set(por ? 0.25 : -0.5, por ? 0.62 : 0.5, 0.5).unproject(cam).sub(cam.position).normalize(); G2.lune.position.copy(cam.position).addScaledVector(PV3, 38); G2.lune.scale.setScalar(por ? 1.5 : 1.1); G2.lune.visible = art !== 'masque';
+    if (G2.lune.visible) glows.add(G2.lune.position.x, G2.lune.position.y, G2.lune.position.z, 9, pc('#ffe6b0').c, 0.35);
+    fog.near = 9; fog.far = 46; voutePoser(); return true;
+  }
+  R3.prologueJoue = () => PROLO.on; R3.prologueEtat = () => PROLO.gens && ['inconnue', 'masque'].map((n) => { const a = PROLO.gens[n], b = new T.Box3().setFromObject(a.root); return { n, md: !!a.md, vu: a.root.visible, dans: a.root.parent === dyn, p: a.root.position.toArray(), b: [b.min.toArray(), b.max.toArray()], face: a.face.position.toArray(), h: [W(P.x), W(P.y)] }; });
   function placeCamera() {
     const amp = (typeof reducePref === 'function' && reducePref()) ? 0 : G.shake;
     
@@ -31542,7 +31638,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     try { scn.updateMatrixWorld(true); ren.compile(scn, cam); } catch (e) { } finally { for (const o of hidden) o.visible = false; }
   }
   function anneauChoix() {
-    let n = null;
+    let n = null; if (PROLO.on) return;
     if (typeof STORY !== 'undefined' && STORY.cur && typeof storyNpc === 'function') n = storyNpc();
     if (!n && curScene && curScene.npcs && typeof currentQuest === 'function') {
       const q = currentQuest();
@@ -31566,7 +31662,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     if (!R_CACHE.vignette) resizeCanvas();
     teleP.begin(); fxDecalP.begin(); beamP.begin(); pillarP.begin(); ghostP.begin(); parts.begin(); glows.begin(); elemPts.begin();
     
-    stepCamera(dt); const { tx, tz, gx, gz } = placeCamera();
+    stepCamera(dt); const { tx, tz, gx, gz } = placeCamera(); prologueJoue();
     const cpu = R3.cpu || (R3.cpu = {});
     let tCpu = performance.now();
     updateGrassField(gx, gz); updateDallage(gx, gz); cpu.grass = performance.now() - tCpu;
@@ -32178,6 +32274,130 @@ const LANDMARK3D = (() => {
 
 
 
+
+const SALLES_THEMES = {
+  bois: { mur: '#cdb48c', bas: '#5c3c26', pilier: '#7a2e22', poutre: '#4a2e1e', sol: '#7c5334', accent: '#b8893c', jour: '#ffe0a4', feu: '#ffb466', brume: '#1c120c' },
+  forge: { mur: '#7c7268', bas: '#565049', pilier: '#4a382c', poutre: '#33261e', sol: '#6c645c', accent: '#8c5a34', jour: '#ffb068', feu: '#ff8a3c', brume: '#160e0a', dalle: 1, outils: 1 },
+  port: { mur: '#98a09a', bas: '#4c5450', pilier: '#5c4a38', poutre: '#40342a', sol: '#7a7c74', accent: '#3c6c7c', jour: '#d4ecf4', feu: '#ffc080', brume: '#101818', dalle: 1, filets: 1 },
+  the: { mur: '#d4cca8', bas: '#54482e', pilier: '#46583c', poutre: '#3c3222', sol: '#8c6a42', accent: '#7c9450', jour: '#f0f0c0', feu: '#ffc880', brume: '#14160e' },
+  temple: { mur: '#b89870', bas: '#5c2a22', pilier: '#8c2a1e', poutre: '#3a2430', sol: '#706a68', accent: '#dcac4c', jour: '#ffe8b4', feu: '#ffc070', brume: '#160e10', dalle: 1, tentures: '#7c2430', disque: 1 },
+  livres: { mur: '#b8a07c', bas: '#4c3424', pilier: '#4c342a', poutre: '#32241c', sol: '#6c482e', accent: '#a8884c', jour: '#fff0c8', feu: '#ffc880', brume: '#140e0a', rayons: 1 },
+};
+const SALLES_LIEUX = { qinghe_inn: 'bois', qinghe_forge: 'forge', qinghe_base: 'bois', longwan_inn: 'bois', longwan_fish: 'port', longwan_capitainerie: 'port', meishan_inn: 'bois', meishan_tea: 'the', meishan_monastery: 'temple', meishan_library: 'livres' };
+function themeSalle(sc) { return (sc && sc.type === 'interior' && SALLES_THEMES[SALLES_LIEUX[sc.id] || 'bois']) || null; }
+
+function murDePourtour(sc, p) { return p.kind === 'wall' && p.height > 2 && (p.x <= 34 || p.y <= 34 || p.x + p.w >= sc.w - 34); }
+
+function salleInterieure(T, sc, m, temps) {
+  const th = themeSalle(sc); if (!th) return null;
+  const B0 = 34 / m, X1 = sc.w / m - B0, Z1 = sc.h / m, L = X1 - B0, H = 6.8, TAU2 = Math.PI * 2;
+  let g0 = 7; for (const c of sc.id) g0 = (g0 * 31 + c.charCodeAt(0)) | 0;
+  const rnd = () => { g0 = (g0 + 0x6d2b79f5) | 0; let t = Math.imul(g0 ^ (g0 >>> 15), 1 | g0); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const C = (h) => new T.Color(h), mur = C(th.mur), bas = C(th.bas), pil = C(th.pilier), pou = C(th.poutre), acc = C(th.accent), jour = C(th.jour), feu = C(th.feu);
+  const S = { p: [], n: [], c: [], e: [], k: [], i: [] }, v0 = new T.Vector3(); 
+  const quad = (a, b, c, d, col, e, k) => {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    v0.set(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]).normalize();
+    const q0 = S.p.length / 3; for (const q of [a, b, c, d]) { S.p.push(...q); S.n.push(v0.x, v0.y, v0.z); S.c.push(col.r, col.g, col.b); S.e.push(e); S.k.push(k); }
+    S.i.push(q0, q0 + 1, q0 + 2, q0, q0 + 2, q0 + 3);
+  };
+  const boite = (x, y, z, sx, sy, sz, col, ry = 0, e = 0, k = 1) => {
+    const cs = Math.cos(ry), sn = Math.sin(ry), P = (a, b, c) => [x + (a * sx * cs + c * sz * sn) / 2, y + b * sy / 2, z + (-a * sx * sn + c * sz * cs) / 2];
+    quad(P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1), col, e, k); quad(P(1, -1, 1), P(1, -1, -1), P(1, 1, -1), P(1, 1, 1), col, e, k);
+    quad(P(-1, -1, -1), P(-1, -1, 1), P(-1, 1, 1), P(-1, 1, -1), col, e, k); quad(P(-1, 1, 1), P(1, 1, 1), P(1, 1, -1), P(-1, 1, -1), col, e, k); quad(P(-1, -1, -1), P(1, -1, -1), P(1, -1, 1), P(-1, -1, 1), col, e, k);
+  };
+  const fut = (x, z, an, pans, col, e = 0, k = 1) => {
+    for (let q = 0; q < an.length - 1; q++) for (let j = 0; j < pans; j++) {
+      const a = j / pans * TAU2, b = (j + 1) / pans * TAU2, [y0, r0] = an[q], [y1, r1] = an[q + 1];
+      quad([x + Math.cos(b) * r0, y0, z + Math.sin(b) * r0], [x + Math.cos(a) * r0, y0, z + Math.sin(a) * r0], [x + Math.cos(a) * r1, y1, z + Math.sin(a) * r1], [x + Math.cos(b) * r1, y1, z + Math.sin(b) * r1], col, e, k);
+    }
+  };
+  const FEUX = []; 
+  for (const p of sc.interiorPieces) { const f = { lamp: [1.44, 0.9], lantern: [p.height, 0.8], hearth: [p.height + 0.6, 1.9], brazier: [0.8, 1.2], altar: [1.3, 0.7] }[p.kind]; if (f) FEUX.push([(p.x + p.w / 2) / m, f[0], (p.y + p.h / 2) / m, f[1]]); }
+  const lanterne = (x, y, z, t = 1) => { 
+    fut(x, z, [[y + 0.42 * t, 0.012], [H, 0.012]], 4, pou); fut(x, z, [[y - 0.36 * t, 0.10 * t], [y - 0.2 * t, 0.27 * t], [y, 0.33 * t], [y + 0.2 * t, 0.27 * t], [y + 0.36 * t, 0.10 * t]], 10, feu, 0.95, 0);
+    for (const s of [-1, 1]) fut(x, z, [[y + s * 0.36 * t - 0.04, 0.13 * t], [y + s * 0.36 * t + 0.04, 0.13 * t]], 8, acc); fut(x, z, [[y - 0.75 * t, 0.05 * t], [y - 0.4 * t, 0.02]], 5, C('#a02a20')); FEUX.push([x, y, z, 1.0]);
+  };
+  const LIV = ['#6a3038', '#2f4458', '#7a6238', '#3c5040', '#8a7a5c'].map(C);
+
+  
+  const pan = (long, vers, fond) => {
+    const n = Math.max(3, Math.round(long / 4.4)), p = long / n, B = (u, y, w, su, sy, sw, col, e, k) => { const [x, z, ry] = vers(u, w); boite(x, y, z, su, sy, sw, col, ry, e, k); };
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) * p, milieu = fond && i === (n - 1) / 2;
+      B(u, H / 2, -0.35, p, H, 0.3, mur, 0, 0); 
+      if (th.dalle && !th.disque) B(u, 0.75, -0.16, p, 1.5, 0.28, bas, 0, 2); else { B(u, 0.6, -0.17, p, 1.2, 0.2, bas, 0, 1); for (let q = 0; q < 4; q++) B(u + (q - 1.5) * p / 4.4, 0.62, -0.05, p / 5.4, 0.8, 0.06, bas.clone().multiplyScalar(1.25), 0, 1); } 
+      B(u, th.dalle && !th.disque ? 1.55 : 1.26, -0.08, p, 0.12, 0.3, pou); B(u, 4.55, -0.1, p, 0.2, 0.26, pou); B(u, H - 0.2, 0, p, 0.4, 0.5, pou);
+      
+      const fr = Math.floor(p / 0.55); for (let q = 0; q < fr; q++) B(u + (q + 0.5 - fr / 2) * p / fr, 5.1, -0.14, 0.09, 0.9, 0.1, q % 2 ? acc : pou); B(u, 5.1, -0.17, p, 0.08, 0.08, pou); B(u, 5.62, -0.1, p, 0.12, 0.24, acc);
+      const rayon = th.rayons && (i % 2 === 0 || fond), outil = th.outils && i % 2 === 1, filet = th.filets && i % 2 === 1, tenture = th.tentures && i % 2 === 0;
+      if (milieu && th.disque) { 
+        const [x, z] = vers(u, -0.02); for (let q = 0; q < 28; q++) { const a = (q + 0.5) / 28 * TAU2; boite(x + Math.cos(a) * 1.25, 3.0 + Math.sin(a) * 1.25, z, 0.16 + 0.16 * Math.abs(Math.sin(a)), 0.16 + 0.16 * Math.abs(Math.cos(a)), 0.16, acc, 0, 0.25); if (q % 2) boite(x + Math.cos(a) * 1.62, 3.0 + Math.sin(a) * 1.62, z, 0.12, 0.12, 0.08, acc, 0, 0.35); }
+        for (let q = 0; q < 5; q++) { const h = 1.05 - 0.42 * Math.abs(q - 2); boite(x, 3.0 + (q - 2) * 0.42, z - 0.04, 2 * Math.sqrt(1.1 - ((q - 2) * 0.42) ** 2), 0.42, 0.08, acc.clone().lerp(jour, 0.35), 0, 0.35 + 0.1 * h, 0); }
+        FEUX.push([x, 3, z + 1.2, 1.1]);
+      } else if (rayon) { 
+        B(u, 2.4, 0.08, p * 0.86, 4.1, 0.34, pou.clone().multiplyScalar(0.7));
+        for (let q = 0; q < 6; q++) { B(u, 0.42 + q * 0.7, 0.24, p * 0.86, 0.07, 0.4, pil); let x = -p * 0.40; while (x < p * 0.38) { const l = 0.07 + rnd() * 0.12, h = 0.34 + rnd() * 0.2; if (rnd() < 0.86) B(u + x + l / 2, 0.46 + q * 0.7 + h / 2, 0.28, l * 0.9, h, 0.26, LIV[Math.floor(rnd() * 5)], 0, 0); x += l; } }
+        for (const s of [-1, 0, 1]) B(u + s * p * 0.43, 2.35, 0.24, 0.09, 4.3, 0.44, pil);
+      } else if (tenture) { B(u, 4.25, 0.02, 1.7, 0.1, 0.14, acc); B(u, 2.9, -0.06, 1.4, 2.6, 0.05, C(th.tentures), 0.06, 0); for (const s of [-1, 1]) B(u + s * 0.6, 2.9, -0.02, 0.06, 2.6, 0.04, acc, 0.05, 0); B(u, 3.1, -0.02, 0.5, 0.5, 0.04, acc, 0.1, 0); B(u, 3.1, 0.01, 0.26, 0.26, 0.04, C(th.tentures), 0, 0);
+      } else if (outil) { B(u, 3.3, 0.0, p * 0.7, 0.14, 0.12, pou); for (let q = 0; q < 6; q++) { const x = u + (q - 2.5) * p * 0.11, h = 0.6 + rnd() * 0.7; B(x, 3.25 - h / 2, 0.1, 0.05, h, 0.05, pil); B(x, 3.25 - h, 0.1, 0.16 + rnd() * 0.16, 0.2, 0.09, C('#8a9098'), 0, 2); }
+      } else if (filet) { B(u, 4.2, 0.02, p * 0.8, 0.08, 0.1, pou); for (let q = 0; q < 9; q++) { const x = u + (q - 4) * p * 0.09, h = 1.5 + 0.9 * Math.cos((q - 4) * 0.35); B(x, 4.2 - h / 2, 0.02, 0.03, h, 0.03, C('#b8a878'), 0, 0); } for (let q = 0; q < 6; q++) B(u, 4.0 - q * 0.36, 0.03, p * (0.76 - q * 0.05), 0.03, 0.03, C('#b8a878'), 0, 0); for (let q = 0; q < 3; q++) { const [x, z] = vers(u + (q - 1) * 0.8, 0.14); fut(x, z, [[2.0, 0.03], [2.1, 0.14], [2.24, 0.14], [2.34, 0.03]], 7, q % 2 ? C('#c86a3c') : C('#4c8a90')); }
+      } else { 
+        const lw = p * 0.62, y0 = 1.62, hh = 2.6; B(u, y0 + hh / 2, -0.17, lw, hh, 0.06, jour, 0.8, 0);
+        for (const s of [-1, 1]) { B(u + s * lw / 2, y0 + hh / 2, -0.08, 0.16, hh + 0.2, 0.2, pil); B(u, y0 + hh / 2 + s * hh / 2, -0.08, lw + 0.3, 0.16, 0.22, pil); }
+        for (let q = 1; q < 6; q++) B(u - lw / 2 + q * lw / 6, y0 + hh / 2, -0.12, q === 3 ? 0.10 : 0.045, hh, 0.06, pou); for (let q = 1; q < 6; q++) B(u, y0 + q * hh / 6, -0.12, lw, 0.045, 0.05, pou);
+        const [x, z] = vers(u, 1.1); FEUX.push([x, 2.9, z, 0.65]);
+      }
+      if (i > 0 || fond) { 
+        const [x, z, ry] = vers(i * p, 0.12); fut(x, z, [[0, 0.42], [0.22, 0.42], [0.34, 0.30]], 10, C('#8c867c'), 0, 2); fut(x, z, [[0.3, 0.25], [H - 0.4, 0.22]], 10, pil); fut(x, z, [[4.3, 0.29], [4.5, 0.29]], 10, acc);
+        for (let q = 0; q < 3; q++) boite(x, H - 1.15 + q * 0.28, z, 0.7 + q * 0.42, 0.2, 0.34 + q * 0.1, q % 2 ? acc : pil, ry);
+      }
+    }
+  };
+  const D = Z1 - B0 - 0.4;
+  pan(L, (u, w) => [B0 + u, B0 + w, 0], true); pan(D, (u, w) => [B0 + w, B0 + D - u, Math.PI / 2]); pan(D, (u, w) => [X1 - w, B0 + u, -Math.PI / 2]);
+  fut(X1 - 0.1, B0 + 0.1, [[0, 0.3], [H, 0.26]], 10, pil);
+  
+  const nl = Math.max(2, Math.round(L / 6)); for (let i = 0; i < nl; i++) lanterne(B0 + (i + 0.5) * L / nl, 4.1, B0 + 1.7, 1.15);
+  for (const s of [0, 1]) for (let q = 1; q <= 2; q++) lanterne(s ? X1 - 1.2 : B0 + 1.2, 4.0, B0 + D * (q * 0.3 + 0.06));
+  boite(sc.w / m / 2, -1.4, Z1 + 0.2, L + 3, 2.8, 0.4, bas.clone().multiplyScalar(0.5));
+
+  const chaleur = (x, y, z, nx, ny, nz) => { let q = 0; for (const f of FEUX) { const dx = f[0] - x, dy = f[1] - y, dz = f[2] - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > 64) continue; const d = Math.sqrt(d2) + 0.01, inc = Math.max(0.12, (dx * nx + dy * ny + dz * nz) / d); q += f[3] * inc / (1 + d2 * 0.3) * (1 - d2 / 64); } return Math.min(1.5, q); };
+  const geoDe = (X) => {
+    const g = new T.BufferGeometry(), h = new Float32Array(X.p.length / 3);
+    for (let i = 0; i < h.length; i++) h[i] = chaleur(X.p[i * 3], X.p[i * 3 + 1], X.p[i * 3 + 2], X.n[i * 3], X.n[i * 3 + 1], X.n[i * 3 + 2]);
+    for (const [nom, l, k] of [['position', X.p, 3], ['normal', X.n, 3], ['color', X.c, 3], ['aE', X.e, 1], ['aK', X.k, 1]]) g.setAttribute(nom, new T.Float32BufferAttribute(l, k)); g.setAttribute('aF', new T.BufferAttribute(h, 1)); g.setIndex(X.i); return g;
+  };
+  const BRUIT = 'float dh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat dn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dh(i), dh(i + vec2(1.0, 0.0)), f.x), mix(dh(i + vec2(0.0, 1.0)), dh(i + vec2(1.0, 1.0)), f.x), f.y); }\n';
+  const matiere = (sol) => {
+    const mt = new T.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
+    mt.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { uT: temps, uFeu: { value: feu } });
+      sh.vertexShader = 'attribute float aE, aF, aK; varying float vE, vF, vK; varying vec3 vP, vNo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vE = aE; vF = aF; vK = aK; vP = position; vNo = normal;');
+      const grain = sol
+        ? (th.dalle
+          ? ' vec2 q = vP.xz / 1.5; q.x += 0.5 * mod(floor(q.y), 2.0); vec2 f = abs(fract(q) - 0.5); t = (0.82 + 0.26 * dh(floor(q))) * (0.86 + 0.18 * dn(vP.xz * 1.4) + 0.12 * dn(vP.xz * 8.0)); t *= 1.0 - 0.55 * smoothstep(0.478, 0.49, max(f.x, f.y));\n'
+          : ' float r = floor(vP.z / 0.42), dec = dh(vec2(r, 3.0)) * 5.0, c = floor((vP.x + dec) / 3.4); vec2 f = vec2(fract((vP.x + dec) / 3.4), fract(vP.z / 0.42));\n t = 0.74 + 0.40 * dh(vec2(c, r)); t *= 0.84 + 0.2 * dn(vec2(vP.x * 0.9, vP.z * 16.0) + c * 7.0) + 0.12 * dn(vec2(vP.x * 3.0, vP.z * 40.0)); t *= 1.0 - 0.6 * smoothstep(0.455, 0.49, abs(f.y - 0.5)); t *= 1.0 - 0.6 * smoothstep(0.4965, 0.499, abs(f.x - 0.5));\n')
+        : ' vec2 q = abs(vNo.y) > 0.6 ? vP.xz : vec2(abs(vNo.x) > abs(vNo.z) ? vP.z : vP.x, vP.y);\n'
+          + ' if (vK < 0.5) t = 0.9 + 0.12 * dn(q * 1.1) + 0.06 * dn(q * 7.0); else if (vK < 1.5) t = 0.80 + 0.22 * dn(q * vec2(9.0, 0.9)) + 0.14 * dn(q * vec2(26.0, 2.0)); else { vec2 b = q / vec2(0.9, 0.5); b.x += 0.5 * mod(floor(b.y), 2.0); vec2 f = abs(fract(b) - 0.5); t = (0.82 + 0.26 * dh(floor(b))) * (1.0 - 0.45 * smoothstep(0.45, 0.49, max(f.x, f.y))); }\n'
+          + ' t = mix(t, 1.0, step(0.05, vE)); t *= mix(1.0, 0.30, smoothstep(4.4, 6.9, vP.y)) * mix(0.72, 1.0, smoothstep(0.0, 1.0, vP.y));\n';
+      sh.fragmentShader = 'varying float vE, vF, vK; varying vec3 vP, vNo; uniform float uT; uniform vec3 uFeu;\nvec3 lueur;\n' + BRUIT + sh.fragmentShader
+        .replace('#include <color_fragment>', '#include <color_fragment>\n float t = 1.0;\n' + grain + ' diffuseColor.rgb *= t; float vac = 0.94 + 0.04 * sin(uT * 6.3 + vP.x * 0.7) + 0.03 * sin(uT * 11.7 + vP.z);\n lueur = diffuseColor.rgb * uFeu * vF * vac * 1.5 + diffuseColor.rgb * vE * 0.9;\n')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += lueur;');
+    };
+    mt.customProgramCacheKey = () => 'salle1-' + (sol ? 's' : 'm') + (th.dalle ? 'd' : 'b'); return mt;
+  };
+  const grp = new T.Group(), ajoute = (g, mt, nom) => { const o = new T.Mesh(g, mt); o.name = nom; o.receiveShadow = true; o.userData.ownGeo = o.userData.ownMat = true; grp.add(o); };
+  const N = { p: [], n: [], c: [], e: [], k: [], i: [] }, nx = Math.ceil(L), nz = Math.ceil(Z1), cs = C(th.sol);
+  for (let z = 0; z <= nz; z++) for (let x = 0; x <= nx; x++) { N.p.push(B0 - 0.3 + x / nx * (L + 0.6), 0, z / nz * Z1); N.n.push(0, 1, 0); N.c.push(cs.r, cs.g, cs.b); N.e.push(0); N.k.push(0); }
+  for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) { const a = z * (nx + 1) + x, b = a + nx + 1; N.i.push(a, b, a + 1, a + 1, b, b + 1); }
+  ajoute(geoDe(N), matiere(true), 'salle-sol'); ajoute(geoDe(S), matiere(false), 'salle-murs');
+  return grp;
+}
+
+
+
+
 const ICO_SPRITE = `<svg id="ico-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
 <defs>
 <symbol id="ico-epee" viewBox="0 0 32 32"><path fill="currentColor" d="M15 2h2l1 16h-4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 20h12M16 20v8"/></symbol>
@@ -32325,9 +32545,9 @@ document.documentElement.classList.add(isTouch ? 'touch' : 'no-touch');
 
 const COACH_STEPS = [
   { t: 'Glisse à gauche pour marcher.', anc: 'joy', ok: (f) => f.moved },
-  { t: 'Le grand sceau, à droite : attaque.', anc: 'atk', ok: (f) => f.atk },
-  { t: 'Esquive. L\'anneau d\'or est ton endurance.', anc: 'dodge', ok: (f) => f.dodge },
-  { t: 'Les glyphes près d\'Attaque lancent une technique.', anc: 'tech', ok: (f) => f.tech || f.seen > 6 },
+  { t: 'Le grand sceau, à droite : attaque.', anc: 'atk', combat: true, ok: (f) => f.atk },
+  { t: 'Esquive. L\'anneau d\'or est ton endurance.', anc: 'dodge', combat: true, ok: (f) => f.dodge },
+  { t: 'Les glyphes près d\'Attaque lancent une technique.', anc: 'tech', combat: true, ok: (f) => f.tech || f.seen > 6 },
   { t: 'Le cartouche, en haut à gauche : ta quête et la flèche.', anc: 'quete', ok: (f) => f.seen > 6 },
   { t: 'Hors combat, médite pour reprendre ton Qi.', anc: 'bande', ok: (f) => f.med || f.seen > 7 },
 ];
@@ -32357,6 +32577,12 @@ function coachEnCombat() {
   const es = G.enemies;
   if (es) for (let i = 0; i < es.length; i++) if (es[i] && !es[i].dead && es[i].aggro) return true;
   return false;
+}
+
+
+function coachGeste() {
+  const e = COACH_STEPS[S.settings.coach];
+  return !!(e && e.combat) && !(G.arena && G.arena.state === 'fight') && !(G.boss && !G.boss.dead);
 }
 function coachAdvance() {
   if (!S || !S.settings) return;
@@ -32580,7 +32806,7 @@ function coachTick() {
     box.hidden = true; return;
   }
   
-  if (P.dead || menu || dialogue || coachEnCombat()) { box.hidden = true; return; }
+  if (P.dead || menu || dialogue || (coachEnCombat() && !coachGeste())) { box.hidden = true; return; }
   if (!G.paused) UI.coachSeen = (UI.coachSeen || 0) + 0.05;
   if (COACH_STEPS[S.settings.coach].ok(coachFlags())) { coachAdvance(); box.hidden = true; return; }
   const step = COACH_STEPS[S.settings.coach];
@@ -34550,13 +34776,23 @@ function npcVoix(b, n) {
   else if (n.lignes && n.lignes.length) for (const l of n.lignes) b.append(el('p', null, l));
   else b.append(el('p', null, 'Rien à acheter ici. Écoute, ou passe.'));
 }
+const PREMIERES_VOIES = {
+  croissant: { effet: 'Un large coup d\'épée qui touche tous les ennemis devant toi.', pour: 'Pour affronter les groupes' },
+  paume: { effet: 'Une onde de Qi qui frappe de loin, avant que l\'ennemi arrive.', pour: 'Pour garder ses distances' },
+  poingfer: { effet: 'Un coup sec de très près, qui étourdit un instant.', pour: 'Pour dominer un duel' },
+};
 function npcMaster(b) {
   const q = currentQuest();
   if (q && q.t === 'talk') {
+    
     b.append(el('p', null, 'Je vois quelqu\'un qui n\'a pas encore choisi sa voie. Prends l\'une de ces techniques. Les autres viendront avec le temps.'));
-    for (const id of ['croissant', 'paume', 'poingfer']) {
-      b.append(techRow(id, el('button', { class: 'btn primary sm', onclick: () => { learnTech(id, true); completeQuest(); closeNpc(); toast('Touche le bouton de technique (ou 1) pour l\'utiliser', 'info'); } }, 'Apprendre')));
+    const voies = el('div', { class: 'ptech' });
+    for (const id of Object.keys(PREMIERES_VOIES)) {
+      const V = PREMIERES_VOIES[id], T = TECHS[id];
+      voies.append(el('button', { class: 'ptech-c', style: '--cc:' + CATS[T.cat].color, onclick: () => { learnTech(id, true); completeQuest(); closeNpc(); toast('Touche le bouton de technique (ou 1) pour l\'utiliser', 'info'); } },
+        el('span', { class: 'ptech-ic' }, icone(iconeTechnique(id))), el('b', null, T.name), el('span', null, V.effet), el('em', null, V.pour)));
     }
+    b.append(voies);
     return;
   }
   b.append(el('p', null, masterAdvice()));
@@ -37994,6 +38230,13 @@ function storyCss() {
 #story { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; flex-direction: row; align-items: flex-end; gap: 10px; pointer-events: none; color: var(--paper, #f1e9d6); touch-action: manipulation; user-select: none; -webkit-user-select: none; padding: 28px 12px calc(10px + var(--sab, 0px)) calc(12px + var(--sal, 0px)); background: linear-gradient(180deg, rgba(8,6,5,0), rgba(8,6,5,.55) 28%, rgba(8,6,5,.82)); box-sizing: border-box; }
 #story[hidden] { display: none; }
 #story .st-art { position: relative; z-index: 2; width: 118px; height: 158px; flex: none; border-radius: 12px; overflow: hidden; pointer-events: auto; box-shadow: 0 0 0 1px rgba(217,180,94,.7), 0 0 0 4px rgba(90,22,16,.45), 0 10px 24px rgba(0,0,0,.45); background: #140e0c; }
+#story canvas.st-tab { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 0; pointer-events: auto; background: #070605; }
+#story canvas.st-tab[hidden] { display: none; }
+#story canvas.st-tab.neuf { animation: stTab .7s ease; }
+@keyframes stTab { from { opacity: 0; } }
+html[data-grand] #story canvas.st-tab { width: calc(100vw / var(--k, 1)); height: calc(100vh / var(--k, 1)); }
+#story.tableau .st-art, #story.tableau .st-bar { display: none; }
+@media (orientation: landscape) { #story.tableau .st-box { margin-left: auto; flex: 0 1 46%; max-width: 46%; } }
 #story .st-bar { position: fixed; left: 0; right: 0; z-index: 1; pointer-events: none; }
 #story .st-bar.top { top: 0; height: 8vh; background: linear-gradient(#070605 0%, rgba(7,6,5,.5) 58%, rgba(7,6,5,0) 100%); }
 #story .st-bar.bot { bottom: 0; height: 12vh; background: linear-gradient(rgba(7,6,5,0), rgba(7,6,5,.78)); }
@@ -38069,9 +38312,10 @@ function storyDom() {
   const next = el('button', { class: 'btn primary', id: 'st-next' }, 'Suite ▸');
   const skip = el('button', { class: 'btn st-skip', id: 'st-skip' }, 'Passer ⏭');
   const choices = el('div', { class: 'st-ch', id: 'st-choices', hidden: true });
+  const tab = el('canvas', { class: 'st-tab', 'aria-hidden': 'true', hidden: true }); 
   const root = el('div', { id: 'story', hidden: true, role: 'dialog', 'aria-label': 'Scène' },
     el('div', { class: 'st-bar top', 'aria-hidden': 'true' }), el('div', { class: 'st-bar bot', 'aria-hidden': 'true' }),
-    skip, el('div', { class: 'st-art' }, cv),
+    skip, tab, el('div', { class: 'st-art' }, cv),
     el('div', { class: 'st-box' }, chap, el('div', { class: 'st-who' }, seal, name), txt, choices, el('div', { class: 'st-row' }, dots, next)));
   (document.getElementById('game') || document.body).append(root);
   const advance = (e) => {
@@ -38082,7 +38326,7 @@ function storyDom() {
     
     if (STORY.cur && STORY.i === i0 && typing && typeof voixReplique === 'function' && !AUD.voixOn) voixReplique(storyLine());
   };
-  next.onclick = advance; txt.onclick = advance; cv.onclick = advance;
+  next.onclick = advance; txt.onclick = advance; cv.onclick = advance; tab.onclick = advance;
   
   skip.onclick = (e) => {
     e.stopPropagation();
@@ -38092,7 +38336,7 @@ function storyDom() {
     else if (j < 0) storyEnd(true);
     else { storyFinishTyping(); if (typeof voixReplique === 'function' && !AUD.voixOn) voixReplique(storyLine()); }
   };
-  STORY.dom = { root, cv, chap, seal, name, txt, dots, next, skip, choices };
+  STORY.dom = { root, cv, tab, chap, seal, name, txt, dots, next, skip, choices };
   return STORY.dom;
 }
 
@@ -38330,6 +38574,11 @@ function storyShowLine() {
       el('span', null, storyFill(o.txt)), o.hint ? el('small', null, storyFill(o.hint)) : null));
   }
   STORY.art = L.art || sc.art || 'portrait'; STORY.artWho = L.who; STORY.t0 = performance.now() / 1000;
+  
+  
+  { const tab = !!sc.tableaux && STORY.art !== 'titre' && STORY.art !== 'portrait';
+    if (tab && STORY.tabCle !== STORY.art) { d.tab.classList.remove('neuf'); void d.tab.offsetWidth; d.tab.classList.add('neuf'); STORY.tab0 = STORY.t0; }
+    STORY.tabCle = tab ? STORY.art : null; d.tab.hidden = !tab; d.root.classList.toggle('tableau', tab); }
   STORY.bustOk = false; STORY.bustWait = 0; STORY.bustBad = false;
   if (typeof sfx === 'function' && STORY.i === 0) sfx('quest');
   if (typeof voixReplique === 'function') voixReplique(L);
@@ -38386,6 +38635,9 @@ function storyTick(now) {
     d.txt.textContent = STORY.full.slice(0, Math.floor(STORY.shown));
     if (STORY.shown >= STORY.full.length) d.txt.classList.remove('run');
   }
+  if (STORY.tabCle) { 
+    const joue = typeof R3 !== 'undefined' && R3.prologueJoue && R3.prologueJoue(); d.tab.hidden = joue; if (!joue) storyTableau(now); return;
+  }
   const cv = d.cv; const r = cv.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
   const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; STORY.bustOk = false; }
@@ -38397,6 +38649,23 @@ function storyTick(now) {
   }
   const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0);
   try { paintStoryBust(x, w, h, STORY.artWho); } catch (e) { x.fillStyle = '#0b0910'; x.fillRect(0, 0, w, h); }
+}
+
+
+
+function storyTableau(now) {
+  const cv = STORY.dom.tab; if (now - (STORY.tabT || 0) < 0.03 && STORY.tabT <= now) return; STORY.tabT = now;
+  const W0 = window.innerWidth || 1, H0 = window.innerHeight || 1, k = Math.min(1.5, window.devicePixelRatio || 1);
+  const w = Math.max(1, Math.round(W0 * k)), h = Math.max(1, Math.round(H0 * k));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const x = cv.getContext('2d'); if (!x) return;
+  const haut = Math.round(h * (STORY.dom.choices.hidden ? 0.84 : 0.62));
+  const fixe = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = '#070605'; x.fillRect(0, 0, w, h);
+  x.save(); x.beginPath(); x.rect(0, 0, w, haut); x.clip();
+  try { paintStoryArt(x, STORY.tabCle, w, haut, fixe ? 3 : Math.max(0, now - STORY.tab0), STORY.artWho); } catch (e) { x.fillStyle = '#0b0910'; x.fillRect(0, 0, w, haut); }
+  x.restore(); x.globalAlpha = 1;
+  const g = x.createLinearGradient(0, haut * 0.8, 0, haut); g.addColorStop(0, 'rgba(7,6,5,0)'); g.addColorStop(1, '#070605'); x.fillStyle = g; x.fillRect(0, haut * 0.8, w, h - haut * 0.8);
 }
 
 function stGrad(x, h, stops) { const g = x.createLinearGradient(0, 0, 0, h); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
