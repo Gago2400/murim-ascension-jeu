@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="e6ec5fd71eed">
+<meta name="murim-build" content="a848ee584c68">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2394,6 +2394,9 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
   #h-menu button span { font-size: 11px; bottom: -13px; }
 }
 @media (min-width: 561px) and (max-width: 900px) and (orientation: portrait) { #h-boss { top: calc(var(--sat) + 214px); width: 62vw; } } /* [Claude] tablette : sous le menu, elle mordait sur la vie du joueur et sur Automatique */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 740px) { #hud:has(#h-center) #toasts, #hud:has(#h-banner) #toasts { max-width: calc(50vw - 128px) !important; } }
+@media (orientation: landscape) and (max-height: 500px) { #hud:has(#hud-tr.menu-open) :is(#h-banner, #h-center:not(.lv-moment)) { top: calc(var(--sat) + 162px) !important; } #hud-tr.menu-open #h-menu { transform: translateY(24px); } } /* menu ouvert : sous « Automatique » */
+#h-menu button { background-color: rgba(18, 12, 12, .74); color: #fff3d6; text-shadow: 0 1px 2px #000; } /* [Claude] les icônes se perdaient dans le décor */ /* [Claude] le journal s'arrête avant l'annonce centrale */
 </style>
 
 <div id="app">
@@ -2461,7 +2464,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="e6ec5fd71eed" aria-label="Identifiant de version">Version générée : e6ec5fd71eed</div>
+      <div class="meta" id="t-build" data-build="a848ee584c68" aria-label="Identifiant de version">Version générée : a848ee584c68</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -33605,6 +33608,7 @@ function notesEviteHud() {
       prend('h-menu');
       prend('minimap');
       prend('b-auto');
+      for (const id of ['h-center', 'h-banner']) { const n = document.getElementById(id), rc = n && n.getBoundingClientRect(); if (rc && rc.top < r0.bottom && rc.bottom > r0.top) prend(id); } 
       if (bordD < innerWidth - 4) {
         const jusqua = Math.floor(bordD - r0.left - 18);
         if (jusqua > 120) {
