@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="cb2bea0dfc8e">
+<meta name="murim-build" content="e63f3bcf5e99">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2434,7 +2434,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="cb2bea0dfc8e" aria-label="Identifiant de version">Version générée : cb2bea0dfc8e</div>
+      <div class="meta" id="t-build" data-build="e63f3bcf5e99" aria-label="Identifiant de version">Version générée : e63f3bcf5e99</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -14782,8 +14782,9 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 
 const MU_TEINTES = {
   pin: '#5f8a4a', saule: '#a9bc52', vert: '#86a845', sombre: '#5c8449', rouge: '#cf4a2c', or: '#e2a62e', fauve: '#c98436',
-  vase: '#6d7a44', cerisier: '#f4a9b8', blanc: '#f6e6e2', ivoire: '#ecd9a4',
+  vase: '#6d7a44', cerisier: '#f4a9b8', blanc: '#f6e6e2', ivoire: '#ecd9a4', paille: '#b89a58', violet: '#7a58a8',
 };
+const MU_BOIS = { sec: '#d8c0a0', gris: '#b0a49a', noir: '#5a4a68' }; 
 
 const MU_REGION = {
   qinghe: [['saule', 'saule', 0.34], ['feuillu', 'vert', 0.42], ['cerisier', 'cerisier', 0.24]],
@@ -14794,6 +14795,9 @@ const MU_REGION = {
   citadelle: [['cerisier', 'blanc', 0.55], ['feuillu', 'sombre', 0.45]],
   marecages: [['saule', 'vase', 0.55], ['feuillu', 'vase', 0.45]],
   domaine: [['cerisier', 'blanc', 0.5], ['feuillu', 'ivoire', 0.5]],
+  
+  desert: [['mort', 'sec', 0.5], ['tors', 'sec', 0.5]],
+  abysses: [['tors', 'noir', 0.6], ['mort', 'noir', 0.4]],
 };
 function muEssence(region, v) {
   const L = MU_REGION[region] || MU_REGION.qinghe;
@@ -14918,6 +14922,30 @@ function arbresMu(T, rampe, bandes) {
       return { tr, fe, lo };
     },
   };
+  
+  function mort(seed, penche, nb) {
+    const tr = sac(), rnd = graine(seed), axe = []; let x = 0, z = 0;
+    for (let k = 0; k <= 5; k++) { const t = k / 5; axe.push([x, -0.03 + t * 0.62, z, 0.078 * Math.pow(1 - t, 0.8) + 0.016]); x += penche * (0.05 + 0.05 * Math.sin(k * 1.9 + seed)); z += (rnd() - 0.5) * 0.05; }
+    tube(tr, axe, 7, '#4a3c32', '#8a7460');
+    for (let k = 0; k < 5; k++) { const a = k / 5 * TAU2 + rnd() * 0.6, l = 0.13 + rnd() * 0.09; tube(tr, [[0, 0.07, 0, 0.034], [Math.cos(a) * l * 0.6, 0.02, Math.sin(a) * l * 0.6, 0.022], [Math.cos(a) * l, -0.02, Math.sin(a) * l, 0.006]], 4, '#54443a', '#4a3c32'); }
+    const branche = (b, a, l, ray, gen) => {
+      const m = [b[0] + Math.cos(a) * l * 0.5, b[1] + l * (0.22 + rnd() * 0.2), b[2] + Math.sin(a) * l * 0.5], a2 = a + (rnd() - 0.5) * 1.1, f = [m[0] + Math.cos(a2) * l * 0.42, m[1] + l * (0.32 + rnd() * 0.35), m[2] + Math.sin(a2) * l * 0.42];
+      tube(tr, [[b[0], b[1], b[2], ray], [m[0], m[1], m[2], ray * 0.66], [f[0], f[1], f[2], gen ? ray * 0.4 : 0.003]], gen ? 5 : 3, '#6e5a4a', '#94806a');
+      if (gen) { branche(f, a2 + 0.6 + rnd() * 0.4, l * 0.62, ray * 0.4, gen - 1); branche(f, a2 - 0.6 - rnd() * 0.4, l * 0.55, ray * 0.38, gen - 1); branche(m, a - 1.2 + rnd() * 2.4, l * 0.42, ray * 0.36, 0); }
+    };
+    for (let k = 0; k < nb; k++) { const q = axe[Math.min(5, 2 + Math.round(k / (nb - 1) * 3))]; branche(q, k * 2.4 + rnd() * 0.7, 0.30 - 0.03 * k, q[3] * 0.62, 1); }
+    return { tr };
+  }
+  FORMES.mort = () => mort(17, 0.35, 5); FORMES.tors = () => mort(29, 1.25, 4);
+  
+  FORMES.buisson = () => {
+    const tr = sac(), fe = sac(), lo = sac(), rnd = graine(63);
+    tube(tr, [[0, -0.03, 0, 0.05], [0.02, 0.16, 0, 0.035], [0, 0.34, 0, 0.012]], 4, '#40342a', '#5c4732');
+    for (const [x, y, z, r] of [[0, 0.40, 0, 0.36], [0.34, 0.24, 0.12, 0.27], [-0.30, 0.25, -0.14, 0.29], [-0.10, 0.22, 0.32, 0.25], [0.10, 0.26, -0.32, 0.26]]) {
+      const c = V(x, y, z), R = V(r, r * 0.82, r); masse(fe, c, R, 1, 0.74, rnd, 1.1); cartes(fe, c, R, 22, r * 0.95, rnd, 0.35); masse(lo, c, R.clone().multiplyScalar(1.05), 0, 1, rnd, 1.7);
+    }
+    return { tr, fe, lo };
+  };
   FORMES.cerisier = () => FORMES.feuillu('fleurs');
 
   
@@ -14974,9 +15002,13 @@ function arbresMu(T, rampe, bandes) {
   
   return function parts(forme, teinte) {
     const k = forme + '/' + teinte; if (PARTS[k]) return PARTS[k];
-    if (!GEOS[forme]) { const s = FORMES[forme](); GEOS[forme] = { tr: fin(s.tr), fe: fin(s.fe), lo: fin(s.lo) }; }
-    const g = GEOS[forme], img = forme === 'cerisier' ? 'fleurs' : forme === 'feuillu' ? 'feuilles' : forme;
+    if (!GEOS[forme]) { const s = FORMES[forme](); GEOS[forme] = { tr: fin(s.tr), fe: s.fe && fin(s.fe), lo: s.lo && fin(s.lo) }; }
+    const g = GEOS[forme], img = forme === 'cerisier' ? 'fleurs' : forme === 'feuillu' || forme === 'buisson' ? 'feuilles' : forme;
     if (!boisMat) { boisMat = new T.MeshToonMaterial({ color: 0xffffff, gradientMap: bandes, vertexColors: true }); boisMat.userData.keep = true; }
+    if (!g.fe) { 
+      const b = MATS_MU['bois' + teinte] || (MATS_MU['bois' + teinte] = new T.MeshToonMaterial({ color: new T.Color(MU_BOIS[teinte]), gradientMap: bandes, vertexColors: true })); b.userData.keep = true;
+      return (PARTS[k] = [{ nom: 'tronc', geo: g.tr, mat: b, lod: '' }]);
+    }
     const f = matFeuille(img, teinte);
     return (PARTS[k] = [{ nom: 'tronc', geo: g.tr, mat: boisMat, lod: '' }, { nom: 'feuilles', geo: g.fe, mat: f, lod: 'near' }, { nom: 'loin', geo: g.lo, mat: f, lod: 'far' }]);
   };
@@ -14991,12 +15023,26 @@ const BOSS_MU = {
   golem_pierre: { f: 'golem', haut: 4.4, t: 'pierre' }, golem_mineur: { f: 'golem', haut: 2.6, t: 'ocre' }, esprit_pierre: { f: 'golem', haut: 2.5, t: 'mousse' }, gardien_pierre: { f: 'golem', haut: 2.9, t: 'pierre' },
   forge_garde: { f: 'forge', haut: 4.2, t: 'fer', marteau: 1 }, automate: { f: 'forge', haut: 2.4, t: 'bronze' }, automate_etoile: { f: 'forge', haut: 2.5, t: 'etoile' },
   gardien_foret: { f: 'ancetre', haut: 4.7, t: 'bois' }, kraken: { f: 'kraken', haut: 3.7, t: 'abysse' }, entite_chaos: { f: 'chaos', haut: 4.5, t: 'vide' },
+  
+  dragon: { f: 'dragon', haut: 5.2, t: 'cendre', base: 2.25 }, dragon_jeune: { f: 'dragon', haut: 2.6, t: 'ciel', base: 2.25 },
+  serpent_jade: { f: 'cobra', haut: 3.5, t: 'jade', base: 1.88, roi: 1 }, serpent_vert: { f: 'cobra', haut: 1.35, t: 'vipere', base: 1.88 }, serpent_mer: { f: 'cobra', haut: 1.55, t: 'mer', base: 1.88 },
+  phenix: { f: 'phenix', haut: 4.4, t: 'flamme' }, demon_sang: { f: 'demon', haut: 4.3, t: 'sang' }, demon_mineur: { f: 'demon', haut: 2.3, t: 'sang' },
 };
 const BOSS_TONS = {
   pierre: { a: '#8b8f88', b: '#5f645e', c: '#b4b7ac', v: '#5f8a3c', l: '#8feaff' }, ocre: { a: '#a08a66', b: '#6c5a40', c: '#c8b48c', v: '#7c8a40', l: '#ffd070' }, mousse: { a: '#77806c', b: '#4a5444', c: '#a0a88e', v: '#5c9440', l: '#a8ff90' },
   fer: { a: '#4c464a', b: '#2e2a2e', c: '#957048', v: '#7a2a1c', l: '#ff8a24' }, bronze: { a: '#8a6a40', b: '#4c3a28', c: '#d8aa58', v: '#3c5a54', l: '#7ce8d8' }, etoile: { a: '#5c6484', b: '#343a54', c: '#dcc078', v: '#3a3c78', l: '#a8c8ff' },
   bois: { a: '#6a4c34', b: '#443022', c: '#d8c49c', v: '#4c8040', l: '#c8ff5a' }, abysse: { a: '#7c3450', b: '#4a1c36', c: '#d8a0a0', v: '#a04858', l: '#ffd84a' }, vide: { a: '#2c1c40', b: '#160c22', c: '#e8dcec', v: '#5c2c88', l: '#e060ff' },
+  cendre: { a: '#46504e', b: '#262c2c', c: '#c8a060', v: '#d8501e', l: '#ffb040' }, ciel: { a: '#6a94b4', b: '#3a5a78', c: '#efe4c0', v: '#f4f8ff', l: '#8ff0ff' },
+  jade: { a: '#43a478', b: '#24684a', c: '#ece6bc', v: '#a4ecc4', l: '#fff36a' }, vipere: { a: '#5a9a48', b: '#2e5c2a', c: '#dcd49a', v: '#b4d860', l: '#ffe14a' }, mer: { a: '#3a8e90', b: '#1e5458', c: '#d4ecdc', v: '#7ce0d0', l: '#f5e663' },
+  sang: { a: '#b8342c', b: '#6e1a1c', c: '#e8d8b0', v: '#2c1a20', l: '#ffcf4a' },
+  flamme: { a: '#d8481e', b: '#8e2614', c: '#ffc452', v: '#ff8a30', l: '#ffe890' },
 };
+
+const ECHINES = {
+  dragon: [[0.62, 1.72, 0], [0.34, 1.74, 0], [0.02, 1.50, 0], [-0.10, 1.12, 0.02], [0.18, 0.78, 0.16], [0.62, 0.62, 0.50], [0.52, 0.55, 1.02], [-0.18, 0.55, 1.18], [-0.86, 0.66, 0.78], [-1.08, 0.72, 0.02], [-0.78, 0.55, -0.76], [-0.08, 0.40, -1.08], [0.62, 0.40, -0.92], [1.06, 0.62, -0.50], [1.18, 0.98, -0.18]],
+  cobra: [[0.52, 1.72, 0], [0.26, 1.72, 0], [0.04, 1.46, 0], [-0.04, 1.06, 0], [0.06, 0.64, 0.02], [0.30, 0.26, 0.14], [0.52, 0.13, 0.52], [0.16, 0.12, 0.92], [-0.46, 0.12, 0.80], [-0.82, 0.12, 0.24], [-0.68, 0.12, -0.46], [-0.08, 0.12, -0.78], [0.52, 0.11, -0.60], [0.86, 0.10, -0.12], [1.18, 0.07, 0.10], [1.50, 0.05, -0.08]],
+};
+const NB_OS = 20;
 
 function bossMu(T) {
   const CACHE = {}, TAU2 = Math.PI * 2, M4 = new T.Matrix4(), QU = new T.Quaternion(), EU = new T.Euler(), PO = new T.Vector3(), EC = new T.Vector3();
@@ -15023,11 +15069,18 @@ function bossMu(T) {
       cone(x, y, z, r, h, coul, rx = 0, ry = 0, rz = 0, pans = 6) { return S.forme(new T.ConeGeometry(1, 1, pans), x, y, z, r, h, r, coul, rx, ry, rz); },
       cyl(x, y, z, r, h, coul, rx = 0, ry = 0, rz = 0, pans = 10, ht = 1) { return S.forme(new T.CylinderGeometry(ht, 1, 1, pans), x, y, z, r, h, r, coul, rx, ry, rz); },
       
-      tube(pts, pans, coul, dessous) {
-        const c1 = new T.Color(coul), c2 = new T.Color(dessous || coul), R = [];
+      
+      tube(pts, pans, coul, dessous, raye) {
+        const c1 = new T.Color(coul), c2 = new T.Color(dessous || coul), c3 = c1.clone().lerp(new T.Color(raye || coul), 0.45), R = [];
         pts.forEach((q, k) => { const q0 = pts[Math.max(0, k - 1)], q1 = pts[Math.min(pts.length - 1, k + 1)], d = new T.Vector3(q1[0] - q0[0], q1[1] - q0[1], q1[2] - q0[2]).normalize(), a = new T.Vector3(0.2, 0.97, 0.13).cross(d).normalize(), b = new T.Vector3().crossVectors(d, a);
           R.push(Array.from({ length: pans + 1 }, (_, j) => { const t = j / pans * TAU2, m = a.clone().multiplyScalar(Math.cos(t)).addScaledVector(b, Math.sin(t)); return [new T.Vector3(q[0], q[1], q[2]).addScaledVector(m, q[3]), m]; })); });
-        for (let k = 0; k < R.length - 1; k++) for (let j = 0; j < pans; j++) { const [a, b, d, e] = [R[k][j], R[k][j + 1], R[k + 1][j], R[k + 1][j + 1]], col = a[1].y < -0.35 ? c2 : c1; tri(a[0], b[0], d[0], col, [a[1], b[1], d[1]]); tri(b[0], e[0], d[0], col, [b[1], e[1], d[1]]); }
+        for (let k = 0; k < R.length - 1; k++) for (let j = 0; j < pans; j++) { const [a, b, d, e] = [R[k][j], R[k][j + 1], R[k + 1][j], R[k + 1][j + 1]], col = a[1].y < -0.35 ? c2 : k % 2 ? c3 : c1; tri(a[0], b[0], d[0], col, [a[1], b[1], d[1]]); tri(b[0], e[0], d[0], col, [b[1], e[1], d[1]]); }
+        return S;
+      },
+      
+      plume(pts, larg, coul, bout, lat) {
+        const c1 = new T.Color(coul), c2 = new T.Color(bout || coul), L = new T.Vector3(...lat).normalize(), R = pts.map((q, k) => { const u = k / (pts.length - 1), w = larg * Math.pow(Math.sin(Math.PI * Math.min(0.97, 0.12 + 0.88 * u)), 0.7) / 2, m = new T.Vector3(q[0], q[1], q[2]); return [m.clone().addScaledVector(L, -w), m.clone().addScaledVector(L, w)]; });
+        for (let k = 0; k < R.length - 1; k++) { const col = c1.clone().lerp(c2, k / Math.max(1, R.length - 2)), [a, b] = R[k], [d, e] = R[k + 1]; tri(a, b, d, col); tri(b, e, d, col); tri(a, d, b, col); tri(b, d, e, col); }
         return S;
       },
       fin() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.computeBoundingSphere(); g.userData.keep = true; return g; },
@@ -15140,10 +15193,133 @@ function bossMu(T) {
       return R;
     },
   };
+  
+  
+  F.dragon = (t, d) => {
+    const R = {}, P = (n, x, y, z) => (R[n] = [piece(), piece(), x, y, z]), L = d.long, N = 84, [q] = P('peau', 0, 0, 0), ray = (u) => 0.105 + 0.115 * Math.sin(Math.PI * Math.min(1, u * 1.35 + 0.12)) * (u < 0.65 ? 1 : 1) - 0.09 * Math.max(0, u - 0.62) / 0.38;
+    q.tube(Array.from({ length: N + 1 }, (_, k) => [-L * k / N, 0, 0, k === N ? 0.006 : Math.max(0.018, ray(k / N))]), 11, t.a, t.c, t.b);
+    for (let k = 1; k < 40; k++) { const u = k / 40, h = 0.10 + 0.12 * Math.sin(Math.PI * Math.min(1, u * 1.2)); q.plume([[-L * u, ray(u) * 0.8, 0], [-L * u - 0.05, ray(u) + h * 0.6, 0], [-L * u - 0.15, ray(u) + h, 0]], 0.13, t.v, t.l, [1, 0.3, 0]); }
+    for (let k = 0; k < 9; k++) { const u = 0.965 + k * 0.004, a = k / 9 * TAU2; q.plume([[-L * u, 0, 0], [-L * u - 0.16, Math.sin(a) * 0.12, Math.cos(a) * 0.12], [-L * u - 0.40, Math.sin(a) * 0.20 + 0.05, Math.cos(a) * 0.20]], 0.12, t.v, t.l, [0, Math.cos(a), -Math.sin(a)]); } 
+    for (const [u, k] of [[0.27, 1], [0.60, 0.86]]) for (const s of [-1, 1]) { 
+      const x = -L * u; q.tube([[x, 0.02, s * 0.14, 0.12 * k], [x - 0.06, -0.10, s * 0.34, 0.085 * k], [x + 0.12, -0.30, s * 0.42, 0.055 * k], [x + 0.20, -0.36, s * 0.42, 0.06 * k]], 7, t.a, t.b);
+      for (let i = 0; i < 4; i++) { const a = (i - 1.2) * 0.62; q.tube([[x + 0.20, -0.36, s * 0.42, 0.034], [x + 0.20 + Math.cos(a) * 0.10, -0.36, s * 0.42 + Math.sin(a) * 0.10, 0.026], [x + 0.20 + Math.cos(a) * 0.19, -0.46, s * 0.42 + Math.sin(a) * 0.18, 0.004]], 5, t.c); }
+      q.plume([[x - 0.06, -0.08, s * 0.36], [x - 0.22, -0.02, s * 0.44], [x - 0.38, 0.06, s * 0.46]], 0.12, t.v, t.l, [0, 1, 0.3 * s]);
+    }
+    const [c, l] = P('tete', 0, 0, 0);
+    c.roc(0.02, 0.03, 0, 0.22, 0.17, 0.19, t.a, 1, 0, 0, 0, 2).bloc(0.32, 0.02, 0, 0.42, 0.14, 0.23, t.a, 0.72, 0, 0, -0.05).bloc(0.32, 0.105, 0, 0.36, 0.05, 0.10, t.b, 0.8, 0, 0, -0.10).roc(0.51, 0.055, 0, 0.085, 0.075, 0.125, t.b, 2, 0, 0, 0, 2).bloc(0.33, -0.06, 0, 0.42, 0.035, 0.225, t.c, 0.95, 0, 0, -0.05);
+    for (const s of [-1, 1]) {
+      c.roc(0.56, 0.075, s * 0.065, 0.035, 0.03, 0.03, t.c, 3).bloc(0.20, 0.155, s * 0.125, 0.22, 0.05, 0.08, t.c, 0.8, 0.35 * s, 0, 0.18); l.roc(0.225, 0.105, s * 0.142, 0.055, 0.036, 0.03, t.l, 4, 0, 0, 0.2, 2); c.bloc(0.245, 0.105, s * 0.170, 0.014, 0.055, 0.012, '#180c08');
+      for (let i = 0; i < 4; i++) c.cone(0.24 + i * 0.085, -0.095 - (i === 3 ? 0.03 : 0), s * (0.105 - i * 0.008), 0.018, i === 3 ? 0.13 : 0.075, '#f4ead2', Math.PI);
+      
+      c.tube([[-0.02, 0.14, s * 0.09, 0.040], [-0.22, 0.32, s * 0.16, 0.034], [-0.46, 0.42, s * 0.20, 0.026], [-0.70, 0.56, s * 0.18, 0.005]], 7, t.c).tube([[-0.24, 0.33, s * 0.165, 0.026], [-0.26, 0.48, s * 0.24, 0.018], [-0.22, 0.60, s * 0.26, 0.004]], 5, t.c).tube([[-0.44, 0.41, s * 0.20, 0.020], [-0.52, 0.42, s * 0.32, 0.013], [-0.62, 0.48, s * 0.38, 0.003]], 5, t.c);
+      c.plume([[-0.02, 0.09, s * 0.17], [-0.12, 0.13, s * 0.28], [-0.26, 0.12, s * 0.36]], 0.11, t.a, t.c, [0.3, 1, 0]);
+      c.tube([[0.50, 0.0, s * 0.10, 0.018], [0.62, -0.06, s * 0.26, 0.014], [0.50, -0.16, s * 0.48, 0.010], [0.18, -0.10, s * 0.62, 0.006], [-0.10, 0.02, s * 0.66, 0.002]], 5, t.c);
+      for (let i = 0; i < 7; i++) { const a = -0.9 + i * 0.36; c.plume([[-0.04, Math.sin(a) * 0.12 + 0.02, s * 0.13], [-0.26, Math.sin(a) * 0.24 + 0.03, s * (0.22 + 0.06 * Math.cos(a))], [-0.50 - 0.06 * (i % 3), Math.sin(a) * 0.34 + 0.10, s * (0.20 + 0.05 * (i % 2))]], 0.15, t.v, t.l, [0.1, 1, 0.5 * s]); }
+    }
+    const [m, ml] = P('machoire', 0.10, -0.07, 0);
+    m.bloc(0.20, -0.035, 0, 0.42, 0.065, 0.19, t.a, 1.1, 0, 0, -0.02).bloc(0.20, -0.075, 0, 0.36, 0.03, 0.15, t.c, 1.2); ml.bloc(0.16, 0.005, 0, 0.30, 0.02, 0.12, t.l);
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) m.cone(0.16 + i * 0.075, 0.02 + (i === 3 ? 0.02 : 0), s * 0.08, 0.016, i === 3 ? 0.10 : 0.06, '#f4ead2');
+    for (let i = 0; i < 5; i++) m.plume([[0.30 - i * 0.05, -0.07, (i - 2) * 0.03], [0.24 - i * 0.06, -0.18, (i - 2) * 0.045], [0.12 - i * 0.07, -0.30 + Math.abs(i - 2) * 0.03, (i - 2) * 0.05]], 0.07, t.v, t.l, [1, 0.2, 0.4]);
+    return R;
+  };
+  
+  F.cobra = (t, d) => {
+    const R = {}, P = (n, x, y, z) => (R[n] = [piece(), piece(), x, y, z]), L = d.long, N = 76, [q] = P('peau', 0, 0, 0);
+    const ray = (u) => (0.10 + 0.085 * Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.10))) * (1 - 0.86 * Math.max(0, u - 0.62) / 0.38);
+    q.tube(Array.from({ length: N + 1 }, (_, k) => [-L * k / N, 0, 0, k === N ? 0.004 : ray(k / N)]), 11, t.a, t.c, t.b);
+    for (let k = 2; k < 34; k++) { const u = k / 36, x = -L * u; q.roc(x, ray(u) * 0.94, 0, 0.055, 0.03, 0.05, t.v, k, 0, 0, 0, 0); if (d.roi && k < 26) q.plume([[x, ray(u) * 0.9, 0], [x - 0.04, ray(u) + 0.08, 0], [x - 0.12, ray(u) + 0.14, 0]], 0.09, t.v, t.c, [1, 0.3, 0]); }
+    for (const s of [-1, 1]) { 
+      for (let i = 0; i < 9; i++) { const u = (0.35 + i) / 9, w = 0.40 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.16 + u * 0.86)), 0.8), x = -0.04 - u * 0.74; q.roc(x, 0.0, s * w * 0.52, 0.085, 0.030, w * 0.56, i % 2 ? t.a : t.b, 100, 0, 0, 0, 1).roc(x, -0.022, s * w * 0.42, 0.080, 0.028, w * 0.42, t.c, 100, 0, 0, 0, 1); }
+      q.roc(-0.36, 0.035, s * 0.20, 0.12, 0.022, 0.085, t.v, 101, 0, 0, 0, 1).roc(-0.35, 0.050, s * 0.20, 0.06, 0.020, 0.045, t.b, 102, 0, 0, 0, 1);
+    }
+    const [c, l] = P('tete', 0, 0, 0);
+    c.roc(0.05, 0.02, 0, 0.20, 0.105, 0.155, t.a, 1, 0, 0, 0, 2).bloc(0.26, 0.0, 0, 0.24, 0.10, 0.18, t.a, 0.72, 0, 0, -0.10).bloc(0.18, -0.055, 0, 0.36, 0.025, 0.20, t.c, 0.95).roc(0.04, 0.10, 0, 0.12, 0.03, 0.09, t.v, 5, 0, 0, 0, 1);
+    for (const s of [-1, 1]) { c.bloc(0.15, 0.085, s * 0.105, 0.17, 0.035, 0.07, t.b, 0.8, 0.4 * s, 0, -0.18); l.roc(0.175, 0.048, s * 0.118, 0.045, 0.032, 0.026, t.l, 4, 0, 0, 0, 2); c.bloc(0.190, 0.048, s * 0.143, 0.012, 0.05, 0.010, '#141008').cone(0.32, -0.12, s * 0.055, 0.014, 0.13, '#f8f0dc', Math.PI, 0, 0.1).roc(0.375, 0.02, s * 0.04, 0.014, 0.014, 0.012, '#141008', 6);
+      if (d.roi) c.tube([[-0.02, 0.08, s * 0.10, 0.030], [-0.16, 0.20, s * 0.16, 0.022], [-0.34, 0.24, s * 0.17, 0.004]], 6, t.c); }
+    const [m, ml] = P('machoire', 0.04, -0.06, 0);
+    m.bloc(0.14, -0.03, 0, 0.32, 0.045, 0.17, t.c, 1.05); ml.plume([[0.24, 0.0, 0], [0.38, 0.0, 0], [0.50, -0.03, 0.05]], 0.022, '#e03a4a', '#e03a4a', [0, 0, 1]).plume([[0.24, 0.0, 0], [0.38, 0.0, 0], [0.50, -0.03, -0.05]], 0.022, '#e03a4a', '#e03a4a', [0, 0, 1]);
+    return R;
+  };
+  
+  F.demon = (t) => {
+    const R = {}, P = (n, x, y, z) => (R[n] = [piece(), piece(), x, y, z]), [c, l] = P('corps', 0, 0, 0);
+    c.tube([[0, 0.66, 0, 0.24], [0.02, 0.84, 0, 0.27], [0.03, 1.04, 0, 0.29], [0.0, 1.28, 0, 0.40], [-0.06, 1.48, 0, 0.40], [-0.06, 1.62, 0, 0.24], [0.02, 1.70, 0, 0.13]], 12, t.a, t.b);
+    for (const s of [-1, 1]) { c.roc(0.24, 1.36, s * 0.19, 0.16, 0.15, 0.20, t.a, 1, 0, 0, -0.2, 2).roc(-0.06, 1.62, s * 0.32, 0.22, 0.13, 0.22, t.a, 2, 0.3 * s, 0, 0, 2); for (let i = 0; i < 3; i++) c.roc(0.26 - i * 0.012, 1.14 - i * 0.125, s * 0.085, 0.07, 0.062, 0.080, t.a, 3 + i, 0, 0, 0, 2); }
+    
+    l.bloc(0.385, 1.40, 0, 0.03, 0.26, 0.035, t.l, 0.3); for (const s of [-1, 1]) l.bloc(0.375, 1.46, s * 0.10, 0.03, 0.18, 0.028, t.l, 0.3, 0.9 * s).bloc(0.36, 1.32, s * 0.08, 0.03, 0.13, 0.024, t.l, 0.3, -0.8 * s);
+    c.cyl(0, 0.74, 0, 0.29, 0.10, t.c, 0, 0, 0, 12, 1.02).roc(0.30, 0.74, 0, 0.09, 0.10, 0.10, t.c, 8, 0, 0, 0, 2); for (const s of [-1, 1]) c.roc(0.375, 0.755, s * 0.038, 0.022, 0.028, 0.024, t.v, 9);
+    for (let i = 0; i < 11; i++) { const a = i / 11 * TAU2, h = 0.30 + 0.12 * hz(i, 2, 4, 1); c.plume([[Math.cos(a) * 0.27, 0.72, Math.sin(a) * 0.27], [Math.cos(a) * 0.33, 0.72 - h * 0.5, Math.sin(a) * 0.33], [Math.cos(a) * 0.34, 0.70 - h, Math.sin(a) * 0.34]], 0.21, i % 2 ? t.v : t.b, t.v, [-Math.sin(a), 0, Math.cos(a)]); }
+    
+    c.roc(0.10, 1.84, 0, 0.17, 0.18, 0.155, t.a, 10, 0, 0, 0, 2).bloc(0.19, 1.735, 0, 0.17, 0.12, 0.23, t.a, 1.05).roc(0.27, 1.82, 0, 0.045, 0.04, 0.05, t.b, 11).bloc(0.27, 1.755, 0, 0.03, 0.035, 0.17, t.v);
+    for (const s of [-1, 1]) {
+      c.bloc(0.235, 1.905, s * 0.075, 0.08, 0.045, 0.12, t.v, 0.9, 0.45 * s, 0, 0.1).cone(0.285, 1.785, s * 0.070, 0.020, 0.11, t.c, 0, 0, -0.1).cone(0.283, 1.775, s * 0.035, 0.013, 0.05, t.c); l.roc(0.243, 1.862, s * 0.072, 0.028, 0.022, 0.034, t.l, 12, 0, 0, 0, 1);
+      c.tube([[0.08, 1.95, s * 0.12, 0.062], [0.05, 2.02, s * 0.28, 0.054], [0.08, 2.17, s * 0.39, 0.038], [0.18, 2.32, s * 0.38, 0.005]], 7, t.c, t.c, t.b);
+      c.plume([[0.06, 1.85, s * 0.14], [0.03, 1.90, s * 0.24], [-0.03, 1.97, s * 0.33]], 0.09, t.a, t.b, [0.3, 1, 0]);
+    }
+    for (let i = 0; i < 15; i++) { const a = -1.5 + i / 14 * 3, g = 0.40 + 0.16 * hz(i, 7, 1, 2); c.plume([[0.0, 1.95 - Math.abs(a) * 0.06, Math.sin(a) * 0.13], [-0.18, 2.0 - Math.abs(a) * 0.12, Math.sin(a) * 0.24], [-0.24 - g * 0.3, 1.95 - g * 0.8 - Math.abs(a) * 0.06, Math.sin(a) * 0.30]], 0.13, t.v, i % 3 ? t.v : t.b, [0, 0.3, 1]); }
+    for (const s of [-1, 1]) {
+      const [a, al] = P(s < 0 ? 'brasG' : 'brasD', -0.04, 1.52, s * 0.42);
+      a.tube([[0, 0.02, 0, 0.16], [0.0, -0.16, s * 0.12, 0.165], [0.04, -0.40, s * 0.17, 0.115], [0.12, -0.56, s * 0.17, 0.150], [0.22, -0.82, s * 0.13, 0.095], [0.25, -0.90, s * 0.12, 0.085]], 10, t.a, t.b).roc(0.28, -0.98, s * 0.11, 0.12, 0.12, 0.13, t.a, 14, 0, 0, 0, 2).cyl(0.205, -0.80, s * 0.135, 0.125, 0.10, t.c, 0, 0, 0.35, 10);
+      for (let i = 0; i < 4; i++) a.tube([[0.30, -1.02, s * 0.11 + (i - 1.5) * 0.065, 0.040], [0.38, -1.12, s * 0.11 + (i - 1.5) * 0.085, 0.034], [0.38, -1.27, s * 0.11 + (i - 1.5) * 0.090, 0.004]], 6, i ? t.a : t.a, t.v, t.v);
+      for (let i = 0; i < 3; i++) a.cone(0.02 + i * 0.05, -0.50 - i * 0.12, s * (0.31 - i * 0.03), 0.035, 0.20 - i * 0.03, t.c, 1.3 * s); for (let i = 0; i < 3; i++) a.cone(-0.03 + (i - 1) * 0.10, 0.17, s * 0.06, 0.04, 0.18 - Math.abs(i - 1) * 0.05, t.c, 0.35 * s);
+      al.bloc(0.185, -0.55, s * 0.24, 0.03, 0.22, 0.04, t.l, 0.3, 0.2 * s, 0, 0.3);
+      const [j] = P(s < 0 ? 'jambeG' : 'jambeD', 0, 0.72, s * 0.17);
+      j.tube([[0, 0.02, 0, 0.17], [0.05, -0.18, s * 0.03, 0.165], [0.08, -0.34, s * 0.03, 0.105], [0.0, -0.48, s * 0.03, 0.115], [-0.03, -0.62, s * 0.03, 0.075]], 9, t.a, t.b).roc(0.05, -0.66, s * 0.03, 0.16, 0.065, 0.105, t.a, 16, 0, 0, 0, 2); for (let i = 0; i < 3; i++) j.cone(0.21, -0.685, s * 0.03 + (i - 1) * 0.065, 0.026, 0.12, t.c, 0, 0, -1.6);
+      j.cyl(-0.01, -0.54, s * 0.03, 0.115, 0.08, t.c, 0, 0, 0.1, 10);
+    }
+    return R;
+  };
+  
+  F.phenix = (t) => {
+    const R = {}, P = (n, x, y, z) => (R[n] = [piece(), piece(), x, y, z]), [c, l] = P('corps', 0, 0, 0);
+    c.tube([[-0.46, 1.10, 0, 0.05], [-0.28, 1.13, 0, 0.15], [0.0, 1.18, 0, 0.23], [0.22, 1.30, 0, 0.20], [0.34, 1.50, 0, 0.115], [0.36, 1.70, 0, 0.085], [0.44, 1.85, 0, 0.075], [0.54, 1.88, 0, 0.04]], 11, t.a, t.v, t.b);
+    c.roc(0.50, 1.90, 0, 0.115, 0.095, 0.09, t.a, 1, 0, 0, 0, 2).cone(0.66, 1.875, 0, 0.040, 0.17, t.c, 0, 0, -1.75, 6).cone(0.64, 1.835, 0, 0.026, 0.10, t.b, 0, 0, -1.9, 5);
+    for (const s of [-1, 1]) { l.roc(0.545, 1.915, s * 0.078, 0.026, 0.022, 0.016, t.l, 2, 0, 0, 0, 1); c.bloc(0.54, 1.945, s * 0.075, 0.09, 0.018, 0.03, t.c, 0.8, 0.3 * s, 0, -0.2);
+      c.tube([[0.02, 0.98, s * 0.10, 0.07], [0.06, 0.80, s * 0.12, 0.030], [0.0, 0.62, s * 0.12, 0.022]], 6, t.v, t.c); for (let i = 0; i < 4; i++) { const a = i < 3 ? (i - 1) * 0.6 : Math.PI; c.tube([[0.0, 0.62, s * 0.12, 0.022], [Math.cos(a) * 0.08, 0.56, s * 0.12 + Math.sin(a) * 0.08, 0.016], [Math.cos(a) * 0.12, 0.48, s * 0.12 + Math.sin(a) * 0.12, 0.003]], 4, t.c); } }
+    for (let i = 0; i < 5; i++) { const h = 0.30 + 0.06 * (i % 2); c.plume([[0.46 - i * 0.03, 1.96, (i - 2) * 0.02], [0.32 - i * 0.05, 2.06 + h * 0.3, (i - 2) * 0.05], [0.12 - i * 0.06, 2.02 + h * 0.6, (i - 2) * 0.08]], 0.07, t.v, t.l, [0.2, 1, 0]); }
+    for (let i = 0; i < 16; i++) { const a = i * 2.4, u = (i % 8) / 8; c.plume([[0.30 - u * 0.34, 1.52 - u * 0.36, Math.sin(a) * 0.12], [0.20 - u * 0.36, 1.44 - u * 0.36, Math.sin(a) * 0.20], [0.06 - u * 0.36, 1.32 - u * 0.34, Math.sin(a) * 0.22]], 0.11, i % 2 ? t.v : t.a, t.c, [0, Math.cos(a), 1]); }
+    for (const s of [-1, 1]) {
+      const [a, al] = P(s < 0 ? 'aileG' : 'aileD', 0.08, 1.32, s * 0.14);
+      a.tube([[0, 0, 0, 0.09], [0.10, 0.12, s * 0.34, 0.07], [0.02, 0.20, s * 0.72, 0.045], [-0.12, 0.22, s * 1.06, 0.012]], 7, t.a, t.v);
+      for (let i = 0; i < 13; i++) { const u = i / 12, z0 = s * (0.06 + u * 0.98), x0 = 0.06 - u * u * 0.18 + Math.sin(u * 3) * 0.05, y0 = 0.05 + Math.sin(u * 1.6) * 0.17, len = 0.62 + 0.42 * Math.sin(u * 2.4), e = s * (0.04 + u * u * 0.78), rang = [[len, t.a, t.c, 0.19, 0], [len * 0.66, t.v, t.c, 0.17, 0.025], [len * 0.36, t.b, t.v, 0.15, 0.05]];
+        for (const [g, c1, c2, w, dy] of rang) a.plume([[x0, y0 + dy, z0], [x0 - g * 0.5 * (1 - u * 0.45), y0 + dy - 0.03, z0 + e * g * 0.55], [x0 - g * (1 - u * 0.55), y0 + dy - 0.12, z0 + e * g]], w, c1, c2, [0.25 * u, 0.12, s]);
+        if (i % 2 === 0) al.plume([[x0 - len * 0.78 * (1 - u * 0.52), y0 - 0.085, z0 + e * len * 0.8], [x0 - len * 0.98 * (1 - u * 0.55), y0 - 0.12, z0 + e * len], [x0 - len * 1.14 * (1 - u * 0.55), y0 - 0.15, z0 + e * len * 1.12]], 0.09, t.l, t.l, [0.25 * u, 0.12, s]); }
+    }
+    const [k, kl] = P('queue', -0.40, 1.10, 0);
+    for (let i = 0; i < 7; i++) { const z = (i - 3) / 3, g = 1.25 - Math.abs(z) * 0.25, y = -0.30 + 0.18 * Math.abs(z); k.plume([[0, 0, z * 0.05], [-g * 0.35, 0.02, z * 0.20], [-g * 0.72, y * 0.5, z * 0.42], [-g, y, z * 0.62]], 0.17, i % 2 ? t.v : t.a, t.c, [0, 0.25, 1]); kl.roc(-g * 0.90, y * 0.80 + 0.012, z * 0.56, 0.085, 0.014, 0.055, t.l, 10, 0, 0, 0, 1); k.roc(-g * 0.90, y * 0.80 + 0.026, z * 0.56, 0.040, 0.012, 0.026, t.b, 11, 0, 0, 0, 1); }
+    return R;
+  };
+  
+  const COURBES = {};
+  function courbe(f) {
+    if (COURBES[f]) return COURBES[f];
+    const pts = ECHINES[f].map((q) => new T.Vector3(...q)), c = new T.CatmullRomCurve3(pts.map((q) => q.clone())), M = 72, ech = Array.from({ length: M + 1 }, () => new T.Vector3()), cum = new Float32Array(M + 1);
+    return (COURBES[f] = { pts, c, M, ech, cum, L: c.getLength() });
+  }
+  const BX = new T.Vector3(), BY = new T.Vector3(), BZ = new T.Vector3(), REF = new T.Vector3(), BM = new T.Matrix4();
+  
+  function poserOs(f, os, vague) {
+    const C = courbe(f), n = C.pts.length; for (let i = 0; i < n; i++) vague(i / (n - 1), C.pts[i], C.c.points[i]);
+    for (let i = 0; i <= C.M; i++) { C.c.getPoint(i / C.M, C.ech[i]); C.cum[i] = i ? C.cum[i - 1] + C.ech[i].distanceTo(C.ech[i - 1]) : 0; }
+    let j = 0; for (let k = 0; k < os.length; k++) {
+      const s = k / (os.length - 1) * C.cum[C.M]; while (j < C.M - 1 && C.cum[j + 1] < s) j++;
+      os[k].position.lerpVectors(C.ech[j], C.ech[j + 1], (s - C.cum[j]) / Math.max(1e-6, C.cum[j + 1] - C.cum[j]));
+      BX.subVectors(C.ech[Math.max(0, j - 1)], C.ech[Math.min(C.M, j + 2)]).normalize(); 
+      { const w = Math.max(0, Math.min(1, (k / (os.length - 1) - 0.26) / 0.10)); REF.set(-(1 - w), 0.6 + 0.4 * w, 0); } BZ.crossVectors(BX, REF); if (BZ.lengthSq() < 0.01) BZ.set(0, 0, 1); BZ.normalize(); BY.crossVectors(BZ, BX).normalize();
+      os[k].quaternion.setFromRotationMatrix(BM.makeBasis(BX, BY, BZ));
+    }
+  }
   function modele(id) {
     if (CACHE[id]) return CACHE[id];
-    const d = BOSS_MU[id], R = F[d.f](BOSS_TONS[d.t], d), o = { l: BOSS_TONS[d.t].l, p: {}, h: 0 };
-    for (const [n, [m, l, x, y, z]] of Object.entries(R)) { const g = m.fin(); g.computeBoundingBox(); if (n === 'corps') o.h = g.boundingBox.max.y; o.p[n] = { m: g, l: l.vide() ? null : l.fin(), x, y, z }; }
+    const d = BOSS_MU[id]; if (ECHINES[d.f]) d.long = courbe(d.f).L;
+    const R = F[d.f](BOSS_TONS[d.t], d), o = { l: BOSS_TONS[d.t].l, p: {}, h: 0 };
+    for (const [n, [m, l, x, y, z]] of Object.entries(R)) { const g = m.fin(); g.computeBoundingBox(); if (n === 'corps') o.h = g.boundingBox.max.y; if (d.base) o.h = d.base;
+      if (n === 'peau') { 
+        const a = g.attributes.position, si = new Uint8Array(a.count * 4), sw = new Float32Array(a.count * 4);
+        for (let i = 0; i < a.count; i++) { const s = Math.max(0, Math.min(NB_OS - 1.001, -a.getX(i) / d.long * (NB_OS - 1))), b = Math.floor(s); si[i * 4] = b; si[i * 4 + 1] = b + 1; sw[i * 4] = 1 - (s - b); sw[i * 4 + 1] = s - b; }
+        g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4));
+      }
+      o.p[n] = { m: g, l: l.vide() ? null : l.fin(), x, y, z }; }
     return (CACHE[id] = o);
   }
   
@@ -15154,7 +15330,11 @@ function bossMu(T) {
     const o = { root: new T.Group(), topM: d.haut / r, glow: mod.l, glowH: d.haut * 0.55 / r }, tout = new T.Group(), P = {}; o.root.add(tout); tout.scale.setScalar(k);
     const corps = o.body = new T.Group(); tout.add(corps);
     for (const [n, q] of Object.entries(mod.p)) {
-      const g = new T.Group(); g.position.set(q.x, q.y, q.z); (n.startsWith('jambe') || n.startsWith('tent') ? tout : corps).add(g); P[n] = g;
+      const g = new T.Group(); g.position.set(q.x, q.y, q.z); (n === 'machoire' ? P.tete : n.startsWith('jambe') || n.startsWith('tent') ? tout : corps).add(g); P[n] = g;
+      if (n === 'peau') {
+        const os = Array.from({ length: NB_OS }, (_, i) => { const b = new T.Bone(); b.position.x = -d.long * i / (NB_OS - 1); g.add(b); return b; }), pk = new T.SkinnedMesh(q.m, mat);
+        g.add(pk); pk.bind(new T.Skeleton(os, os.map((b) => new T.Matrix4().makeTranslation(-b.position.x, 0, 0))), new T.Matrix4()); pk.castShadow = true; pk.frustumCulled = false; o.os = os; continue;
+      }
       const m = new T.Mesh(q.m, mat); m.castShadow = true; m.receiveShadow = false; g.add(m); if (q.l) { const l = new T.Mesh(q.l, lum); l.castShadow = false; g.add(l); }
     }
     const bras = o.arms = [P.brasG, P.brasD].filter(Boolean), jambes = o.legs = [P.jambeG, P.jambeD].filter(Boolean); let ar = 0, tp = null;
@@ -15164,9 +15344,20 @@ function bossMu(T) {
       bras.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.z = ar * (d.f === 'chaos' ? 0.9 : 2.0) + (mv && !nu ? Math.sin(pas + (i ? 0 : Math.PI)) * 0.42 : souffle * 0.04); a.rotation.x = s * (0.05 + ar * 0.18) + (nu ? Math.sin(t * 1.3 + i * 2) * 0.1 : 0); });
       jambes.forEach((j, i) => { j.rotation.z = mv ? Math.sin(pas + (i ? Math.PI : 0)) * 0.5 : 0; });
       corps.position.y = nu ? 0 : mv ? Math.abs(Math.sin(pas)) * 0.05 : 0; corps.rotation.z = d.f === 'ancetre' ? souffle * 0.025 + ar * 0.12 : ar * 0.10 - (mv ? 0.05 : 0);
+      if (o.os) {
+        const dr = d.f === 'dragon', v = mv ? 5 : 1.7, am = (dr ? 0.10 : 0.05) * (mv ? 1.7 : 1);
+        poserOs(d.f, o.os, (u, a, b) => { const cou = Math.max(0, 1 - u * (dr ? 4 : 3.4)), on = Math.sin(t * v - u * 9) * am; b.set(a.x + ar * cou * (dr ? 0.55 : 0.62) + Math.sin(t * 0.9 - u * 5) * 0.04 * cou, a.y + (dr ? on * (1 - cou * 0.6) : cou * on * 0.5) - ar * cou * (dr ? 0.30 : 0.42), a.z + (dr ? Math.cos(t * v * 0.8 - u * 8) * am * 0.5 : Math.sin(t * v - u * 12) * am * (mv ? 1.6 : 0.5) * (1 - cou)) + Math.sin(t * 1.1) * 0.10 * cou); });
+        P.tete.position.copy(o.os[0].position); P.tete.rotation.set(Math.sin(t * 1.1) * 0.08, Math.sin(t * 0.8) * 0.10, -0.10 - ar * 0.12 + Math.sin(t * 1.7) * 0.03);
+        P.machoire.rotation.z = -(0.10 + 0.05 * Math.sin(t * 2.3) + ar * 0.62); corps.rotation.z = 0; corps.position.y = 0; 
+      }
+      if (d.f === 'phenix') {
+        const bat = t * (mv ? 7 : 4.2), b = Math.sin(bat) * 0.42 + 0.16 + ar * 0.55; P.aileG.rotation.set(b, 0, 0); P.aileD.rotation.set(-b, 0, 0); P.aileG.rotation.y = -ar * 0.35; P.aileD.rotation.y = ar * 0.35; P.aileG.scale.setScalar(1.35); P.aileD.scale.setScalar(1.35);
+        P.queue.rotation.set(0, Math.sin(t * 1.3) * 0.12, Math.sin(bat - 0.9) * 0.10 - ar * 0.25); corps.position.y = 0.28 - Math.sin(bat) * 0.07; corps.rotation.z = -ar * 0.32 - (mv ? 0.12 : 0);
+      }
       if (d.f === 'chaos') { corps.position.y = 0.16 + Math.sin(t * 1.6) * 0.07; P.anneau0.rotation.set(0.25, t * (0.7 + ar * 3), 0); P.anneau1.rotation.set(-0.45, -t * (0.5 + ar * 2), 0.2); [P.brasG1, P.brasD1].forEach((a, i) => { a.rotation.z = Math.sin(t * 1.1 + i * 2.2) * 0.2 - ar * 0.4; }); }
       if (d.f === 'kraken') { o.root.rotation.y = -(en && en.face || 0); corps.rotation.z = souffle * 0.03 - ar * 0.16; corps.scale.set(1 + souffle * 0.015, 1 - souffle * 0.02, 1 + souffle * 0.015); for (let i = 0; i < 8; i++) { const g = P['tent' + i], av = i === 0 || i === 7; g.rotation.y = Math.sin(t * (mv ? 4 : 1.6) + i * 1.3) * 0.16; g.rotation.z = av ? ar * 0.75 + Math.sin(t * 1.9 + i) * 0.08 : 0; } }
     };
+    if (o.os) o.anim(0, 0, 0, e); 
     return o;
   }
   return { construire, modele };
@@ -18371,7 +18562,9 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       const lieuSol = { ruines: [1.04, 0.98, 0.88], tour: [0.84, 0.82, 0.92], forge: [1.14, 0.9, 0.72], sanctuaire: [1.06, 1.04, 0.98], abysses_sang: [0.92, 0.7, 0.68], palais: [0.92, 0.94, 1.08], coeur: [0.76, 0.72, 0.86], arena: [1.02, 0.98, 0.9] };
       sh.uniforms.uLieu = { value: new T.Vector3(...(lieuSol[sc.dungeon || sc.id] || [0.98, 0.96, 0.92])) };
       sh.uniforms.uBiomeTint = uBiomeTint;
-      sh.uniforms.uMer = { value: sc.seaY ? 1 : 0 };
+      sh.uniforms.uMer = { value: sc.seaY ? 1 : 0 }; sh.uniforms.uTerre = { value: sc.type !== 'interior' && TERRES[sc.id || ''] ? TERRES[sc.id].mode : sc.type === 'boss' && sc.region && TERRES[sc.region.id] ? TERRES[sc.region.id].mode : 0 }; sh.uniforms.uTerreT = EAU_T;
+      sh.uniforms.tBruit = { value: bruitTerres(T) };
+      { const pr = presDe(sc) || {}; sh.uniforms.uPre = { value: new T.Vector4(...(pr.pre || [0, 0, 0, 0])) }; sh.uniforms.uFeuilles = { value: new T.Vector4(...(pr.feuilles || [0, 0, 0, 0])) }; sh.uniforms.uRocVase = { value: new T.Vector2(pr.roc || 0, pr.vase || 0) }; }
       
       sh.uniforms.uSnow = { value: sc.id === 'montagnes' ? 0.22 : 1 };
       
@@ -18384,7 +18577,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       
       
       
-      sh.fragmentShader = 'varying vec2 vGW; uniform sampler2D tGrass, tDirt, tSeche, tStone, tWood; uniform float uMode; uniform vec3 uBiomeTint, uLieu; uniform float uMer, uGrassGain, uSnow, uNuit;\n' + sh.fragmentShader.replace('#include <colorspace_fragment>',
+      sh.fragmentShader = 'varying vec2 vGW; uniform sampler2D tGrass, tDirt, tSeche, tStone, tWood; uniform float uMode; uniform vec3 uBiomeTint, uLieu; uniform float uMer, uGrassGain, uSnow, uNuit;\n' + TERRE_GLSL + PRES_GLSL + sh.fragmentShader.replace('#include <colorspace_fragment>',
         '#include <colorspace_fragment>\n { vec3 base = diffuseColor.rgb;\n'
         + ' vec2 g1 = vGW * 0.16; vec2 i1 = floor(g1); vec2 f1 = fract(g1); f1 = f1 * f1 * (3.0 - 2.0 * f1);\n'
         + ' float a00 = fract(sin(dot(i1, vec2(127.1, 311.7))) * 43758.5);\n'
@@ -18419,7 +18612,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         + '   dirt = mix(texture2D(tDirt, (vGW + warp) * 0.62).rgb, texture2D(tDirt, vGW * 0.2 + vec2(2.0, 5.0)).rgb, 0.4);\n'
         + '   vec3 grass = tex * mix(vec3(0.96, 1.04, 0.92), field, 0.30);\n'
         + '   grass = mix(grass, dirt, smoothstep(0.88, 0.98, n2) * 0.28);\n'
-        + '   grass *= uBiomeTint;\n'
+        + '   grass = pre(grass * uBiomeTint, vGW);\n' 
         + '   photo = grass;\n'
         + ' } else if (uMode < 1.5) {\n'
         + '   photo = mix(texture2D(tSeche, vGW * 0.4).rgb, texture2D(tSeche, vGW * 0.11 + vec2(2.0, 5.0)).rgb, 0.4);\n'
@@ -18436,7 +18629,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         + ' }\n'
         + ' float luma = dot(base, vec3(0.299, 0.587, 0.114));\n'
         + ' vec3 hue = base / max(luma, 0.05);\n'
-        + ' float teinte = uMode < 0.5 ? 0.62 : (uMode < 2.5 ? 0.4 : (uMode < 3.5 ? 0.16 : 0.0));\n'
+        + ' float teinte = uMode < 0.5 ? 0.62 * (1.0 - uPre.a) : (uMode < 2.5 ? 0.4 : (uMode < 3.5 ? 0.16 : 0.0));\n'
         + ' photo *= mix(vec3(1.0), hue, teinte);\n'
         
         + ' if (uMode < 3.5) photo *= clamp(0.72 + luma * 0.9, 0.5, 1.2);\n'
@@ -18452,7 +18645,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         + ' float sat = max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b));\n'
         + ' float snow = smoothstep(0.28, 0.55, luma) * smoothstep(0.16, 0.03, sat);\n'
         + ' photo = mix(photo, vec3(0.86, 0.90, 0.93), snow * 0.7 * uSnow);\n'
-        + ' if (uMode < 0.5) photo = mix(photo, vec3(photo.r * 0.92, min(photo.g * 1.12, 1.0), photo.b * 0.86), (1.0 - snow) * 0.22);\n'
+        + ' if (uMode < 0.5) photo = mix(photo, vec3(photo.r * 0.92, min(photo.g * 1.12, 1.0), photo.b * 0.86), (1.0 - snow) * 0.22 * (1.0 - uPre.a));\n'
         + ' float water = smoothstep(0.02, 0.18, base.b - max(base.r, base.g));\n'
         + ' if (uMode < 0.5) {\n'
         
@@ -18463,12 +18656,14 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         + '   photo = mix(photo, sentier * vec3(1.08, 0.96, 0.8), road * (1.0 - water));\n'
         + ' }\n'
         + ' if (uMode > 0.5) { float hh = dot(photo, vec3(0.299, 0.587, 0.114)); photo *= clamp(1.0 + (dFdx(hh) - dFdy(hh)) * 4.0, 0.9, 1.1); }\n'
+        
+        + ' if (uTerre > 1.5) { float ch = smoothstep(0.03, 0.14, base.r - base.g); photo = solAbysses(vGW); photo = mix(photo, vec3(0.34, 0.20, 0.27) * (0.8 + 0.4 * tn(vGW * 3.0)), ch * 0.8); } else if (uTerre > 0.5) photo = solDesert(vGW);\n'
         + ' photo *= mix(vec3(1.0), vec3(0.3, 0.34, 0.46), uNuit);\n'
         
         + '#ifdef TONE_MAPPING\n photo = sqrt(murimGrade(photo * photo));\n#endif\n'
         + ' if (uMer > 0.5 || water < 0.5) gl_FragColor = vec4(photo, 1.0); }');
     };
-    m.customProgramCacheKey = () => 'sol-cc0k-herbe3-nuit-etalon';
+    m.customProgramCacheKey = () => 'sol-cc0k-herbe3-nuit-etalon-terres-pres';
     groundMats.push(m);
     return m;
   }
@@ -19127,6 +19322,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   }
   
   
+  const TERRE_C = new T.Vector2(); 
   const EAU_T = { value: 0 }, EAU_CIEL = { value: new T.Color(1, 1, 1) }, EAU_SOL = { value: new T.Color(0, 0, 0) }; 
   const EAU_PILES = { pts: [], u: Array.from({ length: 8 }, () => new T.Vector2(1e6, 1e6)) };
   
@@ -19669,7 +19865,8 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   }
   
   function arbreVrai(region, kind, v, x, y, z, yaw, sDecor, haut) {
-    if (region === 'desert' || region === 'abysses') return false;
+    
+    if (region === 'desert' || region === 'abysses') kind = 'tree';
     const pin = kind === 'pine' || region === 'meishan' || region === 'montagnes' || region === 'longwan';
     return qingheArbre(region, pin ? 'pine' : 'tree', v, x, y, z, yaw, sDecor, haut);
   }
@@ -20164,6 +20361,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     domaine: ['#5f9c84', '#74ac94', '#8cbca4'], desert: ['#5c6234', '#6c7040', '#7c7e4c'],
     abysses: ['#3c2c50', '#4a3862', '#584474'], marecages: ['#2e4a34', '#3a583e', '#466648'],
   };
+  const BUISSON_MU = { qinghe: 'vert', longwan: 'saule', meishan: 'sombre', vallee: 'fauve', plaines: 'or', col: 'fauve', foret: 'sombre', desert: 'paille', montagnes: 'pin', marecages: 'vase', citadelle: 'sombre', abysses: 'violet', domaine: 'ivoire' };
   const BUISSON_C = {
     qinghe: '#335a28', longwan: '#46582a', meishan: '#33503c', vallee: '#3c6230', plaines: '#45602a', col: '#34483a', foret: '#22382a',
     desert: '#525a2a', montagnes: '#34503e', marecages: '#58703e', citadelle: '#33503e', abysses: '#5a3c72', domaine: '#6fa488',
@@ -20763,6 +20961,8 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
           
           
           const kb = 0.9 + d.v * 0.25;
+          
+          if (qinghePoser('mu_buisson/' + (BUISSON_MU[id] || 'vert'), X, hSol(d.x, d.y), Z, d.v * TAU * 3, 1.25 * kb * s)) break;
           paint = 'buisson';
           put('buisson', 't', shade(BUISSON_C[id] || '#2f5226', (d.v - 0.5) * 0.14), 0, 0, 0, kb, kb, kb);
           if (d.route && d.v > 0.62 && pal.mood !== 'corrompu') {
@@ -20794,6 +20994,8 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
             arbreVrai(id, 'tree', d.v, X, hSol(d.x, d.y) + 0.55 * k * s, Z, d.v * TAU, 1, (3.7 + (d.v * 5 % 1) * 1.1) * k * s);
             break;
           }
+          
+          if (qinghePoser('mu_' + (d.v < 0.5 ? 'mort' : 'tors') + '/' + (id === 'desert' ? 'sec' : id === 'abysses' ? 'noir' : 'gris'), X, hSol(d.x, d.y), Z, d.v * TAU * 3, (2.7 + (d.v * 7 % 1) * 1.3) * s)) break;
           paint = 'wood';
           const tc = id === 'desert' ? '#4a3a2c' : '#2a2420';
           put('taper', 't', tc, 0, 0.9, 0, 0.14, 1.8, 0.14);
@@ -22110,14 +22312,16 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
         put('hemi', 't', '#e6dcc8', 0, 0.04, 0, 0.14, 0.08, 0.1, 0.4, d.v, 0, false);
       } else if (d.type === 'snow') {
         
+      } else if (d.type === 'dune' && (id === 'desert' || (sc.region && sc.region.id === 'desert'))) {
+        paint = ''; 
       } else if (d.type === 'dune') {
         
         
         
         paint = '';
-        const sable = id === 'desert' ? '#d2b888' : (id === 'longwan' ? '#d0c090' : '#c4b080');
+        const sable = id === 'desert' ? '#d9ac74' : (id === 'longwan' ? '#d0c090' : '#c4b080');
         const a = (d.v || 0) * 6.2832;
-        put('hemi', 't', sable, 0, 0.0, 0, 1.45, 0.42, 0.78, 0, a, 0, false);
+        put('hemi', 't', sable, 0, 0.0, 0, 1.75, id === 'desert' ? 0.26 : 0.42, 0.95, 0, a, 0, false);
         put('hemi', 't', shade(sable, -0.06), 0.40, 0.0, -0.12, 0.88, 0.26, 0.50, 0, a + 0.9, 0, false);
       } else if (d.type === 'bones') {
         
@@ -22572,6 +22776,10 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       }
     }
   }
+  function teinteBrin(sc, c, k) {
+    const q = col(c).clone(), pr = presDe(sc); if (!pr) return q;
+    return q.lerp(new T.Color().setRGB(pr.pre[0] * k, pr.pre[1] * k, pr.pre[2] * k, T.SRGBColorSpace), pr.pre[3]);
+  }
   function buildGrassField(sc, root) {
     if (sc.type !== 'region' || !GRASS[sc.id]) return;
     const mobile = typeof isTouch !== 'undefined' && isTouch, capacity = mobile ? 1900 : 2700;
@@ -22592,7 +22800,8 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       
       
       
-      low: col(shade(sc.pal.g2, mont ? -0.2 : -0.14)).clone(), high: col(shade(sc.pal.g2, mont ? -0.04 : 0.06)).clone() };
+      
+      low: teinteBrin(sc, shade(sc.pal.g2, mont ? -0.2 : -0.14), 0.62), high: teinteBrin(sc, shade(sc.pal.g2, mont ? -0.04 : 0.06), 0.95) };
   }
   
   function herbeObstacle(sc, x, y) {
@@ -23325,6 +23534,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     const ground = new T.Mesh(new T.PlaneGeometry(gw, gh).rotateX(-Math.PI / 2), groundMaterial(sc, tex));
     ground.position.set(gw / 2, 0, gh / 2); ground.receiveShadow = true; ground.userData.ownGeo = true; ground.userData.ownMat = true; world.add(ground);
     if (thD) { ground.visible = false; world.add(salleDonjon(T, sc, M, EAU_T)); }
+    { const sm = semisTerre(T, sc, M, TERRE_C); if (sm) world.add(sm); } 
     if (themeSalle(sc)) { ground.visible = false; world.add(salleInterieure(T, sc, M, EAU_T)); }
     if (sc.yards) for (const yrd of sc.yards) {
       const disc = new T.CircleGeometry(1, 28); disc.rotateX(-Math.PI / 2);
@@ -31660,7 +31870,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     if (!R_CACHE.vignette) resizeCanvas();
     teleP.begin(); fxDecalP.begin(); beamP.begin(); pillarP.begin(); ghostP.begin(); parts.begin(); glows.begin(); elemPts.begin();
     
-    stepCamera(dt); const { tx, tz, gx, gz } = placeCamera(); prologueJoue();
+    stepCamera(dt); const { tx, tz, gx, gz } = placeCamera(); prologueJoue(); TERRE_C.set(gx, gz - 9);
     const cpu = R3.cpu || (R3.cpu = {});
     let tCpu = performance.now();
     updateGrassField(gx, gz); updateDallage(gx, gz); cpu.grass = performance.now() - tCpu;
@@ -32392,6 +32602,94 @@ function salleInterieure(T, sc, m, temps) {
   ajoute(geoDe(N), matiere(true), 'salle-sol'); ajoute(geoDe(S), matiere(false), 'salle-murs');
   return grp;
 }
+
+
+
+
+
+const TERRES = {
+  desert: { mode: 1, pierres: ['#8a6a4c', '#a88660', '#6c5a4e'], touffe: '#a08850', n: 900 },
+  abysses: { mode: 2, pierres: ['#3a3046', '#2c2436', '#4a3c58'], eclat: '#a060ff', n: 800 },
+};
+
+
+const TERRE_GLSL = 'uniform float uTerre, uTerreT; uniform sampler2D tBruit;\nfloat th(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nvec2 th2(vec2 p){ return vec2(th(p), th(p + 17.3)); }\n'
+  + 'float tn(vec2 p){ return texture2D(tBruit, p * 0.125).b; }\nvec2 tv(vec2 p){ vec2 q = texture2D(tBruit, p * 0.125).rg; return vec2(q.x * 0.5, q.y); }\n'
+  
+  + 'vec3 solDesert(vec2 p){ float g = tn(p * 0.045 + 3.0), m = tn(p * 0.16), c = tn(p * 0.09 + 11.0); vec2 q = p + vec2(tn(p * 0.22) * 3.2, tn(p * 0.17 + 5.0) * 2.6);\n'
+  + ' float a = q.y * 5.2 + q.x * 1.6, w = fwidth(a), net = 1.0 - smoothstep(0.7, 2.4, w); float r = sin(a) + 0.35 * sin(a * 2.0 + 0.9); float a2 = q.y * 0.62 + q.x * 0.24; float dune = sin(a2 + g * 4.0);\n'
+  + ' vec3 col = mix(vec3(0.69, 0.50, 0.32), vec3(0.86, 0.68, 0.46), smoothstep(0.2, 0.8, m * 0.6 + g * 0.5)); col *= 1.0 + 0.13 * dune + 0.10 * r * net * (0.4 + 0.6 * smoothstep(0.3, 0.6, m)); col *= 0.93 + 0.14 * tn(p * 23.0);\n'
+  + ' float cendre = smoothstep(0.56, 0.78, c + 0.12 * tn(p * 1.3)); col = mix(col, vec3(0.56, 0.45, 0.36) * (0.86 + 0.24 * tn(p * 5.0)), cendre * 0.6); return col; }\n'
+  
+  + 'vec3 solAbysses(vec2 p){ vec2 q = p + vec2(tn(p * 0.5), tn(p * 0.5 + 9.0)) * 1.1; vec2 v = tv(q * 0.30), v2 = tv(q * 1.05 + 4.0); float g = tn(p * 0.06 + 2.0), z = smoothstep(0.42, 0.70, tn(p * 0.075 + 21.0));\n'
+  + ' vec3 col = mix(vec3(0.17, 0.135, 0.20), vec3(0.27, 0.215, 0.29), v.y * 0.6 + g * 0.4); col *= 0.80 + 0.26 * tn(p * 2.4) + 0.18 * tn(p * 11.0); col *= 1.0 - 0.40 * smoothstep(0.045, 0.0, v2.x) * (1.0 - z * 0.5); col *= 1.0 - 0.72 * smoothstep(0.05, 0.0, v.x);\n'
+  + ' float ve = smoothstep(0.022, 0.0, v.x) * z, ha = smoothstep(0.20, 0.0, v.x) * z, po = 0.72 + 0.28 * sin(uTerreT * 0.9 + g * 14.0); return col + vec3(0.62, 0.26, 1.0) * ve * po + vec3(0.26, 0.08, 0.44) * ha * ha * po; }\n';
+
+let BRUIT_TERRES = null;
+
+function bruitTerres(T) {
+  if (BRUIT_TERRES) return BRUIT_TERRES;
+  const N = 256, C = 8, D = new Uint8Array(N * N * 4), h = (x, y, k) => { let n = Math.imul((x & 7) + 1, 374761393) ^ Math.imul((y & 7) + 1, 668265263) ^ Math.imul(k, 1274126177); n = Math.imul(n ^ (n >>> 13), 1103515245); n ^= n >>> 16; return (n >>> 0) / 4294967296; };
+  const px = new Float32Array(25), py = new Float32Array(25), li = (t) => t * t * (3 - 2 * t);
+  for (let cy = 0; cy < C; cy++) for (let cx = 0; cx < C; cx++) {
+    for (let k = 0; k < 25; k++) { const gx = k % 5 - 2, gy = (k / 5 | 0) - 2; px[k] = gx + 0.08 + 0.84 * h(cx + gx, cy + gy, 1); py[k] = gy + 0.08 + 0.84 * h(cx + gx, cy + gy, 2); }
+    const a = h(cx, cy, 3), b = h(cx + 1, cy, 3), c = h(cx, cy + 1, 3), d = h(cx + 1, cy + 1, 3), R = N / C;
+    for (let j = 0; j < R; j++) for (let i = 0; i < R; i++) {
+      const fx = (i + 0.5) / R, fy = (j + 0.5) / R; let m = 0, dm = 99;
+      for (let k = 0; k < 25; k++) { const q = (px[k] - fx) ** 2 + (py[k] - fy) ** 2; if (q < dm) { dm = q; m = k; } }
+      let e = 9; for (let k = 0; k < 25; k++) if (k !== m) { const ex = px[k] - px[m], ey = py[k] - py[m], l = Math.hypot(ex, ey); e = Math.min(e, ((px[k] + px[m]) / 2 - fx) * ex / l + ((py[k] + py[m]) / 2 - fy) * ey / l); }
+      const o = ((cy * R + j) * N + cx * R + i) * 4, u = li(fx), v = li(fy);
+      D[o] = Math.max(0, Math.min(255, e * 510)); D[o + 1] = 255 * h(cx + m % 5 - 2, cy + (m / 5 | 0) - 2, 4); D[o + 2] = 255 * ((a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v); D[o + 3] = 255;
+    }
+  }
+  const t = new T.DataTexture(D, N, N); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; t.name = 'bruit-terres'; t.userData.keep = true;
+  return (BRUIT_TERRES = t);
+}
+
+
+function semisTerre(T, sc, m, centre) {
+  const id = sc.type === 'boss' && sc.region ? sc.region.id : sc.id, t = TERRES[id]; if (!t || sc.type === 'interior' || sc.type === 'dungeon') return null;
+  let s = 20261225 + id.length * 7919; const rnd = () => { s = (s + 0x6d2b79f5) | 0; let q = Math.imul(s ^ (s >>> 15), 1 | s); q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q; return ((q ^ (q >>> 14)) >>> 0) / 4294967296; };
+  const L = 56, grp = new T.Group(), M4 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
+  const R = sc.bourg && sc.bourg.rect, zone = { value: R ? new T.Vector4(R.x0 / m, R.y0 / m, R.x1 / m, R.y1 / m) : new T.Vector4(1, 1, -1, -1) };
+  const pierre = new T.IcosahedronGeometry(1, 0), petit = t.eclat ? new T.ConeGeometry(0.5, 2, 4) : new T.ConeGeometry(0.16, 2, 3); petit.translate(0, 0.7, 0);
+  const lot = (nom, g, mat, n, f) => {
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uC = { value: centre }; sh.uniforms.uZ = zone;
+      sh.vertexShader = 'uniform vec2 uC; uniform vec4 uZ;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0); vec2 c0 = instanceMatrix[3].xz, c1 = mod(c0 - uC + ' + (L / 2).toFixed(1) + ', ' + L.toFixed(1) + ') - ' + (L / 2).toFixed(1) + ' + uC; mvPosition.xz += c1 - c0;\n if (c1.x > uZ.x && c1.x < uZ.z && c1.y > uZ.y && c1.y < uZ.w) mvPosition.y -= 9.0;\n mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;');
+    };
+    mat.customProgramCacheKey = () => 'semis-terre';
+    const o = new T.InstancedMesh(g, mat, n); let k = 0;
+    while (k < n) { const x = rnd() * L, z = rnd() * L; for (let j = 0, nj = 1 + Math.floor(rnd() * 4); j < nj && k < n; j++) { f(x + (rnd() - 0.5) * 1.3, z + (rnd() - 0.5) * 1.1); M4.compose(V, Q, S); o.setMatrixAt(k, M4); o.setColorAt(k, C); k++; } }
+    o.name = nom; o.frustumCulled = false; o.receiveShadow = o.castShadow = false; o.userData.ownGeo = o.userData.ownMat = true; grp.add(o);
+  };
+  lot('semis-pierres', pierre, new T.MeshLambertMaterial({ flatShading: true }), t.n, (x, z) => { const r = 0.04 + rnd() * rnd() * rnd() * 0.30; V.set(x, r * 0.25, z); S.set(r * (0.9 + rnd() * 0.6), r * 0.7, r); Q.setFromEuler(E.set(rnd() * 3, rnd() * 6, rnd() * 3)); C.set(t.pierres[Math.floor(rnd() * 3)]); });
+  lot('semis-menu', petit, t.eclat ? new T.MeshBasicMaterial() : new T.MeshLambertMaterial({ side: T.DoubleSide }), Math.round(t.n * 0.7), (x, z) => { const h = t.eclat ? 0.04 + rnd() * 0.09 : 0.06 + rnd() * 0.08; V.set(x, 0, z); S.set(t.eclat ? h * 0.5 : h, h * (1 + rnd() * 0.5), t.eclat ? h * 0.5 : h); Q.setFromEuler(E.set((rnd() - 0.5) * 1.1, rnd() * 6, (rnd() - 0.5) * 1.1)); C.set(t.eclat || t.touffe).multiplyScalar(0.55 + rnd() * 0.5); });
+  return grp;
+}
+
+
+
+
+const PRES = {
+  qinghe: { pre: [0.36, 0.47, 0.20, 0.25], feuilles: [0.96, 0.72, 0.76, 0.05] },
+  vallee: { pre: [0.49, 0.45, 0.20, 0.55], feuilles: [0.82, 0.32, 0.16, 0.26] },
+  plaines: { pre: [0.64, 0.55, 0.25, 0.68] },
+  longwan: { pre: [0.55, 0.55, 0.33, 0.50], roc: 0.12 },
+  meishan: { pre: [0.36, 0.46, 0.36, 0.60], roc: 0.40 },
+  col: { pre: [0.47, 0.45, 0.32, 0.78], roc: 0.62 },
+  montagnes: { pre: [0.42, 0.53, 0.44, 0.65], roc: 0.50 },
+  foret: { pre: [0.24, 0.34, 0.18, 0.50], feuilles: [0.50, 0.36, 0.18, 0.20] },
+  marecages: { pre: [0.34, 0.33, 0.17, 0.70], vase: 0.65 },
+};
+const PRES_GLSL = 'uniform vec4 uPre, uFeuilles; uniform vec2 uRocVase;\n'
+  + 'vec3 pre(vec3 g, vec2 p){ float lg = dot(g, vec3(0.299, 0.587, 0.114)) / 0.30; g = mix(g, uPre.rgb * lg, uPre.a);\n'
+  + ' if (uFeuilles.a > 0.0) { vec2 q = p * 2.3, c = floor(q), f = fract(q) - 0.5 - (th2(c) - 0.5) * 0.6; float h = th(c + 41.0), a = h * 40.0; vec2 r = vec2(f.x * cos(a) - f.y * sin(a), f.x * sin(a) + f.y * cos(a)); float z = smoothstep(0.25, 0.75, tn(p * 0.13 + 5.0));\n'
+  + '  g = mix(g, uFeuilles.rgb * (0.75 + 0.45 * th(c + 7.0)), step(1.0 - uFeuilles.a * 2.0 * z, h) * smoothstep(0.21, 0.15, length(r * vec2(1.0, 2.1)))); }\n'
+  + ' if (uRocVase.x + uRocVase.y > 0.0) { vec2 pw = p + vec2(tn(p * 0.45), tn(p.yx * 0.45 + 7.0)) * 3.4, pr = vec2(0.82 * p.x - 0.57 * p.y, 0.57 * p.x + 0.82 * p.y); float b = tn(pw * 0.21 + 13.0) * 0.6 + tn(pr * 0.9) * 0.26 + tn(pr.yx * 3.4) * 0.14;\n'
+  + '  float k = smoothstep(0.80 - uRocVase.x * 0.42, 0.84 - uRocVase.x * 0.36, b) * step(0.001, uRocVase.x); vec2 w = tv((p + vec2(tn(p * 0.7), tn(p * 0.7 + 9.0)) * 1.3) * vec2(0.34, 0.52)); vec3 ro = vec3(0.47, 0.46, 0.43) * (0.72 + 0.30 * w.y + 0.24 * tn(p * 2.1) + 0.16 * tn(p * 9.0)) * (1.0 - 0.45 * smoothstep(0.05, 0.0, w.x)); g = mix(g, ro, k * 0.9); g *= 1.0 - 0.30 * smoothstep(0.05, 0.0, abs(b - 0.82 + uRocVase.x * 0.39)) * step(0.001, uRocVase.x);\n'
+  + '  float v = smoothstep(0.78 - uRocVase.y * 0.42, 0.90 - uRocVase.y * 0.36, b) * step(0.001, uRocVase.y); g = mix(g, vec3(0.20, 0.165, 0.115) * (0.8 + 0.5 * tn(p * 6.0)), v * 0.85); }\n return g; }\n';
+function presDe(sc) { return (sc.type === 'interior' || sc.type === 'dungeon') ? null : PRES[sc.type === 'boss' && sc.region ? sc.region.id : sc.id] || null; }
 
 
 
