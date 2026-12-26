@@ -2477,7 +2477,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="6a146cea67df" aria-label="Identifiant de version">Version générée : 6a146cea67df</div>
+      <div class="meta" id="t-build" data-build="d55eea75a37b" aria-label="Identifiant de version">Version générée : d55eea75a37b</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -14586,6 +14586,143 @@ r.receiveShadow = false; r.renderOrder = 5;
 }
 return grp;
 }
+const EFFET_MAX = 40;
+function effetFormes(T) {
+const F = {};
+const geo = (pos, idx, uv) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); if (uv) g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+const nappe = (nu, nv, f) => {
+const p = [], uv = [], ix = [];
+for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { p.push(...f(i / nu, j / nv)); uv.push(i / nu, j / nv); }
+for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
+return geo(p, ix, uv);
+};
+const unir = (L) => {
+const p = [], n = [], uv = [], ix = [];
+for (const g of L) { const b = p.length / 3, P0 = g.attributes.position, N0 = g.attributes.normal, U = g.attributes.uv, I = g.index; for (let i = 0; i < P0.count; i++) { p.push(P0.getX(i), P0.getY(i), P0.getZ(i)); n.push(N0.getX(i), N0.getY(i), N0.getZ(i)); uv.push(U ? U.getX(i) : 0.5, U ? U.getY(i) : 0.5); } for (let i = 0; i < (I ? I.count : P0.count); i++) ix.push(b + (I ? I.getX(i) : i)); }
+const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); return g;
+};
+const oeuf = (sx, sy, sz, x, y, z, rz = 0) => new T.SphereGeometry(1, 12, 8).scale(sx, sy, sz).rotateZ(rz).translate(x, y, z);
+F.lame = nappe(28, 4, (u, v) => { const t = (u - 0.5) * 2.7, e = Math.pow(Math.cos((u - 0.5) * Math.PI), 0.75) * 0.42, r = 1 - v * e * 1.2; return [Math.cos(t) * r, Math.sin(v * Math.PI) * 0.05, Math.sin(t) * r]; });
+F.dome = new T.SphereGeometry(1, 28, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+F.sphere = new T.SphereGeometry(1, 20, 14);
+{ const langue = (h, r0, ox, oz, pen) => nappe(9, 9, (u, v) => { const a = u * Math.PI * 2, r = r0 * Math.pow(Math.sin(Math.PI * Math.pow(0.1 + v * 0.9, 0.62)), 1.1); return [Math.cos(a) * r + ox * (0.4 + v) + pen * v * v, v * h, Math.sin(a) * r + oz * (0.4 + v)]; });
+const L3 = [langue(1, 0.2, 0, 0, 0.12), langue(0.66, 0.15, 0.17, 0.08, 0.1), langue(0.56, 0.14, -0.14, 0.13, -0.12), langue(0.6, 0.13, -0.02, -0.19, -0.06)]; F.flamme = unir(L3); }
+{ const n = 6, p = [], uv = [], ix = [], R = [1, 0.8, 1.05, 0.75, 0.95, 0.85], pt = (i, h, r) => { const a = i / n * Math.PI * 2; return [Math.cos(a) * r * R[i % n], h, Math.sin(a) * r * R[i % n]]; }, som = [0.05, 1, -0.04];
+const tri = (a, b, c) => { const k = p.length / 3; p.push(...a, ...b, ...c); uv.push(0, a[1], 0, b[1], 0, c[1]); ix.push(k, k + 1, k + 2); };
+for (let i = 0; i < n; i++) { const a = pt(i, 0, 0.34), b = pt(i + 1, 0, 0.34), c = pt(i, 0.58 + (i % 3) * 0.07, 0.22), d = pt(i + 1, 0.58 + ((i + 1) % n % 3) * 0.07, 0.22); tri(a, c, b); tri(b, c, d); tri(c, som, d); }
+F.roc = geo(p, ix, uv); }
+F.spirale = nappe(60, 2, (u, v) => { const a = u * Math.PI * 5, r = 0.45 + 0.55 * u, h = u + (v - 0.5) * 0.16 * Math.sin(u * Math.PI); return [Math.cos(a) * r, h, Math.sin(a) * r]; });
+F.vrille = nappe(72, 2, (u, v) => { const a = u * Math.PI * 8 + (v - 0.5) * 0.5; return [u, Math.cos(a), Math.sin(a)]; });
+{ const Z = [0, 0.09, -0.07, 0.05, -0.11, 0.06, 0.12, -0.04, 0], Y = [0, -0.06, 0.08, -0.09, 0.03, 0.1, -0.05, 0.04, 0], L = 0.02, plan = (b, e, h0, h1, x0, z0) => [0, 1].map((q) => nappe(b, 1, (u, v) => { const i = Math.min(b, Math.round(u * b)) % 9, w = (v - 0.5) * 2 * L * e, o = 1 - Math.abs(u - 0.5) * 0.2; return [x0 * u + Z[i] * e * o + (q ? 0 : w), h0 + (h1 - h0) * u, z0 * u + Y[i] * e * o + (q ? w : 0)]; }));
+F.eclair = unir([...plan(8, 1, 1, 0, 0, 0), ...plan(4, 0.6, 0.62, 0.3, 0.26, 0.1), ...plan(4, 0.6, 0.42, 0.12, -0.2, -0.16)]); }
+F.petale = nappe(8, 6, (u, v) => { const w = Math.sin(Math.PI * Math.pow(u, 0.7)) * 0.3, c = (v - 0.5) * 2; return [u * 0.95, 0.55 * u * u + 0.16 * c * c * Math.sin(u * Math.PI), c * w]; });
+{ const lam = nappe(4, 1, (u, v) => { const a = u * Math.PI * 2, r = v < 0.5 ? 0 : 1; return [Math.cos(a) * 0.055 * r, v * 0.16, Math.sin(a) * 0.014 * r]; }), cor = nappe(4, 1, (u, v) => { const a = u * Math.PI * 2, r = 1 - v * 0.12; return [Math.cos(a) * 0.055 * r, 0.16 + v * 0.56, Math.sin(a) * 0.014 * r]; });
+F.epee = unir([lam, cor, new T.BoxGeometry(0.26, 0.035, 0.05).translate(0, 0.735, 0), new T.CylinderGeometry(0.018, 0.018, 0.2, 6).translate(0, 0.85, 0), oeuf(0.032, 0.032, 0.032, 0, 0.965, 0)]); }
+F.tube = new T.CylinderGeometry(1, 1, 1, 20, 6, true).rotateZ(-Math.PI / 2).translate(0.5, 0, 0);
+F.trait = unir([0, 1].map((q) => nappe(8, 1, (u, v) => { const w = (v - 0.5) * Math.sin(Math.PI * Math.pow(u, 1.6)); return [u, q ? 0 : w, q ? w : 0]; })));
+{ const doigt = (z, y, h, r, i) => { const g = new T.CapsuleGeometry(r, h, 3, 8).rotateX(i).translate(0, y + h / 2, z); return g; };
+F.paume = unir([oeuf(0.15, 0.34, 0.33, 0, 0, 0), oeuf(0.1, 0.16, 0.14, 0.09, -0.12, 0.17), oeuf(0.09, 0.1, 0.26, 0.08, 0.2, 0), doigt(-0.25, 0.24, 0.3, 0.068, -0.12), doigt(-0.085, 0.3, 0.38, 0.074, -0.03), doigt(0.085, 0.29, 0.35, 0.072, 0.05), doigt(0.24, 0.22, 0.25, 0.062, 0.16), new T.CapsuleGeometry(0.078, 0.24, 3, 8).rotateX(-0.95).translate(0.05, -0.02, -0.42).rotateX(0)]); }
+{ const L = [oeuf(0.3, 0.27, 0.32, -0.12, 0, 0)]; for (let i = 0; i < 4; i++) L.push(oeuf(0.12, 0.13, 0.085, 0.14, 0.1 - Math.abs(i - 1.3) * 0.02, -0.235 + i * 0.155), oeuf(0.11, 0.12, 0.08, 0.12, -0.1, -0.235 + i * 0.155)); L.push(oeuf(0.17, 0.07, 0.08, 0.1, -0.16, -0.24, 0.2), oeuf(0.26, 0.2, 0.21, -0.45, 0, 0)); F.poing = unir(L); }
+{ const cone = (r, h, x, y, z, rx, rz) => new T.ConeGeometry(r, h, 6).rotateX(rx || 0).rotateZ(rz || 0).translate(x, y, z), L = [oeuf(0.34, 0.26, 0.27, 0, 0.06, 0), oeuf(0.33, 0.12, 0.17, 0.4, 0.1, 0, 0.12), oeuf(0.3, 0.07, 0.14, 0.34, -0.16, 0, -0.32), oeuf(0.08, 0.07, 0.15, 0.68, 0.17, 0)];
+for (const s of [-1, 1]) L.push(oeuf(0.08, 0.08, 0.06, 0.16, 0.24, s * 0.17), cone(0.05, 0.62, -0.24, 0.46, s * 0.2, s * 0.35, 0.75), cone(0.035, 0.26, -0.18, 0.6, s * 0.3, s * 0.7, 0), cone(0.1, 0.5, -0.38, 0.05, s * 0.26, s * 0.5, 1.45), cone(0.08, 0.42, -0.36, -0.12, s * 0.2, s * 0.3, 1.75), cone(0.022, 0.14, 0.58, 0.0, s * 0.1, Math.PI, 0), cone(0.02, 0.1, 0.44, -0.1, s * 0.1, 0, 0));
+L.push(cone(0.09, 0.5, -0.36, 0.26, 0, 0, 1.2)); F.dragon = unir(L); F.anneau = unir([oeuf(0.4, 0.26, 0.26, 0, 0, 0), cone(0.1, 0.3, -0.06, 0.3, 0, 0, 0.6)]); }
+for (const k in F) { F[k].computeBoundingSphere(); F[k].userData.keep = true; }
+return F;
+}
+const EFFET_STYLE = { lame: 1, dome: 0, sphere: 0, flamme: 2, roc: 3, spirale: 5, vrille: 5, eclair: 5, petale: 4, epee: 4, tube: 6, trait: 5, paume: 4, poing: 4, dragon: 4, anneau: 4 };
+function effetMatiere(T) {
+return new T.ShaderMaterial({
+uniforms: { uT: { value: 0 } }, transparent: true, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, toneMapped: false,
+vertexShader: `attribute vec3 iA; attribute vec3 iB; attribute vec4 iP; varying vec3 vA; varying vec3 vB; varying vec4 vP; varying vec2 vU; varying vec3 vN; varying vec3 vV; varying vec3 vL; uniform float uT;
+void main() { vA = iA; vB = iB; vP = iP; vU = uv; vec3 p = position; float st = iP.w;
+ if (st > 1.5 && st < 2.5) { float q = p.y * p.y; p.x += sin(uT * 11.0 + iP.z * 7.0 + p.y * 5.0) * 0.16 * q; p.z += cos(uT * 9.0 + iP.z * 11.0 + p.y * 4.0) * 0.16 * q; }
+ vL = p; vec4 w = instanceMatrix * vec4(p, 1.0); w = modelMatrix * w; vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }`,
+fragmentShader: `varying vec3 vA; varying vec3 vB; varying vec4 vP; varying vec2 vU; varying vec3 vN; varying vec3 vV; varying vec3 vL; uniform float uT;
+float h1(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float br(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+ return mix(mix(mix(h1(i), h1(i + vec3(1,0,0)), f.x), mix(h1(i + vec3(0,1,0)), h1(i + vec3(1,1,0)), f.x), f.y), mix(mix(h1(i + vec3(0,0,1)), h1(i + vec3(1,0,1)), f.x), mix(h1(i + vec3(0,1,1)), h1(i + vec3(1,1,1)), f.x), f.y), f.z); }
+void main() { float al = vP.x, k = vP.y, st = vP.w; float nv = abs(dot(normalize(vN), normalize(vV))), bord = 1.0 - nv; vec3 c = vA; float a = al, op = 0.6;
+ if (st < 0.5) { float n = br(vL * 4.0 + vec3(0.0, -uT * 2.2, vP.z * 9.0)); a *= (0.05 + 0.95 * pow(bord, 2.1)) * (0.45 + 0.95 * n); a *= smoothstep(k * 1.5 - 0.72, k * 1.5 - 0.42, n); c = mix(vA, vB, clamp(pow(bord, 2.5) + n * 0.25, 0.0, 1.0)); }
+ else if (st < 1.5) { float n = br(vec3(vU.x * 14.0, vU.y * 2.5, vP.z * 9.0)); float t = 1.0 - vU.y; a *= pow(t, 1.15) * smoothstep(k * 2.4 + 0.02, k * 2.4 - 0.25, vU.x) * smoothstep(k * 1.75 - 0.95, k * 1.75 - 0.6, vU.x + (n - 0.5) * 0.35); c = mix(vA, vB, pow(t, 2.5)); c = mix(c, vec3(1.0), pow(t, 9.0) * 0.85); a *= 1.0 + 0.5 * n; op = 0.85; }
+ else if (st < 2.5) { float n = br(vec3(vL.x * 6.0, vL.y * 3.2 - uT * 5.5, vL.z * 6.0 + vP.z * 9.0)); float ch = 1.2 - vU.y * 1.05 - bord * 0.3 + (n - 0.5) * 0.9 - k * 0.6; a *= smoothstep(0.12, 0.3, ch); c = mix(vA * 0.7, vA, smoothstep(0.15, 0.5, ch)); c = mix(c, vB, smoothstep(0.34, 0.72, ch)); c = mix(c, vec3(1.0, 0.97, 0.8), smoothstep(0.82, 1.15, ch)); op = 0.6; }
+ else if (st < 3.5) { float l = 0.42 + 0.7 * max(dot(normalize(vN), normalize(vec3(-0.45, 0.75, 0.5))), 0.0); c = mix(vA, vB, smoothstep(0.35, 1.0, vU.y)) * l; op = 1.0; }
+ else if (st < 4.5) { float l = 0.5 + 0.55 * max(dot(normalize(vN), normalize(vec3(-0.3, 0.85, 0.45))), 0.0), n = br(vL * 6.0 + vec3(-uT * 1.5, 0.0, vP.z * 9.0)); a *= smoothstep(k * 1.6 - 0.85, k * 1.6 - 0.5, n); c = vA * l + vB * (pow(bord, 1.8) * 1.15 + smoothstep(0.7, 0.9, n) * 0.25); op = 0.88; }
+ else if (st < 5.5) { float t = 1.0 - abs(vU.y * 2.0 - 1.0); a *= smoothstep(0.0, 0.5, t) * smoothstep(k * 2.6 + 0.02, k * 2.6 - 0.3, vU.x) * smoothstep(k * 1.8 - 1.0, k * 1.8 - 0.55, vU.x); c = mix(vA, vB, smoothstep(0.35, 0.95, t)); op = 0.65; }
+ else { float n = br(vec3(vL.x * 9.0 - uT * 14.0, vL.y * 3.0, vL.z * 3.0 + vP.z)); float cc = pow(nv, 1.4); a *= cc * (0.6 + 0.7 * n) * smoothstep(1.0, 0.86, vU.y * 0.0 + vL.x) * smoothstep(k * 2.6 + 0.05, k * 2.6 - 0.1, vL.x); c = mix(vA, vB, cc * (0.5 + 0.7 * n)); op = 0.62; }
+ a = clamp(a, 0.0, 1.0); if (a < 0.012) discard; gl_FragColor = vec4(c, 1.0);
+ #include <colorspace_fragment>
+ gl_FragColor = vec4(gl_FragColor.rgb * a, a * op); }`,
+});
+}
+function effetAtelier(T, parent) {
+const mat = effetMatiere(T), matRoc = effetMatiere(T), F = effetFormes(T), L = {}; matRoc.depthWrite = true; matRoc.uniforms = mat.uniforms;
+const M4 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(0, 0, 0, 'YXZ'), V = new T.Vector3(), S = new T.Vector3();
+for (const k in F) {
+const g = F[k].clone(), im = new T.InstancedMesh(g, EFFET_STYLE[k] === 3 ? matRoc : mat, EFFET_MAX), at = (n, l) => { const a = new T.InstancedBufferAttribute(new Float32Array(EFFET_MAX * l), l).setUsage(T.DynamicDrawUsage); g.setAttribute(n, a); return a; };
+im.name = 'effet-' + k; im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.count = 0; im.visible = false; im.frustumCulled = false; im.castShadow = im.receiveShadow = false; im.renderOrder = EFFET_STYLE[k] === 3 ? 3 : 6;
+L[k] = { im, a: at('iA', 3), b: at('iB', 3), p: at('iP', 4), n: 0 }; parent.add(im);
+}
+return {
+lots: L, begin(t) { mat.uniforms.uT.value = t % 1000; for (const k in L) L[k].n = 0; },
+end() { for (const k in L) { const o = L[k]; o.im.count = o.n; o.im.visible = o.n > 0; if (o.n) o.im.instanceMatrix.needsUpdate = o.a.needsUpdate = o.b.needsUpdate = o.p.needsUpdate = true; } },
+pose(nom, x, y, z, r, s, c1, c2, al, k, gr) {
+const o = L[nom]; if (!o || o.n >= EFFET_MAX || al <= 0.01) return; const i = o.n++, t = s.length ? s : null;
+E.set(r[2] || 0, -(r[0] || 0), r[1] || 0); o.im.setMatrixAt(i, M4.compose(V.set(x, y, z), Q.setFromEuler(E), t ? S.set(t[0], t[1], t[2]) : S.set(s, s, s)));
+o.a.setXYZ(i, c1.r, c1.g, c1.b); o.b.setXYZ(i, c2.r, c2.g, c2.b); o.p.setXYZW(i, al, k || 0, gr || 0, EFFET_STYLE[nom]);
+},
+};
+}
+const EFFET_SCENES = (() => {
+const TAU2 = Math.PI * 2, pl = (a, b, k) => { const t = Math.min(1, Math.max(0, (k - a) / (b - a))); return t * t * (3 - 2 * t); }, vif = (k, p = 3) => 1 - Math.pow(1 - Math.min(1, k), p);
+const lotus = (e, x, h, z, R, n, ouv, c1, c2, al, k, t) => { for (let i = 0; i < n; i++) e.pose('petale', x, h, z, [i / n * TAU2 + t, 1.25 * (1 - ouv), 0], [R, R * (0.7 + 0.5 * (1 - ouv)), R], c1, c2, al, k, i); };
+const dragon = (e, o, avance, long, taille, amp, c1, c2, al, k, t, pas) => {
+const lat = (s) => Math.sin(s * 1.5 - t * 5) * amp * Math.min(1, s / 1.5), haut = (s) => 1.15 + Math.sin(s * 1.1 + 0.6) * amp * 0.55;
+for (let i = 0; i < 26; i += pas) {
+const s = avance - i * long / 26; if (s < 0.1) break; const d = 0.05, dl = lat(s + d) - lat(s), dh = haut(s + d) - haut(s), w = o.ang + Math.atan2(dl, d), tg = Math.atan2(dh, d) * 0.8, q = o.v(s, lat(s));
+if (!i) e.pose('dragon', q[0], haut(s), q[1], [w, tg, 0], taille * 1.45, c1, c2, al, k, 1); else { const g = taille * (1.02 - i / 34); e.pose('anneau', q[0], haut(s), q[1], [w, tg, 0], [g * 1.25 * pas, g, g], c1, c2, al * (1 - i / 40), k, i); }
+}
+};
+const pics = (e, x, z, ray, n, h, k, c1, c2, dec, h0) => { for (let i = 0; i < n; i++) { const a = i / n * TAU2 + ray, q = pl(0, 0.16, k - dec) * (1 - pl(0.72, 1, k)), g = h * (0.75 + (i * 7 % 5) * 0.12); if (q > 0.01) e.pose('roc', x + Math.cos(a) * ray, h0 - 0.05, z + Math.sin(a) * ray, [a, -0.32, 0], [g * 0.75, g * q, g * 0.75], c1, c2, 1, 0, i); } };
+const S = {
+croissant(e, o, k) { const r = 2.5 + 0.8 * vif(k * 1.6); e.pose('lame', o.X, o.h + 1.05, o.Z, [o.ang, 0.06, 0.34], r, o.c1, o.c2, 1, k, 1); e.pose('lame', o.X, o.h + 0.95, o.Z, [o.ang, 0, 0.2], r * 0.8, o.c1, o.c2, 0.55, Math.max(0, k - 0.1), 2); },
+tourbillon(e, o, k, t, pas) { const q = vif(k * 2); for (let i = 0; i < 4; i += pas) e.pose('lame', o.X, o.h + 0.55 + i * 0.36, o.Z, [o.ang - k * 9 + i * 1.8, 0, (i % 2 ? 1 : -1) * 0.12], (3 - i * 0.35) * q, o.c1, o.c2, 0.95, 0.24 + k * 0.72, i); e.pose('spirale', o.X, o.h + 0.05, o.Z, [-k * 11, 0, 0], [2.5 * q, 2.3, 2.5 * q], o.c1, o.c2, 0.7, k, 5); },
+millelames(e, o, k, t, pas) {
+for (let i = 0; i < 8; i += pas) {
+const a = i / 8 * TAU2 + 0.3, m = pl(0, 0.14, k - i * 0.012), d = 0.24 + i * 0.075, p = Math.min(1, Math.max(0, (k - d) / 0.09)), ox = o.X + Math.cos(a) * 1.5, oz = o.Z + Math.sin(a) * 1.5, vx = o.TX + Math.cos(a * 3) * 0.55, vz = o.TZ + Math.sin(a * 3) * 0.55, dx = vx - ox, dz = vz - oz, l = Math.hypot(dx, dz) || 1, inc = Math.atan2(l, 2.2) * pl(d - 0.12, d, k);
+const y = o.h + (2.5 + 0.12 * Math.sin(t * 6 + i)) * (1 - p) + 0.02 * p; if (m < 0.02) continue;
+e.pose('epee', ox + dx * p, y, oz + dz * p, [Math.atan2(dz, dx), inc * (1 - p * 0.55), 0], [2.1, 1.7 * m, 2.1], o.c1, o.c2, 1, pl(0.12, 0.5, k - d) * 0.95, i);
+if (p > 0 && k - d < 0.22) e.pose('dome', vx, o.h, vz, [0, 0, 0], 0.35 + (k - d) * 4, o.c1, o.c2, 0.8, (k - d) / 0.24, i);
+}
+},
+coupeceleste(e, o, k) { const s = vif(k * 1.15, 2) * 9.5, p = o.v(s, 0), g = 1.6 + 1.3 * vif(k * 3); e.pose('lame', p[0] - o.ca * g, o.h + 1.2, p[1] - o.sa * g, [o.ang, 0, Math.PI / 2 - 0.1], [g * 1.15, g, g * 1.15], o.c1, o.c2, 1 - pl(0.75, 1, k), 0.42, 1); for (let i = 1; i < 4; i++) { const q = o.v(Math.max(0, s - i * 1.1), 0); e.pose('lame', q[0] - o.ca * g, o.h + 1.2, q[1] - o.sa * g, [o.ang, 0, Math.PI / 2 - 0.1], g * (1 - i * 0.1), o.c1, o.c2, (0.42 - i * 0.11) * (1 - k), 0.45, i); } },
+chaos(e, o, k, t, pas) { const q = vif(k * 1.8); e.pose('sphere', o.X, o.h + 1, o.Z, [t * 2, 0, 0], 0.5 + 1.1 * Math.sin(Math.min(1, k * 1.2) * Math.PI), o.noir, o.c1, 1, k * 0.6, 3); e.pose('dome', o.X, o.h, o.Z, [t, 0, 0], 5 * q, o.c1, o.c2, 0.85, k, 4); for (let i = 0; i < 6; i += pas) e.pose('lame', o.X, o.h + 0.5 + i * 0.32, o.Z, [o.ang + k * 8 + i * 1.05, 0, (i % 2 ? 1 : -1) * 0.3], (2.2 + i * 0.55) * q, i % 2 ? o.c1 : o.c2, i % 2 ? o.c2 : o.blanc, 0.95, 0.22 + k * 0.75, i); e.pose('spirale', o.X, o.h, o.Z, [k * 14, 0, 0], [2 * q, 4.5, 2 * q], o.c1, o.c2, 0.9, k, 7); },
+cinqmontagnes(e, o, k) { for (let p = 0; p < 5; p++) { const a = o.ang + (p - 2) * 0.36, d = 2.7 + (p === 2 ? 0.5 : 0), q = pl(0, 0.2, k - Math.abs(p - 2) * 0.05) * (1 - pl(0.78, 1, k)), g = p === 2 ? 3 : 2.3 - Math.abs(p - 2) * 0.2; if (q > 0.01) { e.pose('roc', o.X + Math.cos(a) * d, o.h - 0.05, o.Z + Math.sin(a) * d, [a + p, 0, 0], [g * 1.15, g * q, g * 1.15], o.c1, o.c2, 1, 0, p); e.pose('roc', o.X + Math.cos(a + 0.13) * (d - 0.5), o.h - 0.05, o.Z + Math.sin(a + 0.13) * (d - 0.5), [a, 0, 0], [g * 0.5, g * 0.45 * q, g * 0.5], o.c1, o.c2, 1, 0, p); } } e.pose('lame', o.X, o.h + 0.8, o.Z, [o.ang, 0, 0], 4.1, o.c1, o.c2, 0.9, k, 1); },
+paume(e, o, k) { const p = o.v(0.7, 0); e.pose('dome', p[0], o.h + 1.05, p[1], [o.ang, -Math.PI / 2, 0], 0.4 + 0.9 * vif(k * 1.5), o.c1, o.c2, 0.9, k, 1); },
+explosion(e, o, k, t, pas) { const q = vif(k * 1.7); e.pose('dome', o.X, o.h, o.Z, [0, 0, 0], 4 * q, o.c1, o.c2, 0.95, k, 1); for (let i = 0; i < 14; i += pas) { const a = i / 14 * TAU2, r = (1 + 2.7 * q) * (i % 2 ? 1 : 0.68), g = (i % 2 ? 1.5 : 2.3) * Math.sin(Math.min(1, 0.12 + k * 1.05) * Math.PI); e.pose('flamme', o.X + Math.cos(a) * r, o.h - 0.05, o.Z + Math.sin(a) * r, [a, -0.45, 0], [g * 1.15, g * 1.3, g * 1.15], o.c1, o.c2, 1, k * 0.8, i); } },
+tempete(e, o, k, t, pas) { for (let i = 0; i < 6; i += pas) { const n = Math.floor(t * 7 + i * 0.5), a = (n * 2.4 + i * 1.05) % TAU2, r = 0.6 + (n * 1.7 + i * 0.9) % 3.6, u = (t * 7 + i * 0.5) % 1, x = o.TX + Math.cos(a) * r, z = o.TZ + Math.sin(a) * r; e.pose('eclair', x, o.h, z, [n * 1.3, 0, 0], [3, 5.2, 3], o.c1, o.blanc, (1 - u) * 1.1, 0.42, i); if (u < 0.6) e.pose('dome', x, o.h, z, [0, 0, 0], 0.25 + u * 1.2, o.c1, o.blanc, 0.9, u, i); } const v = pl(0, 0.08, k) * (1 - pl(0.9, 1, k)); e.pose('spirale', o.TX, o.h, o.TZ, [t * 3, 0, 0], [4.3, 3.2, 4.3], o.c1, o.c2, 0.4 * v, 0.45, 9); e.pose('spirale', o.TX, o.h + 0.4, o.TZ, [t * 2.2 + 2, 0, 0], [3.2, 3.6, 3.2], o.c2, o.blanc, 0.3 * v, 0.45, 8); },
+rayon(e, o, k, t) { const p = o.v(0.7, 0), al = 1 - pl(0.6, 1, k), g = 0.35 + 0.35 * vif(k * 4) - 0.25 * k; e.pose('sphere', p[0], o.h + 1.1, p[1], [t * 3, 0, 0], 0.75 + 0.12 * Math.sin(t * 30), o.c1, o.blanc, al, 0, 1); e.pose('tube', p[0], o.h + 1.1, p[1], [o.ang, 0, 0], [14.3, g * 1.5, g * 1.5], o.c1, o.c2, 0.75 * al, Math.min(1, k * 4), 1); e.pose('tube', p[0], o.h + 1.1, p[1], [o.ang, 0, 0], [14.3, g * 0.6, g * 0.6], o.c2, o.blanc, al, Math.min(1, k * 4), 2); for (const s of [0, 1]) e.pose('vrille', p[0], o.h + 1.1, p[1], [o.ang, 0, t * 9 + s * Math.PI], [14.3, g * 1.9, g * 1.9], o.c1, o.c2, 0.85 * al, 0.42, s); },
+jugement(e, o, k, t, pas) { const c = Math.min(1, 0.35 + k / 0.09) ** 2, y = 9 * (1 - c), q = Math.max(0, k - 0.05) / 0.95;
+e.pose('epee', o.TX, o.h + y - 0.5, o.TZ, [o.ang + 0.5, 0.06, 0], [8.5, 7, 8.5], o.c1, o.c2, 1, pl(0.68, 1, k) * 0.95, 1); if (q > 0) { e.pose('dome', o.TX, o.h, o.TZ, [0, 0, 0], 6.8 * vif(q * 1.8), o.c1, o.c2, 1, q, 2); pics(e, o.TX, o.TZ, 1.5, 7, 1.3, q, o.roche, o.c2, 0, o.h); e.pose('spirale', o.TX, o.h, o.TZ, [t * 5, 0, 0], [2.4, 6, 2.4], o.c1, o.c2, 0.9, q, 3); } for (let i = 0; i < 6; i += pas) { const a = i / 6 * TAU2 + 0.4, d = 0.14 + i * 0.04, p = pl(d, d + 0.1, k); if (k > d - 0.1) e.pose('epee', o.TX + Math.cos(a) * 4.6, o.h + 7 * (1 - p) - 0.25, o.TZ + Math.sin(a) * 4.6, [a, 0, 0], [3.4, 2.6, 3.4], o.c1, o.c2, 0.95, pl(0.7, 1, k) * 0.95, i); } },
+liane(e, o, k, t, pas) { const al = 1 - pl(0.75, 1, k), p = o.v(0.5, 0), l = 6.5; for (let s = 0; s < 3; s++) e.pose('vrille', p[0], o.h + 0.75, p[1], [o.ang, 0, s * 2.1 + t * 1.5], [l, 0.3 + s * 0.1, 0.3 + s * 0.1], o.c1, o.c2, al, Math.min(0.42, k * 1.4), s); for (let i = 0; i < 12; i += pas) { const s = 0.4 + i * 0.5, q = pl(0, 0.15, k - i * 0.025) * al, w = i % 2 ? 1 : -1, v = o.v(s, w * 0.22); if (q > 0.02) e.pose('petale', v[0], o.h + 0.8 + (i % 3) * 0.12, v[1], [o.ang + w * 1.1, 0.35, 0], 0.7 * q, o.c1, o.c2, 1, 0, i); } for (let i = 0; i < 5; i++) { const a = i / 5 * TAU2, q = pl(0.12, 0.35, k) * al; e.pose('roc', o.TX + Math.cos(a) * 0.75, o.h, o.TZ + Math.sin(a) * 0.75, [a, 0.38, 0], [0.5, 1.7 * q, 0.5], o.c1, o.c2, 1, 0, i); } },
+souffledragon(e, o, k, t, pas) { const s = 0.6 + vif(k * 1.35, 2) * 8; dragon(e, o, s, 7.5, 0.95, 0.75, o.c1, o.c2, 1 - pl(0.82, 1, k), pl(0.6, 1, k) * 0.9, t, pas); for (let i = 0; i < 16; i += pas) { const d = 0.8 + i * 0.48; if (d > s) break; const u = Math.min(1, (s - d) / 6), w = Math.sin(i * 2.4) * (0.35 + d * 0.13), v = o.v(d, w), g = (1.1 + (i % 3) * 0.3) * Math.sin(Math.PI * Math.min(1, 0.15 + u * 0.7 + k * 0.2)); e.pose('flamme', v[0], o.h, v[1], [o.ang, -0.7, 0], [g, g * 1.25, g], o.c1, o.c2, 1, Math.max(u * 0.6, k * 0.7), i); } },
+tremblement(e, o, k) { pics(e, o.X, o.Z, 1.4, 7, 1, k, o.c1, o.c2, 0, o.h); pics(e, o.X, o.Z, 2.7, 11, 1.35, k, o.c1, o.c2, 0.09, o.h); pics(e, o.X, o.Z, 4.1, 16, 1.7, k, o.c1, o.c2, 0.18, o.h); e.pose('dome', o.X, o.h, o.Z, [0, 0, 0], [5 * vif(k * 2), 1.5, 5 * vif(k * 2)], o.c1, o.c2, 0.7, k, 1); },
+dragonfist(e, o, k, t, pas) { dragon(e, o, 1 + vif(k * 1.7) * 6, 6, 0.9, 0.42, o.c1, o.c2, 1 - pl(0.78, 1, k), pl(0.5, 1, k) * 0.9, t * 1.6, pas); const p = o.v(6.6, 0); if (k > 0.35) e.pose('dome', p[0], o.h + 1, p[1], [o.ang, -Math.PI / 2, 0], 1.9 * vif((k - 0.35) * 2.4), o.c1, o.c2, 1, (k - 0.35) / 0.65, 2); },
+poingfer(e, o, k) { const p = o.v(0.7 + 1.35 * vif(k * 2.2), 0), q = o.v(2.1, 0); e.pose('poing', p[0], o.h + 1.1, p[1], [o.ang, 0, 0], 1.05 + 0.35 * vif(k * 2), o.c1, o.c2, 1, pl(0.4, 1, k), 1); if (k > 0.16) { const u = (k - 0.16) / 0.84; e.pose('dome', q[0], o.h + 1.1, q[1], [o.ang, -Math.PI / 2, 0], [1.3 * vif(u * 1.8), 0.7, 1.3 * vif(u * 1.8)], o.c1, o.blanc, 1, u, 2); } },
+tigre(e, o, k) { const p = o.v(0.6 + 1.1 * vif(k * 2.2), 0); e.pose('paume', p[0], o.h + 1.15, p[1], [o.ang, 0.12, 0], 1.7, o.c1, o.c2, 0.95, pl(0.32, 0.9, k), 1); for (let i = 0; i < 4; i++) { const g = o.v(0.55, (i - 1.5) * 0.52); if (k > 0.1) e.pose('lame', g[0], o.h + 1.15, g[1], [o.ang, 0, Math.PI / 2 + (i - 1.5) * 0.09], [2.3, 1, 1.45], o.c1, o.blanc, 1, Math.min(1, (k - 0.1) * 1.1), i); } },
+pasombre(e, o, k, t, pas) { const p = o.v(-0.3, 0); for (let i = 0; i < 6; i += pas) { const q = o.v(-0.4, (i - 2.5) * 0.22); e.pose('trait', q[0], o.h + 0.35 + (i * 5 % 6) * 0.26, q[1], [o.ang, 0, 0], [o.L + 0.8, 0.26, 0.26], o.noir, o.c1, 0.95, k, i); } const f = o.v(o.L, 0); if (k > 0.25) e.pose('lame', f[0] - o.ca, o.h + 1, f[1] - o.sa, [o.ang, 0, 0.7], 2.2, o.c1, o.c2, 1, (k - 0.25) / 0.75, 2); e.pose('sphere', p[0], o.h + 0.9, p[1], [0, 0, 0], [0.55, 0.95, 0.55], o.noir, o.c1, 0.9, 0.2 + k * 0.8, 3); },
+spectrale(e, o, k) { for (const s of [-1, 1]) e.pose('lame', o.TX - o.ca * 1.5, o.h + 1.05, o.TZ - o.sa * 1.5, [o.ang, 0, s * 0.85], 2.5, o.c1, o.c2, 1, Math.min(1, Math.max(0, k - (s > 0 ? 0.12 : 0)) * 1.12), s + 2); e.pose('sphere', o.TX, o.h + 1, o.TZ, [0, 0, 0], 0.5 + k * 1.1, o.noir, o.c1, 0.7, k, 4); },
+danse(e, o, k) { for (let i = 0; i < 5; i++) { const u = (k - i * 0.15) / 0.42; if (u <= 0 || u >= 1) continue; const a = o.ang + i * 2.513, x = o.TX - Math.cos(a) * 1.9, z = o.TZ - Math.sin(a) * 1.9; e.pose('lame', x, o.h + 1, z, [a, 0, (i % 2 ? 1 : -1) * (0.4 + i * 0.12)], 2.6, o.c1, o.c2, 1, u, i); e.pose('trait', o.TX - Math.cos(a) * 2.6, o.h + 0.9, o.TZ - Math.sin(a) * 2.6, [a, 0, 0], [5, 0.5, 0.5], o.noir, o.c1, 1, u, i); } },
+souffle(e, o, k, t, pas) { e.pose('spirale', o.X, o.h, o.Z, [-k * 7, 0, 0], [1.1, 2.4, 1.1], o.c1, o.c2, 0.95, k, 1); e.pose('sphere', o.X, o.h + 1, o.Z, [0, 0, 0], [0.9, 1.3, 0.9], o.c1, o.c2, 0.6, k, 2); for (let i = 0; i < 7; i += pas) { const a = i * 2.4 + k * 3, r = 0.8 + (i % 3) * 0.2; e.pose('petale', o.X + Math.cos(a) * r, o.h + 0.2 + ((i * 0.37 + k * 1.4) % 1.6) * 1.3, o.Z + Math.sin(a) * r, [a * 2, 0.4, a], 0.42, o.c1, o.c2, Math.sin(k * Math.PI), 0, i); } },
+lotus(e, o, k, t) { const u = pl(0, 0.35, k); lotus(e, o.X, o.h + 0.04, o.Z, 2.1, 10, u, o.c1, o.c2, 1, pl(0.62, 1, k) * 0.95, k * 0.6); lotus(e, o.X, o.h + 0.06, o.Z, 1.45, 8, u * 0.66, o.c1, o.blanc, 1, pl(0.66, 1, k) * 0.95, 0.3 - k * 0.6); e.pose('spirale', o.X, o.h, o.Z, [-t * 3, 0, 0], [0.9, 2.6, 0.9], o.vert, o.blanc, 0.8, k, 3); },
+bouclier(e, o, k, t) { e.pose('sphere', o.X, o.h + 0.95, o.Z, [t, 0, 0], [1.3 * vif(k * 3), 1.45 * vif(k * 3), 1.3 * vif(k * 3)], o.c1, o.c2, 1, k * 0.9, 1); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU2 + k * 1.6; e.pose('petale', o.X + Math.cos(a) * 1.25, o.h + 0.15, o.Z + Math.sin(a) * 1.25, [a, 1.15, 0], 1.5 * pl(0, 0.25, k), o.c1, o.c2, 0.9, pl(0.55, 1, k), i); } },
+peaufer(e, o, k) { const q = pl(0, 0.3, k); for (let i = 0; i < 12; i++) { const r = i % 3, a = i / 12 * TAU2 + r * 0.5, d = 2.3 - 1.55 * q; e.pose('petale', o.X + Math.cos(a) * d, o.h + 0.25 + r * 0.5, o.Z + Math.sin(a) * d, [a, 1.35, 0], [0.75, 0.9, 1.1], o.c1, o.c2, 1, pl(0.55, 1, k), i); } if (k > 0.28) e.pose('sphere', o.X, o.h + 0.95, o.Z, [0, 0, 0], [0.8 + k * 0.7, 1.2 + k * 0.5, 0.8 + k * 0.7], o.c1, o.blanc, 1, (k - 0.28) / 0.72, 2); },
+conquerant(e, o, k, t, pas) { for (let i = 0; i < 12; i += pas) { const a = i / 12 * TAU2, g = 1.9 * Math.sin(Math.PI * Math.min(1, 0.1 + k * 0.95)) * (i % 2 ? 0.7 : 1); e.pose('flamme', o.X + Math.cos(a) * 1.15, o.h - 0.03, o.Z + Math.sin(a) * 1.15, [a, -0.15, 0], [g * 0.8, g, g * 0.8], o.c1, o.c2, 1, k * 0.7, i); } e.pose('spirale', o.X, o.h, o.Z, [t * 6, 0, 0], [1.2, 3, 1.2], o.c1, o.c2, 0.9, k, 3); e.pose('dome', o.X, o.h, o.Z, [0, 0, 0], 2.4 * vif(k * 2), o.c1, o.c2, 0.8, k, 4); },
+ult(e, o, k, t) { const u = pl(0, 0.3, k); lotus(e, o.X, o.h + 0.05, o.Z, 4.6, 12, u, o.c1, o.c2, 1, pl(0.6, 1, k) * 0.95, k * 0.5); lotus(e, o.X, o.h + 0.08, o.Z, 3, 10, u * 0.72, o.c1, o.blanc, 1, pl(0.65, 1, k) * 0.95, 0.3 - k * 0.5); e.pose('dome', o.X, o.h, o.Z, [0, 0, 0], 5.4 * vif(k * 1.5), o.c1, o.c2, 0.85, k, 2); e.pose('spirale', o.X, o.h, o.Z, [t * 5, 0, 0], [1.8, 5, 1.8], o.c1, o.blanc, 0.9, k, 3); },
+};
+S.serment_juste = S.bouclier; S.sceau_azur = S.croissant; S.pas_brume = S.pas_lotus = S.pasombre; S.clou_devorant = S.spectrale;
+S.griffe_brulante = S.explosion; S.paume_nuage = S.tigre;
+return S;
+})();
 function atelierEtoffe(T) {
 const P = [], C = [], V = [], I = [], c = new T.Color(), tons = new Map(), ton = (h) => { let t = tons.get(h); if (!t) { c.set(h); t = [c.r, c.g, c.b]; tons.set(h, t); } return t; };
 const o = {
@@ -26165,7 +26302,12 @@ if (v.beam && v.rar >= 6) v.beam.material.color.setHSL((t * 0.33) % 1, 0.9, 0.7)
 for (const [l, v] of LV) if (!seen.has(l)) { oublierOmbres(v.root); dyn.remove(v.root); if (v.ownMat) libererMat(v.ownMat); LV.delete(l); }
 }
 const beamP = makePool(() => { const m = new T.Mesh(geo('cyl'), new T.MeshBasicMaterial({ transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); m.frustumCulled = false; dyn.add(m); return m; });
-const pillarP = makePool(() => { const m = new T.Mesh(geo('cyl'), new T.MeshBasicMaterial({ map: beamTex, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); m.frustumCulled = false; dyn.add(m); return m; });
+const bordsDoux = (sh) => {
+sh.vertexShader = 'varying float vFlanc;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec4 mondeP = modelMatrix * vec4(transformed, 1.0); vec2 fl = normal.xz, oe = normalize(cameraPosition.xz - mondeP.xz); vFlanc = length(fl) > 0.5 ? dot(normalize(fl), oe) : 0.0;');
+sh.fragmentShader = 'varying float vFlanc;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float flanc = clamp(vFlanc, 0.0, 1.0); diffuseColor.a *= flanc * flanc * flanc * 1.35;');
+};
+const matColonne = () => { const m = new T.MeshBasicMaterial({ map: beamTex, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }); m.onBeforeCompile = bordsDoux; m.customProgramCacheKey = () => 'colonne-douce'; return m; };
+const pillarP = makePool(() => { const m = new T.Mesh(geo('cyl'), matColonne()); m.frustumCulled = false; dyn.add(m); return m; });
 const ghostP = makePool(() => { const m = new T.Mesh(geo('sph'), new T.MeshBasicMaterial({ transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); m.frustumCulled = false; dyn.add(m); return m; });
 function fxRich() {
 if (S && S.settings && S.settings.fxLow) return false;
@@ -26431,125 +26573,12 @@ else if (id === 'foudre') { rad = 0.16 + (i % 2) * 0.14; h = 0.3 + i * 0.28; squ
 else { const a = ELEM_ANG[i] + k * 2.4; angC = Math.cos(a); angS = Math.sin(a); rad = 0.55 + i * 0.12; h = 0.45 + i * 0.16; }
 elemPts.add(x + angC * rad, h, y + angS * rad * squash, s.sz, (i & 1) ? s.p2 : s.p, (1 - k) * (1 - k) * s.a);
 }
+const FORGE = effetAtelier(T, dyn);
 function techScene3D(f, k, rich) {
-const a = 1 - k, pas = rich ? 1 : 2, X = W(f.x), Z = W(f.y), TX = W(f.tx), TZ = W(f.ty);
-const ca = Math.cos(f.ang), sa = Math.sin(f.ang), ease = 1 - (1 - Math.min(1, k * 2.2)) ** 3;
-const c1 = pc(f.c1), c2 = pc(f.c2);
-const gl = (x, h, z, s, c, al) => glows.add(x, h, z, s, c, al);
-switch (f.k) {
-case 'chaos': {
-for (let arm = 0; arm < 3; arm++) for (let i = 0; i < 14; i += pas) {
-const ang = f.ang + arm * 2.094 + i * 0.42 + G.t * 7, rad = (0.35 + i * 0.27) * (0.5 + 0.6 * ease);
-gl(X + Math.cos(ang) * rad, 0.25 + i * 0.09 + k * 1.6, Z + Math.sin(ang) * rad, 0.5 - i * 0.02, i % 2 ? c1 : c2, a * 0.85);
-}
-decal(fxDecalP, MODE.rune, f.x, f.y, 0.06, 4.6, f.c1, a * 0.7, { r: 4.2 * ease, time: -G.t * 3 });
-pillar(f.x, f.y, 0.35 * a + 0.05, 6, f.c2, a * 0.5);
-break;
-}
-case 'coupeceleste': {
-const h0 = 0.9 + 3.2 * (1 - ease), rr = 2.4, U = W(1);
-let px0 = 0, pz0 = 0;
-for (let i = 0; i <= 20; i += pas) {
-const th = -1.3 + i * 0.13, bomb = Math.cos(th) * 0.9;
-const x = TX - ca * bomb - sa * Math.sin(th) * rr, z = TZ - sa * bomb + ca * Math.sin(th) * rr, h = h0 + Math.cos(th) * 0.5;
-gl(x, h, z, 0.95 - Math.abs(th) * 0.3, i % 3 ? c1 : c2, a);
-if (i && i % 4 === 0) beam(px0 / U, pz0 / U, h, x / U, z / U, h, 0.16 * a, f.c1, a * 0.9);
-if (i % 4 === 0) { px0 = x; pz0 = z; }
-}
-break;
-}
-case 'millelames': {
-const plonge = clamp((k - 0.4) / 0.4, 0, 1);
-for (let i = 0; i < 8; i += pas) {
-const ang = i * 0.785 + G.t * 2.5, ox = X + Math.cos(ang) * 1.3, oz = Z + Math.sin(ang) * 1.3;
-const x = ox + (TX - ox) * plonge, z = oz + (TZ - oz) * plonge, h = 2.4 - plonge * 1.6;
-beam(x / W(1), z / W(1), h + 0.9, x / W(1), z / W(1), h, 0.07, f.c1, a * 0.9);
-gl(x, h + 0.95, z, 0.3, c2, a);
-}
-break;
-}
-case 'cinqmontagnes': {
-for (let p = 0; p < 5; p++) {
-const ang = f.ang + (p - 2) * 0.32, d = 2.6 + (p === 2 ? 0.6 : 0), hP = (1.4 + (p === 2 ? 1.1 : (p % 2) * 0.4)) * ease;
-const bx = X + Math.cos(ang) * d, bz = Z + Math.sin(ang) * d, l = 0.75;
-const qx = -Math.sin(ang) * l, qz = Math.cos(ang) * l, U = W(1);
-beam((bx - qx) / U, (bz - qz) / U, 0.05, bx / U, bz / U, hP, 0.09, f.c1, a * 0.8);
-beam(bx / U, bz / U, hP, (bx + qx) / U, (bz + qz) / U, 0.05, 0.09, f.c1, a * 0.8);
-gl(bx, hP + 0.1, bz, 0.7, c2, a);
-}
-break;
-}
-case 'rayon': {
-gl(X + ca * 0.6, 1.2, Z + sa * 0.6, 1.4 + Math.sin(G.t * 30) * 0.2, c2, a);
-const L = Math.hypot(TX - X, TZ - Z) || 1;
-for (let r = 1; r <= 5; r++) {
-const s = r / 5.5, cx = X + (TX - X) * s, cz = Z + (TZ - Z) * s, rr = 0.55 * (1 - k * 0.5);
-for (let i = 0; i < 8; i += pas) { const th = i * 0.785 + G.t * 4 + r; gl(cx - sa * Math.cos(th) * rr, 1 + Math.sin(th) * rr, cz + ca * Math.cos(th) * rr, 0.42, c1, a); }
-}
-break;
-}
-case 'jugement': {
-decal(fxDecalP, MODE.rune, f.tx, f.ty, 0.07, 6.5, f.c1, a * 0.9, { r: 6 * ease, time: G.t * 2 });
-for (let i = 0; i < 8; i += pas) {
-const ki = clamp((k - i * 0.05) * 3, 0, 1); if (ki <= 0) continue;
-const th = i * 0.785, x = f.tx + Math.cos(th) * 5.5 * M, y = f.ty + Math.sin(th) * 5.5 * M;
-beam(x, y, 9 - ki * 9, x, y, 9, 0.16, f.c1, (1 - ki * 0.6) * a);
-}
-if (k > 0.45) pillar(f.tx, f.ty, 1.4 * a, 9, f.c2, a * 0.6);
-break;
-}
-case 'souffledragon': {
-const L = 7.5, sHead = ease * L;
-for (let i = 0; i < 18; i += pas) {
-const s = sHead - i * 0.38; if (s < 0) break;
-const lat = Math.sin(s * 1.6 - G.t * 6) * 0.7 * (1 - i / 24), h = 1.1 + Math.sin(s * 1.2) * 0.35;
-gl(X + ca * s - sa * lat, h, Z + sa * s + ca * lat, i === 0 ? 2.2 : 1.35 - i * 0.04, i === 0 ? c2 : c1, a * (1 - i / 26));
-}
-{ const hx = X + ca * sHead, hz = Z + sa * sHead, U = W(1);
-for (const sd of [-1, 1]) beam(hx / U, hz / U, 1.2, (hx + ca * 0.4 - sa * sd * 0.9) / U, (hz + sa * 0.4 + ca * sd * 0.9) / U, 1.5, 0.04, f.c2, a * 0.8); }
-break;
-}
-case 'tremblement': {
-for (let r = 0; r < 8; r += pas) {
-let ang = r * 0.785 + 0.2, x = f.x, y = f.y;
-for (let s = 0; s < 3; s++) {
-const seg = 1.6 * M * ease, nx = x + Math.cos(ang) * seg, ny = y + Math.sin(ang) * seg;
-beam(x, y, 0.05, nx, ny, 0.05, 0.08 * (1 - s * 0.25), f.c1, a * 0.9);
-x = nx; y = ny; ang += (s % 2 ? 0.45 : -0.45);
-}
-}
-for (let i = 0; i < 12; i += pas) { const th = i * 0.52, d = 1 + (i % 4) * 0.9, up = Math.sin(Math.min(1, k * 1.6) * Math.PI) * (0.8 + (i % 3) * 0.4); gl(X + Math.cos(th) * d, 0.2 + up, Z + Math.sin(th) * d, 0.35, c2, a); }
-break;
-}
-case 'dragonfist': {
-for (let i = 0; i < 26; i += pas) {
-const s = i / 25; if (s > ease) break;
-const cx = X + (TX - X) * s, cz = Z + (TZ - Z) * s, th = s * 14 - G.t * 10, rr = 0.55 * (1 - s * 0.3);
-gl(cx - sa * Math.cos(th) * rr, 1 + Math.sin(th) * rr, cz + ca * Math.cos(th) * rr, 0.42, i % 3 ? c1 : c2, a);
-}
-gl(X + (TX - X) * ease, 1.05, Z + (TZ - Z) * ease, 1.4, c2, a);
-break;
-}
-case 'danse': {
-for (let i = 0; i < 4; i++) {
-const ki = clamp((k - i * 0.12) * 3, 0, 1); if (ki <= 0) continue;
-const th = f.ang + i * 1.571 + 0.785, x = TX + Math.cos(th) * 1.5, z = TZ + Math.sin(th) * 1.5;
-for (let j = 0; j < 5; j += pas) gl(x, 0.3 + j * 0.34, z, j === 4 ? 0.7 : 0.85, c1, a * (1 - ki * 0.3));
-const o = i + 2, xo = TX + Math.cos(f.ang + o * 1.571 + 0.785) * 1.5, zo = TZ + Math.sin(f.ang + o * 1.571 + 0.785) * 1.5, U = W(1);
-if (ki > 0.5 && i < 2) beam(x / U, z / U, 1, xo / U, zo / U, 1.1, 0.06, f.c2, a);
-}
-break;
-}
-case 'ult': {
-for (let p = 0; p < 8; p++) for (let i = 0; i < 6; i += pas) {
-const th = p * 0.785 + G.t * 0.6, s = i / 5, len = 4.2 * ease, wd = Math.sin(s * Math.PI) * 0.9;
-const bx = X + Math.cos(th) * len * s, bz = Z + Math.sin(th) * len * s;
-gl(bx - Math.sin(th) * wd * 0.5, 0.15 + s * 0.4, bz + Math.cos(th) * wd * 0.5, 0.45, p % 2 ? c1 : c2, a * 0.75);
-}
-decal(fxDecalP, MODE.ringfx, f.x, f.y, 0.08, 6, f.c1, a, { r: 5 * ease, w: 0.4 });
-break;
-}
-}
+const sc = EFFET_SCENES[f.k]; if (!sc) return;
+const X = W(f.x), Z = W(f.y), ca = Math.cos(f.ang), sa = Math.sin(f.ang);
+sc(FORGE, { X, Z, TX: W(f.tx), TZ: W(f.ty), h: hSol(f.x, f.y), ang: f.ang, ca, sa, L: f.L || 5, v: (d, lat) => [X + ca * d - sa * lat, Z + sa * d + ca * lat],
+c1: col(f.c1), c2: col(f.c2), blanc: col('#ffffff'), noir: col('#1a0f2e'), roche: col('#7a6a58'), vert: col('#8fe0a0') }, k, G.t, rich ? 1 : 2);
 }
 const ribElan = [makeRibbon(8), makeRibbon(8)];
 function showSillage(rib, x, y, ux, uy, t0, t1, cote, color, alpha) {
@@ -26586,6 +26615,7 @@ const k = clamp(f.t / f.dur, 0, 1);
 switch (f.type) {
 case 'tscene': techScene3D(f, k, rich); break;
 case 'slash': {
+if (f.doux) break;
 if (arcI < ribArc.length) {
 const e = 1 - (1 - k) * (1 - k);
 const rr = W(f.r) * (0.62 + 0.38 * e);
@@ -26606,11 +26636,11 @@ break;
 }
 case 'ring': {
 const rr = W(f.r) * (0.2 + 0.8 * Math.sqrt(k));
-decal(fxDecalP, MODE.ringfx, f.x, f.y, 0.08, rr + 0.3, f.color, 1 - k, { r: rr, w: W(f.width) * (1 - k * 0.5) * 1.5 });
+decal(fxDecalP, MODE.ringfx, f.x, f.y, 0.08, rr + 0.3, f.color, (1 - k) * (f.doux ? 0.28 : 1), { r: rr, w: W(f.width) * (1 - k * 0.5) * 1.5 });
 break;
 }
 case 'beam':
-if (f.ruee) break;
+if (f.ruee) break; if (f.doux) break;
 beam(f.x1, f.y1, 1.0, f.x2, f.y2, 1.0, W(f.w) * 0.8 * (1 - k * 0.5), f.color, (1 - k) * 0.55); beam(f.x1, f.y1, 1.0, f.x2, f.y2, 1.0, W(f.w) * 0.2 * (1 - k), '#ffffff', 1 - k); break;
 case 'impact': {
 const a = 1 - k; const c = pc(f.color);
@@ -26689,6 +26719,7 @@ decal(fxDecalP, MODE.ringfx, f.x, f.y, 0.1, sr + 0.3, f.color, a * 0.7, { r: sr,
 break;
 }
 case 'pillar': {
+if (f.doux) break;
 const a = 1 - k; const quiet = !rich;
 pillar(f.x, f.y, Math.max(0.05, W(f.r) * (quiet ? 0.16 : 0.22) * Math.max(0.35, a)), 5.5, f.color, (quiet ? 0.22 : 0.48) * a);
 if (!quiet) {
@@ -26739,6 +26770,11 @@ if (kr < 1) poussiereAppui(z.x1 + ux * z.r * 0.7, z.y1 + uy * z.r * 0.7, Math.at
 rueesFx.length = 0;
 for (const p of G.projs) {
 const c = pc(p.color && p.color[0] === '#' ? p.color : (p.color || '#ff6a4a'));
+if (p.owner === 'p' && p.opts && p.opts.techId && (p.kind === 'qi' || p.kind === 'epee')) {
+const a = Math.atan2(p.vy, p.vx), b = col('#ffffff'), g = p.kind === 'qi' ? 1.15 : 0;
+if (g) { FORGE.pose('paume', W(p.x), hSol(p.x, p.y) + 1.1, W(p.y), [a, 0, 0], g, c.c, b, 0.95, 0.2, 1); for (let i = 0; i < 3; i++) FORGE.pose('trait', W(p.x) - Math.cos(a) * 2.3, hSol(p.x, p.y) + 0.85 + i * 0.25, W(p.y) - Math.sin(a) * 2.3, [a, 0, 0], [2.3, 0.3, 0.3], c.c, b, 0.7, 0.42, i); }
+glows.add(W(p.x), 1.0, W(p.y), W(p.r) * 3, c, 0.35); continue;
+}
 glows.add(W(p.x), 1.0, W(p.y), W(p.r) * 4.5, c, 0.95);
 glows.add(W(p.x), 1.0, W(p.y), W(p.r) * 2.2, pc('#ffffff'), 0.9);
 if (p.owner === 'p' && p.kind !== 'epee' && !S.settings.fxLow) {
@@ -28602,7 +28638,7 @@ for (const [, v] of LV) { oublierOmbres(v.root); dyn.remove(v.root); if (v.ownMa
 buildScene(sc); preCompile = true;
 }
 if (!R_CACHE.vignette) resizeCanvas();
-teleP.begin(); fxDecalP.begin(); beamP.begin(); pillarP.begin(); ghostP.begin(); parts.begin(); glows.begin(); elemPts.begin();
+teleP.begin(); fxDecalP.begin(); beamP.begin(); pillarP.begin(); ghostP.begin(); parts.begin(); glows.begin(); elemPts.begin(); FORGE.begin(G.t);
 stepCamera(dt); const { tx, tz, gx, gz } = placeCamera(); if (prologueJoue() || !planRecit()) TERRE_C.set(gx, gz - 9);
 const cpu = R3.cpu || (R3.cpu = {});
 let tCpu = performance.now();
@@ -28621,7 +28657,7 @@ updateStatics3D(tx, tz); cpu.statics = performance.now() - tCpu;
 poserOmbres();
 updateZones3D(); updateFx3D(dt); updateParts3D(); updateLights3D(tx, tz);
 anneauChoix();
-teleP.end(); fxDecalP.end(); beamP.end(); pillarP.end(); ghostP.end(); parts.end(); glows.end(); elemPts.end();
+teleP.end(); fxDecalP.end(); beamP.end(); pillarP.end(); ghostP.end(); parts.end(); glows.end(); elemPts.end(); FORGE.end();
 const ps = VH * 0.5 / Math.tan(cam.fov * Math.PI / 360) * ren.getPixelRatio();
 parts.mat.uniforms.uScale.value = ps; glows.mat.uniforms.uScale.value = ps; elemPts.mat.uniforms.uScale.value = ps;
 glows.mat.uniforms.uMax.value = VH * ren.getPixelRatio() * (qualityPreset().glow || 0.3) * (S.settings.fxLow ? 0.7 : 1);
@@ -44058,18 +44094,26 @@ if (neuf && S.discovered.length > 1) { const xp = Math.round(expReq(S.level) * 0
 return r;
 };
 const TECH_SCENES = {
-chaos: { dur: 1.0, c1: '#8a3aff', c2: '#ff4ad8' },
-coupeceleste: { dur: 0.75, c1: '#5ab8ff', c2: '#c8ecff' },
-millelames: { dur: 1.3, c1: '#6aa8ff', c2: '#e0f0ff' },
-cinqmontagnes: { dur: 0.95, c1: '#2fbf6a', c2: '#a8ffcc' },
-rayon: { dur: 0.85, c1: '#ffc020', c2: '#fff2a0' },
-jugement: { dur: 1.3, c1: '#ffb020', c2: '#fff0b0' },
-souffledragon: { dur: 1.1, c1: '#ff5a10', c2: '#ffc040' },
-tremblement: { dur: 0.9, c1: '#c06a20', c2: '#e0a060' },
-dragonfist: { dur: 0.6, c1: '#ffb000', c2: '#fff0b0' },
-danse: { dur: 1.2, c1: '#8a3cff', c2: '#c8a0ff' },
+croissant: { dur: 0.42, c1: '#2f8fe8', c2: '#d8f2ff' }, tourbillon: { dur: 0.65, c1: '#2fa8d8', c2: '#dcfaff' }, sceau_azur: { dur: 0.5, c1: '#2a6ae8', c2: '#c8e0ff' },
+chaos: { dur: 1.0, c1: '#7a2af0', c2: '#ff5ad8' },
+coupeceleste: { dur: 0.75, c1: '#2f8ff0', c2: '#d0f0ff' },
+millelames: { dur: 1.5, c1: '#3a7ae0', c2: '#d8ecff' },
+cinqmontagnes: { dur: 1.05, c1: '#1f7a50', c2: '#8fe8b4' },
+paume: { dur: 0.35, c1: '#28b8d8', c2: '#e0ffff' }, explosion: { dur: 0.75, c1: '#f04a12', c2: '#ffc84a' }, griffe_brulante: { dur: 0.75, c1: '#d8280c', c2: '#ffa038' },
+tempete: { dur: 3, c1: '#7a5af0', c2: '#c8b8ff' }, liane: { dur: 1.0, c1: '#2f8a3a', c2: '#b8f08a' },
+rayon: { dur: 0.85, c1: '#f0a010', c2: '#fff0a0' },
+jugement: { dur: 1.4, c1: '#f0a818', c2: '#fff2b8' },
+souffledragon: { dur: 1.1, c1: '#e8400c', c2: '#ffc040' },
+poingfer: { dur: 0.42, c1: '#a8763a', c2: '#ffe8b0' }, tigre: { dur: 0.55, c1: '#e08a1c', c2: '#ffe8a0' }, paume_nuage: { dur: 0.55, c1: '#8fb8d0', c2: '#ffffff' },
+tremblement: { dur: 1.0, c1: '#6a4a30', c2: '#d0a468' },
+dragonfist: { dur: 0.7, c1: '#e89a10', c2: '#fff0a8' },
+pasombre: { dur: 0.45, c1: '#8a4af0', c2: '#e0c8ff' }, pas_brume: { dur: 0.5, c1: '#8ab0c0', c2: '#f0ffff' }, pas_lotus: { dur: 0.5, c1: '#e87ab0', c2: '#ffe0f0' },
+spectrale: { dur: 0.5, c1: '#6a4af0', c2: '#d8d0ff' }, clou_devorant: { dur: 0.5, c1: '#b01838', c2: '#ffb0b8' },
+danse: { dur: 1.2, c1: '#8a3cff', c2: '#dcc0ff' },
+souffle: { dur: 0.9, c1: '#3ab868', c2: '#d8ffd8' }, lotus: { dur: 1.4, c1: '#e87aa8', c2: '#ffe8f2' },
+bouclier: { dur: 0.7, c1: '#e8a828', c2: '#fff4c0' }, serment_juste: { dur: 0.8, c1: '#5a9af0', c2: '#f0f8ff' }, peaufer: { dur: 0.8, c1: '#a87838', c2: '#ffe0a0' }, conquerant: { dur: 0.9, c1: '#e03a10', c2: '#ffb84a' },
 };
-const TECH_SCENE_PORTEE = { coupeceleste: 7, rayon: 15, jugement: 6, dragonfist: 6, danse: 4 };
+const TECH_SCENE_PORTEE = { coupeceleste: 7, rayon: 15, jugement: 6, dragonfist: 6, danse: 4, tempete: 4 };
 const TECH_SCENE_ECRAN = { cote: 0.1, haut: 0.2, bas: 0.78 };
 function techSceneDedans(q, x, y) {
 let s = 0;
@@ -44096,7 +44140,7 @@ function techScenePousser(k, def, tgt) {
 const d = (TECH_SCENE_PORTEE[k] || 4) * M, f = P.face || 0;
 const a = techSceneAncre(tgt && !tgt.dead ? tgt.x : P.x + Math.cos(f) * d, tgt && !tgt.dead ? tgt.y : P.y + Math.sin(f) * d);
 const ang = tgt && !tgt.dead && Math.hypot(a.x - P.x, a.y - P.y) > 1 ? Math.atan2(a.y - P.y, a.x - P.x) : f;
-const o = { type: 'tscene', k, x: P.x, y: P.y, tx: a.x, ty: a.y, ang, c1: def.c1, c2: def.c2, t: 0, dur: def.dur };
+const o = { type: 'tscene', k, x: P.x, y: P.y, tx: a.x, ty: a.y, ang, L: TECHS[k] && TECHS[k].len, c1: def.c1, c2: def.c2, t: 0, dur: def.dur };
 G.fx.push(o); return o;
 }
 function techSceneTemps(rar) {
@@ -44107,9 +44151,11 @@ if (rar >= 4) addShake(rar >= 5 ? 5 : 2.5);
 if (typeof executeTech === 'function') {
 const executeTechAvantScene = executeTech;
 executeTech = function (id, tgt) {
-const r = executeTechAvantScene.apply(this, arguments);
+const avant = G.fx.length, r = executeTechAvantScene.apply(this, arguments);
 const def = TECH_SCENES[id];
-if (def && G.scene && TECHS[id]) { techScenePousser(id, def, tgt); techSceneTemps(TECHS[id].rar); }
+if (def && G.scene && TECHS[id]) {
+for (let i = avant; i < G.fx.length; i++) G.fx[i].doux = 1;
+techScenePousser(id, def, tgt); techSceneTemps(TECHS[id].rar); }
 return r;
 };
 }
