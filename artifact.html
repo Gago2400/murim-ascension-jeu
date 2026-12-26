@@ -1122,6 +1122,7 @@ html.hud-boss #fps {
 /* HUD portrait : nom, titre et quête en entier ; la roue reste dans le coin. */
 #elu-hud, #eclipse-hud, #invasion-hud { flex: 1 0 100%; letter-spacing: .03em; }
 .toast { max-width: 100%; box-sizing: border-box; }
+.toast.recit { border-left-color: #c9a24a; line-height: 1.35; } .toast.recit.narr > span { font-style: italic; }
 .toast > span:first-child { min-width: 0; white-space: normal; }
 @media (max-width: 560px) and (orientation: portrait) {
   .h-bars { width: min(220px, calc(100vw - var(--sal) - var(--sar) - 204px)); }
@@ -2483,7 +2484,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="34d862ec2fc1" aria-label="Identifiant de version">Version générée : 34d862ec2fc1</div>
+      <div class="meta" id="t-build" data-build="f7af23ebe1eb" aria-label="Identifiant de version">Version générée : f7af23ebe1eb</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -4004,7 +4005,7 @@ const INTERIORS={
 qinghe_inn:{
 name:'Auberge des Trois Pins',region:'qinghe',w:660,h:500,
 enterLabel:'Entrer dans l’auberge',place:'Qinghe · salle commune',
-houseOffset:{x:-150,y:-270},doorOffset:65,
+houseOffset:{x:145,y:-40},doorOffset:65,
 spawn:{x:330,y:390},exit:{x:330,y:440},
 keeper:{name:'Aubergiste Shen',x:330,y:130,
 line:'Bienvenue aux Trois Pins. Voyageurs, artisans et cultivateurs partagent ici la même table.',
@@ -4141,7 +4142,7 @@ Object.assign(INTERIORS,{
 qinghe_base:{
 name:'Maison du Voyageur',region:'qinghe',w:620,h:500,
 enterLabel:'Entrer dans la Maison du Voyageur',place:'Qinghe · maison louée',
-houseOffset:{x:-220,y:55},doorOffset:65,
+houseOffset:{x:361,y:65},doorOffset:65,
 spawn:{x:310,y:390},exit:{x:310,y:440},floor:'bois',
 base:{price:2500,level:5,chestMax:40,chest:{x:155,y:190}},
 pal:{g:'#65523e',g2:'#8c7051',g3:'#b49770',path:'#765b3e'},
@@ -15852,6 +15853,8 @@ S.bloc(x,2.26,0.16,0.10,0.10,0.75,sombre);
 const lx=g*1.13;S.cyl(lx,2.02,0.42,0.010,0.30,'#2c2420',0,0,0,5).cyl(lx,1.86,0.42,0.06,0.04,or,0,0,0,8);
 S.forme(new T.SphereGeometry(1,10,7),lx,1.72,0.42,0.125,0.14,0.125,'#e2503a').cyl(lx,1.58,0.42,0.05,0.035,or,0,0,0,8).cone(lx,1.48,0.42,0.022,0.16,'#c9402e',Math.PI,0,0,5);
 }
+S.bloc(0,1.06,-0.44,1.62,1.86,0.06,'#2a1a14');
+for(const g of[-1,1]){S.bloc(g*0.46,1.05,-0.38,0.66,1.80,0.05,bois);for(const y of[0.55,1.10,1.62])S.bloc(g*0.46,y,-0.35,0.58,0.05,0.03,sombre);S.cyl(g*0.19,1.08,-0.33,0.045,0.03,or,Math.PI / 2,0,0,8);}
 S.bloc(0,2.18,0,2.30,0.13,0.15,bois).bloc(0,1.98,0,1.76,0.07,0.09,sombre);
 for(let i=0;i<4;i++){
 const x=-0.63+i*0.42;S.bloc(x,1.71,0.05+(i%2)*0.02,0.39,0.50,0.02,toile,1,(i%2?1:-1)*0.05).bloc(x,1.49,0.07+(i%2)*0.02,0.39,0.035,0.02,signe);
@@ -26928,10 +26931,10 @@ o.update=()=>{};
 return o;
 }
 if(p.type==='building'){
-const gp=porcheEntreeGeo(T,CAVALIER.piece,p.id),mp=new T.Mesh(gp,matMaison());
-mp.castShadow=mp.receiveShadow=true;mp.userData.ownGeo=true;root.add(mp);
+const gp=porcheEntreeGeo(T,CAVALIER.piece,p.id),mp=new T.Mesh(gp,matSommets());
+mp.castShadow=mp.receiveShadow=true;mp.userData.ownGeo=true;mp.position.z=0.68;root.add(mp);
 o.top=3.1;
-o.update=()=>{};return o;
+o.update=()=>{const dy=p.y-P.y;mp.visible=!(dy>2.4*M&&dy<14*M&&Math.abs(p.x-P.x)<7*M);};return o;
 }
 const colr=p.type==='boss'?'#ff3a3a':p.type==='exit'?'#bfe8ff':p.type==='gate'?'#7fd0ff':'#7a7aff';
 const thP=p.type==='gate'||p.type==='exit'?themeDonjon(curScene):null;
@@ -30843,6 +30846,7 @@ if(S.settings.coach!=='off')S.settings.coach='off';
 S.settings.coachRevue=false;
 box.hidden=true;return;
 }
+if(S.settings.auto&&!S.settings.coachRevue){box.hidden=true;return;}
 if(P.dead||menu||dialogue||(coachEnCombat()&&!coachGeste())){box.hidden=true;return;}
 if(!G.paused)UI.coachSeen=(UI.coachSeen||0)+0.05;
 if(COACH_STEPS[S.settings.coach].ok(coachFlags())){coachAdvance();box.hidden=true;return;}
@@ -30975,6 +30979,7 @@ if(!box.hidden)return true;
 if(!G||!G.running||!S||!S.settings||!P||P.dead)return false;
 const panel=document.getElementById('panel'),npc=document.getElementById('npc'),story=document.getElementById('story');
 if((panel&&!panel.hidden)||(npc&&!npc.hidden)||(story&&!story.hidden))return false;
+if(S.settings.auto&&!S.settings.coachRevue)return false;
 if(S.settings.coach==null)return(S.level||1)<=3&&(S.quest||0)<=1&&!(S.stats&&S.stats.time>180);
 return typeof S.settings.coach==='number'&&S.settings.coach>=0&&S.settings.coach<COACH_STEPS.length;
 }
@@ -31461,6 +31466,10 @@ if(S&&S.settings)S.settings.qfold=!!plie;
 saveState();UI.qh='';UI.qhT=0;
 return;
 }
+const q=currentQuest();
+if(q&&q.t==='alloc'&&S.points>0&&!G.event){
+openPanel('perso');const c=document.getElementById('p-carac');if(c)c.scrollIntoView({block:'start'});return;
+}
 openPanel('quests');
 });
 $('#p-close').addEventListener('click',fermerPanneau);
@@ -31797,6 +31806,9 @@ if(g&&dist>3){
 const mots=q.short.split(/\s+/);
 const fin=mots.pop();
 corps=(mots.length?mots.join(' ')+' ':'')+`<span class="q-dist">${fin}&nbsp;·&nbsp;${dist}&nbsp;m</span>`;
+}else{
+const suite=q.t==='alloc'?(S.points>0?'touche ici':''):p&&!p.done&&p.txt?p.txt.replace(/^Niv\. /,''):'';
+if(suite&&suite.length<=10)corps+=` <span class="q-dist">·&nbsp;${suite.replace(/ /g,'&nbsp;')}</span>`;
 }
 html+=`<span class="q-corps">${corps}</span>`;
 }else{
@@ -32038,6 +32050,11 @@ onclick:()=>{sfx('ui');openPanel('cult');},
 }
 return el('div',{class:'voies-bloc'},el('h3',null,'Quatre voies, même budget'),el('p',null,cr.blurb),grid);
 }
+function repartitionConseillee(pend,points){
+let qi=0;for(const id of(S.slots||[]))if(id&&TECHS[id])qi+=TECHS[id].dmg==='qi'?1:-1;
+const suite=[qi>0?'POW':'FOR','VIE',qi>0?'POW':'FOR'];
+for(let i=0;i<points;i++)pend[suite[i%3]]++;
+}
 function renderPerso(b){
 recomputeStats();const st=P.st;
 if(!UI.pend)UI.pend={FOR:0,POW:0,END:0,VIE:0,SWD:0};
@@ -32056,6 +32073,7 @@ b.append(el('div',{style:'display:flex;gap:10px;align-items:flex-start;margin:4p
 }
 b.append(ficheRoyaume(),ficheVoies());
 left_.append(el('h3',{id:'p-carac'},'Caractéristiques'),el('p',null,el('span',{class:'pts'},left+' point'+(left>1?'s':'')),' à investir (3 par niveau, aucune réinitialisation gratuite).'));
+if(left>0&&S.level<=10)left_.append(el('button',{class:'btn',style:'width:100%;margin:2px 0 8px',onclick:()=>{repartitionConseillee(UI.pend,left);sfx('ui');renderPanel();} },'Répartition conseillée'));
 for(const A of ATTRS){
 const pv=UI.pend[A.k];
 left_.append(el('div',{class:'attr'},
@@ -35979,6 +35997,7 @@ if(!force&&S.settings&&S.settings.auto){
 const choix=storyChoixOuvert(sc)>=0;
 if(S.story)S.story.seen[id]=1;
 if(choix){storyGarderChoix(id,onEnd);return false;}
+sousTitresScene(sc);
 if(typeof onEnd==='function')onEnd();
 if(!STORY.enSuite)storySuiteChoix(id);
 return false;
@@ -35994,6 +36013,37 @@ d.root.hidden=false;storyCine(true);
 storyShowLine();
 storyBoucle();
 return true;
+}
+const SOUS_TITRES={q:[],el:null,t:0};
+function sousTitresDecoupe(txt){
+const out=[];let c='';
+for(const ph of String(txt).split(/(?<=[.!?…»])\s+(?=[^»?!:;])/)){if(c&&c.length+ph.length>119){out.push(c);c=ph;}else c=c?c+' '+ph:ph;}
+if(c)out.push(c);return out;
+}
+const sousTitresDuree=(txt)=>1600+52*txt.length;
+function sousTitresScene(sc){
+if(typeof document==='undefined'||!document.getElementById||!document.getElementById('toasts')||typeof setTimeout!=='function')return;
+const scene=[];
+for(const L of sc.lines){
+if(!L.txt||L.carton||L.choice||!storyCond(L))continue;
+const w=STORY_CAST[L.who];for(const txt of sousTitresDecoupe(storyLie(storyFill(L.txt))))scene.push({qui:w&&L.who!=='narr'?storyFill(w.name):'',coul:w&&w.color,txt});
+}
+if(!scene.length)return;
+SOUS_TITRES.q=SOUS_TITRES.q.slice(-1);SOUS_TITRES.q.push(scene);
+if(!SOUS_TITRES.t)SOUS_TITRES.t=setTimeout(sousTitresPas,400);
+}
+function sousTitresFermer(){if(SOUS_TITRES.el){SOUS_TITRES.el.remove();SOUS_TITRES.el=null;} }
+function sousTitresPas(){
+SOUS_TITRES.t=0;
+if(STORY.cur||!G.running){sousTitresFermer();SOUS_TITRES.q=[];return;}
+if(G.paused){SOUS_TITRES.t=setTimeout(sousTitresPas,500);return;}
+sousTitresFermer();
+while(SOUS_TITRES.q.length&&!SOUS_TITRES.q[0].length)SOUS_TITRES.q.shift();
+const r=SOUS_TITRES.q.length&&SOUS_TITRES.q[0].shift(),box=document.getElementById('toasts');if(!r||!box)return;
+const x=el('button',{class:'toast-x',type:'button','aria-label':'Passer ce récit',onclick:(e)=>{e.preventDefault();e.stopPropagation();SOUS_TITRES.q.shift();clearTimeout(SOUS_TITRES.t);sousTitresPas();} },el('span',{class:'toast-x-hit','aria-hidden':'true'}),'×');
+SOUS_TITRES.el=el('div',{class:'toast recit'+(r.qui?'':' narr')},el('span',null,r.qui?el('b',{style:'display:block;color:'+r.coul},r.qui):null,r.txt),x);
+box.prepend(SOUS_TITRES.el);
+SOUS_TITRES.t=setTimeout(sousTitresPas,sousTitresDuree(r.txt));
 }
 function storyBoucle(){
 cancelAnimationFrame(STORY.raf);
