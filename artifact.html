@@ -722,7 +722,7 @@ html { overscroll-behavior: none; overflow: hidden; touch-action: manipulation; 
 
 /* [Grogrok] accueil au doigt : titre à côté du héros en paysage (la création a son bloc en fin de feuille) */
 /* [Grogrok] CTA panneau collants : en paysage court Méditer / Valider / Vendre restent visibles sans scroll */
-.p-actions { position: sticky; bottom: calc(-10px - var(--sab)); z-index: 3; display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; background: linear-gradient(to top, #14110f 58%, rgba(20,17,15,.94) 78%, rgba(20,17,15,0)); padding: 22px 0 calc(8px + var(--sab)); margin: 4px 0 -6px; }
+.p-actions { position: sticky; bottom: calc(-10px - var(--sab)); z-index: 3; display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; background: linear-gradient(to top, #14110f 58%, rgba(20,17,15,.94) 78%, rgba(20,17,15,0)); padding: 22px 0 calc(8px + var(--sab)); margin: 4px 0 12px; } /* [Claude] marge basse positive : la barre rognait le titre suivant */
 .p-actions .btn { flex: 1 1 auto; min-height: 44px; }
 .p-actions .btn.primary { flex: 1 1 40%; }
 @media (orientation: landscape) and (max-height: 500px) {
@@ -960,7 +960,12 @@ html.hud-boss #fps {
   /* [Grogrok] bouton d'interaction affiché (PNJ proche) : la bulle d'aide montait sur lui et captait le toucher (« Parler » intouchable) */
   body:has(#b-interact:not([hidden])) #coach[data-anc="joy"] { bottom: calc(var(--sab) + 182px); }
   #coach[data-anc="atk"], #coach[data-anc="dodge"], #coach[data-anc="tech"] { top: auto; left: auto; right: calc(var(--sar) + 8px); bottom: calc(var(--sab) + 252px); width: min(210px, 62vw); }
+  #coach[data-anc="atk"], #coach[data-anc="dodge"] { bottom: calc(var(--sab) + 146px); } /* [Claude] juste au-dessus d'Automatique : à 252 px la bulle couvrait le héros, plus grand depuis la vue basse */
 }
+/* [Claude] écran tactile large : « Automatique » recouvrait le nom des régions longues, il se range à gauche de la carte et du nom */
+@media (min-width: 900px) and (min-height: 501px) { #b-auto { right: calc(var(--sar) + 204px); } }
+@media (min-width: 700px) { #death-screen .ecran-carte { max-width: 480px; } #death-screen h2 { white-space: nowrap; } }
+#h-exp #h-expt { white-space: nowrap; } /* [Claude] « (menu Cultivation) » passait à la ligne, hors de la barre */
 #coach p { margin: 0 0 6px; font-size: calc(13.5px * var(--fs)); line-height: 1.3; }
 .coach-row { display: flex; gap: 8px; }
 .coach-row button { min-height: 44px; flex: 1; border-radius: 8px; font-weight: 700; font-size: 14px; background: rgba(217, 180, 94, .14); color: #f7f0e2; box-shadow: 0 0 0 1px rgba(217, 180, 94, .4); }
@@ -2466,7 +2471,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="422d2cb082b7" aria-label="Identifiant de version">Version générée : 422d2cb082b7</div>
+      <div class="meta" id="t-build" data-build="a0a51cddaf61" aria-label="Identifiant de version">Version générée : a0a51cddaf61</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -13632,6 +13637,17 @@ if (prec >= 0) S.i.push(prec, prec + 1, d, prec + 1, d + 1, d);
 prec = d;
 }
 }
+function meches(S, c, r, nb, segs, lar, rnd) {
+for (let k = 0; k < nb; k++) {
+const a = k / nb * TAU2 + rnd() * 0.5, cs = Math.cos(a), sn = Math.sin(a), bout = 1.5 + rnd() * 0.5; let prec = -1;
+for (let i = 0; i <= segs; i++) {
+const t = i / segs, th = 0.04 + (bout - 0.04) * t, h = Math.sin(th) * (1.04 + 0.05 * (k % 3)), y = Math.cos(th) * (1.06 + 0.04 * (k % 2)), w = lar * (0.45 + 0.75 * t), n = V(cs * Math.sin(th), 0.35 + Math.cos(th), sn * Math.sin(th)).normalize(), d = S.p.length / 3;
+for (const s of [-1, 1]) som(S, V(c.x + cs * h * r.x - sn * w * s / 2, c.y + y * r.y, c.z + sn * h * r.z + cs * w * s / 2), n, s < 0 ? 0.08 : 1, 1 - t * 0.98, 1.06 - 0.24 * t);
+if (prec >= 0) S.i.push(prec, prec + 1, d, prec + 1, d + 1, d);
+prec = d;
+}
+}
+}
 const FORMES = {
 pin() {
 const tr = sac(), fe = sac(), lo = sac(), rnd = graine(41);
@@ -13656,7 +13672,7 @@ const B = fl ? [[0.62, 0.4, 0.24, 0.17], [0.58, 2.4, 0.27, 0.18], [0.60, 4.3, 0.
 for (const [y, a, po, r] of B) {
 const c = V(Math.cos(a) * po, y, Math.sin(a) * po), R = V(r, r * (fl ? 0.62 : 0.80), r);
 tube(tr, [[0.01, y * 0.52, 0, 0.022], [c.x * 0.6, y * 0.82, c.z * 0.6, 0.015], [c.x, y, c.z, 0.007]], 4, fl ? '#4e3430' : '#5c4732', fl ? '#5e3e38' : '#6a523a');
-masse(fe, c, R, 1, 0.74, rnd, 1.15); cartes(fe, c, R, 30, r * 0.95, rnd, 0.25); masse(lo, c, R.clone().multiplyScalar(0.90), 0, 1, rnd, 1.7); cartes(lo, c, R, 8, r * 1.45, rnd, 0.25);
+masse(fe, c, R, 1, 0.68, rnd, 1.15); cartes(fe, c, R, 38, r * 0.95, rnd, 0.25); masse(lo, c, R.clone().multiplyScalar(0.90), 0, 1, rnd, 1.7); cartes(lo, c, R, 8, r * 1.45, rnd, 0.25);
 }
 return { tr, fe, lo };
 },
@@ -13666,7 +13682,7 @@ tube(tr, [[0, -0.03, 0, 0.072], [0.04, 0.12, 0, 0.055], [0.05, 0.28, 0.01, 0.048
 for (const [y, a, po, r] of [[0.74, 0.5, 0.17, 0.17], [0.72, 2.2, 0.18, 0.17], [0.75, 3.9, 0.17, 0.17], [0.72, 5.4, 0.18, 0.17], [0.86, 1.2, 0.04, 0.18]]) {
 const c = V(Math.cos(a) * po, y, Math.sin(a) * po), R = V(r, r * 0.70, r);
 tube(tr, [[0.02, 0.42, 0, 0.026], [c.x * 0.55, y - 0.11, c.z * 0.55, 0.017], [c.x, y, c.z, 0.008]], 4, '#5c4a34', '#6c563c');
-masse(fe, c, R, 1, 0.80, rnd, 1.6); masse(lo, c, R, 0, 1.05, rnd, 1.7);
+masse(fe, c, R, 1, 0.80, rnd, 1.25); masse(lo, c, R, 0, 0.92, rnd, 1.5); meches(fe, c, R, 11, 3, 0.13, graine(91 + Math.round(a * 10))); meches(lo, c, R, 6, 2, 0.22, graine(17 + Math.round(a * 10)));
 }
 for (let k = 0; k < 22; k++) { const a = k / 22 * TAU2 + rnd() * 0.2; rideau(fe, a, 0.27 + rnd() * 0.05, 0.80 - rnd() * 0.05, 0.16 + rnd() * 0.22, 0.17, rnd); }
 for (let k = 0; k < 12; k++) { const a = k / 12 * TAU2 + rnd() * 0.3; rideau(fe, a, 0.12 + rnd() * 0.06, 0.92 - rnd() * 0.05, 0.42 + rnd() * 0.18, 0.18, rnd); }
@@ -13762,15 +13778,16 @@ const BETES_MU = {
 fantome: { f: 'spectre', haut: 2.0, t: 'saule', alpha: 0.86, coiffe: 'cheveux' }, spectre_brume: { f: 'spectre', haut: 2.1, t: 'brume', alpha: 0.86, coiffe: 'douli' }, ombre: { f: 'spectre', haut: 2.0, t: 'ombre', alpha: 0.92, coiffe: 'capuche' },
 sentinelle: { f: 'spectre', haut: 2.2, t: 'jadeclair', alpha: 0.9, coiffe: 'casque' }, esprit_nuage: { f: 'spectre', haut: 2.0, t: 'nuage', alpha: 0.86, coiffe: 'cheveux' }, esprit_primordial: { f: 'spectre', haut: 2.3, t: 'primordial', alpha: 0.88, coiffe: 'capuche' }, fantome_imperial: { f: 'spectre', haut: 2.3, t: 'imperial', alpha: 0.9, coiffe: 'couronne' },
 ours: { f: 'fauve', haut: 1.55, t: 'ours', esp: 'ours', base: 1.13 }, tigre: { f: 'fauve', haut: 1.35, t: 'tigre', esp: 'tigre', base: 1.23 }, renard: { f: 'fauve', haut: 1.45, t: 'renard', esp: 'renard', base: 1.5 },
+sanglier: { f: 'sanglier', haut: 1.12, t: 'sanglier', base: 1.05 },
 singe: { f: 'singe', haut: 1.35, t: 'singe', base: 1.5 }, crabe: { f: 'crabe', haut: 0.8, t: 'crabe', base: 0.72 }, aigle: { f: 'oiseau', haut: 1.35, t: 'aigle', base: 1.22 }, grue: { f: 'oiseau', haut: 1.9, t: 'grue', base: 1.95, grue: 1 },
 chauve: { f: 'chauve', haut: 1.25, t: 'chauve', base: 1.35 }, ver: { f: 'ver', haut: 2.0, t: 'ver', base: 1.75 }, salamandre: { f: 'lezard', haut: 0.8, t: 'lave', base: 0.72 }, hydre: { f: 'cobra', haut: 1.9, t: 'marais', base: 1.88, tetes: 1 },
 creeper: { f: 'plante', haut: 1.3, t: 'plante', base: 1.15 }, arbre: { f: 'ancetre', haut: 2.6, t: 'bois' }, horreur: { f: 'kraken', haut: 1.9, t: 'gouffre' }, demon_vide: { f: 'demon', haut: 2.4, t: 'neant' }, wyverne: { f: 'dragon', haut: 2.3, t: 'bronzevert', base: 2.25, ailes: 1 },
 chimere: { f: 'fauve', haut: 1.95, t: 'chimere', esp: 'chimere', base: 1.55 }, chimere_primordiale: { f: 'fauve', haut: 4.4, t: 'chimerevide', esp: 'chimere', base: 1.55 },
 scorpion: { f: 'scorpion', haut: 1.25, t: 'scorpion', base: 1.24 }, mante: { f: 'mante', haut: 1.75, t: 'mante', base: 1.62 },
 tortue: { f: 'tortue', haut: 4.3, t: 'tortue', base: 2.42 },
-'~loup': { f: 'fauve', haut: 1.2, t: 'loup', esp: 'loup', base: 1.23 }, '~neige': { f: 'fauve', haut: 1.2, t: 'neige', esp: 'loup', base: 1.23 }, '~sanglier': { f: 'fauve', haut: 1.0, t: 'sanglier', esp: 'ours', base: 1.13 },
+'~loup': { f: 'fauve', haut: 1.2, t: 'loup', esp: 'loup', base: 1.23 }, '~neige': { f: 'fauve', haut: 1.2, t: 'neige', esp: 'loup', base: 1.23 },
 };
-const BETES_ATTENTE = { loup_gris: '~loup', loup_neige: '~neige', sanglier: '~sanglier', loup_mutant: '~loup' };
+const BETES_ATTENTE = { loup_gris: '~loup', loup_neige: '~neige', loup_mutant: '~loup' };
 const BETES_TONS = {
 loup: { a: '#6c6a68', b: '#3a3838', c: '#b8b2a6', v: '#24201e', l: '#ffd25a' }, neige: { a: '#dfe4ea', b: '#93a0b0', c: '#ffffff', v: '#4a5462', l: '#8fdcff' }, sanglier: { a: '#54402f', b: '#2c211a', c: '#8a7258', v: '#1e1612', l: '#ffb45a' },
 saule: { a: '#a8c4a0', b: '#5c7c66', c: '#eef2dc', v: '#2c3a34', l: '#c8ff9a' }, brume: { a: '#c4d0d4', b: '#7c8c94', c: '#f2f4ee', v: '#8a7450', l: '#9fe8ff' }, ombre: { a: '#3a3048', b: '#1c1628', c: '#d8d0dc', v: '#140f1c', l: '#c060ff' }, jadeclair: { a: '#86b8a4', b: '#42705f', c: '#dcc890', v: '#2c4c44', l: '#8fffd8' },
@@ -13846,6 +13863,37 @@ const [b, l] = P('queue1', -0.64, y + 0.06, 0);
 b.tube([[0, 0, 0, 0.055], [-0.20, -0.02, 0.04, 0.058], [-0.42, 0.10, 0.08, 0.054], [-0.50, 0.34, 0.06, 0.048], [-0.40, 0.55, 0.02, 0.042], [-0.24, 0.62, 0, 0.044]], 8, t.b, t.v, t.b).roc(-0.16, 0.62, 0, 0.095, 0.045, 0.062, t.b, 25, 0, 0, 0, 2);
 for (const s of [-1, 1]) { l.roc(-0.12, 0.645, s * 0.042, 0.014, 0.012, 0.012, t.l, 26, 0, 0, 0, 1); b.cone(-0.09, 0.58, s * 0.018, 0.007, 0.05, t.c, Math.PI); }
 }
+};
+F.sanglier = (t) => {
+const [R, P] = neuf(), [c] = P('corps', 0, 0, 0), dos = [[-0.62, 0.70], [-0.44, 0.83], [-0.20, 0.90], [0.06, 0.96], [0.28, 0.99], [0.46, 0.93]];
+c.tube([[-0.66, 0.60, 0, 0.05], [-0.60, 0.60, 0, 0.17], [-0.44, 0.60, 0, 0.235], [-0.18, 0.61, 0, 0.27], [0.08, 0.64, 0, 0.30], [0.28, 0.67, 0, 0.305], [0.46, 0.68, 0, 0.25], [0.60, 0.67, 0, 0.17]], 14, t.a, t.b);
+for (const s of [-1, 1]) c.roc(0.30, 0.58, s * 0.16, 0.20, 0.27, 0.14, t.a, 3, 0, 0, 0.15, 2).roc(-0.44, 0.56, s * 0.13, 0.20, 0.23, 0.13, t.a, 4, 0, 0, -0.2, 2);
+for (let i = 0; i < 22; i++) {
+const u = i / 21 * (dos.length - 1), k = Math.min(dos.length - 2, Math.floor(u)), f = u - k, x = dos[k][0] + (dos[k + 1][0] - dos[k][0]) * f, y = dos[k][1] + (dos[k + 1][1] - dos[k][1]) * f, g = 0.07 + 0.11 * i / 21;
+for (const s of [-1, 1]) c.plume([[x + 0.05, y - 0.07, s * 0.035], [x, y + g * 0.5, s * 0.03], [x - 0.07, y + g, s * 0.012]], 0.075, t.v, i % 3 ? t.b : t.c, [1, 0.2, 0]);
+}
+for (let i = 0; i < 44; i++) {
+const u = hz(i, 2, 5, 1), s = i % 2 ? 1 : -1, a = 0.45 + 1.25 * hz(i, 7, 1, 3), x = -0.48 + u * 0.92, rr = 0.245 + 0.06 * u, y = 0.605 + 0.07 * u;
+c.plume([[x + 0.09, y + Math.cos(a) * rr * 0.98, s * Math.sin(a) * rr * 0.98], [x, y + Math.cos(a) * rr * 1.07, s * Math.sin(a) * rr * 1.07], [x - 0.12, y + Math.cos(a) * rr * 1.03 - 0.03, s * Math.sin(a) * rr * 1.05]], 0.06, i % 3 ? t.b : t.c, i % 3 ? t.a : t.b, [0, -Math.sin(a), s * Math.cos(a)]);
+}
+const [h, hl] = P('tete', 0.54, 0.68, 0);
+h.tube([[-0.06, 0.02, 0, 0.19], [0.08, 0.00, 0, 0.185], [0.20, -0.05, 0, 0.145], [0.32, -0.11, 0, 0.100], [0.44, -0.165, 0, 0.078], [0.505, -0.19, 0, 0.082]], 12, t.a, t.b);
+h.cyl(0.515, -0.195, 0, 0.084, 0.035, '#7a5650', 0, 0, -1.95, 12).tube([[0.14, -0.12, 0, 0.085], [0.30, -0.20, 0, 0.062], [0.42, -0.245, 0, 0.040], [0.45, -0.25, 0, 0.008]], 8, t.b, t.v);
+for (const s of [-1, 1]) {
+h.roc(0.535, -0.195, s * 0.030, 0.012, 0.022, 0.015, '#2a1816', 8, 0, 0, 0, 1);
+h.tube([[0.33, -0.17, s * 0.070, 0.026], [0.37, -0.15, s * 0.125, 0.023], [0.39, -0.08, s * 0.150, 0.017], [0.37, 0.00, s * 0.145, 0.003]], 6, '#f2e6c8', '#d8c49a');
+h.tube([[0.36, -0.13, s * 0.062, 0.018], [0.41, -0.10, s * 0.098, 0.013], [0.41, -0.05, s * 0.104, 0.002]], 5, '#f2e6c8');
+hl.roc(0.205, 0.030, s * 0.112, 0.020, 0.017, 0.016, t.l, 13, 0, 0, 0, 1); h.bloc(0.20, 0.062, s * 0.108, 0.085, 0.022, 0.05, t.v, 0.9, 0.3 * s, 0, -0.35);
+h.plume([[0.02, 0.12, s * 0.12], [-0.01, 0.23, s * 0.19], [-0.05, 0.33, s * 0.21]], 0.13, t.a, t.v, [0.8, 0, -s * 0.5]).plume([[0.035, 0.13, s * 0.125], [0.01, 0.22, s * 0.185], [-0.03, 0.29, s * 0.205]], 0.07, '#8a5e52', t.b, [0.8, 0, -s * 0.5]);
+for (let i = 0; i < 5; i++) h.plume([[0.12 - i * 0.02, 0.04 - i * 0.04, s * 0.15], [0.03 - i * 0.02, -0.02 - i * 0.045, s * 0.205], [-0.09, -0.06 - i * 0.05, s * 0.21]], 0.08, i % 2 ? t.c : t.b, t.b, [0.2, 1, 0]);
+}
+for (let i = 0; i < 6; i++) h.plume([[0.13 - i * 0.04, 0.13 + i * 0.012, 0], [0.09 - i * 0.04, 0.24 + i * 0.014, 0], [0.02 - i * 0.04, 0.29 + i * 0.02, 0]], 0.06, t.v, t.c, [1, 0.3, 0.2]);
+for (const [n, x, s] of [['jambeG', 0.34, -1], ['jambeD', 0.34, 1], ['jambeD2', -0.44, 1], ['jambeG2', -0.44, -1]]) {
+const av = x > 0, y = 0.56, [j] = P(n, x, y, s * 0.15); j.tube([[0, 0.04, 0, av ? 0.115 : 0.135], [av ? 0 : 0.03, -0.15, 0, av ? 0.082 : 0.092], [av ? 0.01 : -0.06, -0.29, 0, 0.050], [av ? 0 : -0.02, -0.44, 0, 0.040], [0.015, -0.49, 0, 0.046]], 9, t.a, t.b);
+for (const z of [-1, 1]) j.cone(0.035, -0.515, z * 0.024, 0.036, 0.09, t.v, 0, 0, -0.12, 6);
+}
+const [q] = P('queue0', -0.65, 0.66, 0); q.tube([[0, 0, 0, 0.028], [-0.08, -0.06, 0.02, 0.020], [-0.12, -0.18, 0.03, 0.014], [-0.12, -0.24, 0.03, 0.003]], 6, t.a, t.b); for (let i = 0; i < 4; i++) q.plume([[-0.12, -0.20, 0.03], [-0.13 - i * 0.01, -0.28, 0.01 + i * 0.012], [-0.12, -0.36, i * 0.018]], 0.035, t.v, t.v, [1, 0, 0.4]);
+return R;
 };
 F.singe = (t) => {
 const [R, P] = neuf(), [c, l] = P('corps', 0, 0, 0);
@@ -13971,8 +14019,8 @@ function betesAnim(d, P, corps, t, ar, mv) {
 const f = d.f, pas = mv ? mv * 0.5 : 0, sin = Math.sin;
 for (const [n, k] of [['jambeD2', 0], ['jambeG2', Math.PI], ['jambeG3', 0], ['jambeD3', Math.PI]]) if (P[n]) P[n].rotation.z = mv ? sin(pas + k) * 0.5 : 0;
 for (let i = 0; i < 5; i++) if (P['queue' + i]) P['queue' + i].rotation.set(sin(t * 1.6 + i * 1.1) * 0.05, sin(t * 1.9 + i * 0.8) * (0.14 + ar * 0.2), sin(t * 1.3 + i) * 0.07);
-if (P.tete && f !== 'cobra' && f !== 'dragon' && f !== 'ver') { P.tete.position.y = P.tete.userData.y + corps.position.y + sin(t * 1.7) * 0.012 - (f === 'fauve' ? ar * 0.10 : 0); P.tete.rotation.set(0, sin(t * 0.8) * 0.12 * (1 - ar), ar * (f === 'fauve' ? -0.25 : 0.2)); }
-if (f === 'fauve' || f === 'lezard' || f === 'tortue') { corps.rotation.z = -ar * (f === 'tortue' ? 0.03 : 0.07); corps.scale.y = 1 + sin(t * 1.7) * 0.008; }
+if (P.tete && f !== 'cobra' && f !== 'dragon' && f !== 'ver') { P.tete.position.y = P.tete.userData.y + corps.position.y + sin(t * 1.7) * 0.012 - (f === 'fauve' || f === 'sanglier' ? ar * 0.10 : 0); P.tete.rotation.set(0, sin(t * 0.8) * 0.12 * (1 - ar), ar * (f === 'fauve' || f === 'sanglier' ? -0.25 : 0.2)); }
+if (f === 'fauve' || f === 'sanglier' || f === 'lezard' || f === 'tortue') { corps.rotation.z = -ar * (f === 'tortue' ? 0.03 : 0.07); corps.scale.y = 1 + sin(t * 1.7) * 0.008; }
 if (f === 'spectre') { corps.position.y = 0.10 + sin(t * 1.5) * 0.06; corps.rotation.z = -(mv ? 0.20 : 0.03) - ar * 0.12; [P.brasG, P.brasD].forEach((a, i) => { a.rotation.z = 0.15 + sin(t * 1.4 + i * 1.7) * 0.12 + ar * 0.85; a.rotation.x = (i ? 1 : -1) * (0.05 + ar * 0.15); }); }
 if (f === 'crabe') { [P.brasG, P.brasD].forEach((a, i) => { a.rotation.set(0, sin(t * 1.3 + i * 2) * 0.12, 0.08 + ar * 0.7 + sin(t * 1.7 + i) * 0.05); }); corps.rotation.z = 0; corps.position.y = 0; ['jambeG', 'jambeG2', 'jambeG3', 'jambeD', 'jambeD2', 'jambeD3'].forEach((n, i) => { P[n].rotation.set(0, mv ? sin(pas * 1.6 + i * 2.1) * 0.35 : 0, 0); }); }
 if (f === 'scorpion') { [P.brasG, P.brasD].forEach((a, i) => a.rotation.set(0, (i ? 1 : -1) * (0.05 - ar * 0.25) + sin(t * 1.2 + i * 2) * 0.08, 0.05 + ar * 0.35)); P.queue0.rotation.set(sin(t * 1.3) * 0.06, 0, -ar * 0.75 + sin(t * 1.6) * 0.05); corps.rotation.z = 0; corps.position.y = 0; ['jambeG', 'jambeD2', 'jambeD', 'jambeG2'].forEach((n, i) => P[n].rotation.set(0, mv ? sin(pas * 1.6 + (i > 1 ? Math.PI : 0)) * 0.3 : 0, 0)); }
@@ -15179,6 +15227,47 @@ tour([[0.34, 0.50], [0.44, 0.54], [0.56, 0.64], [0.60, 0.76], [0.57, 0.78], [0.6
 for (let k = 0; k < 3; k++) { const a = k * 2.0944 + 0.52, x = Math.cos(a), z = Math.sin(a); A.tube((u) => { const r = 0.42 + 0.20 * Math.sin(u * 3.1) - 0.02 * u; return [x * r, 0.60 - 0.58 * u, z * r]; }, (u) => 0.075 - 0.025 * Math.sin(u * 3.1), 8, 7, (i, j) => j > 6 ? c : b); A.boule(x * 0.46, 0.03, z * 0.46, 0.09, 0.05, 0.09, c, null, 7); A.boule(x * 0.60, 0.70, z * 0.60, 0.06, 0.06, 0.06, c, null, 7);
 const q = a + 1.0472, X = Math.cos(q) * 0.62, Z = Math.sin(q) * 0.62; A.tube((u) => { const t = u * 6.2832; return [X - Math.sin(q) * 0.09 * Math.cos(t), 0.62 + 0.09 * Math.sin(t), Z + Math.cos(q) * 0.09 * Math.cos(t)]; }, () => 0.016, 12, 5, () => c); }
 for (let i = 0; i < 16; i++) { const a = al() * 6.28, r = Math.sqrt(al()) * 0.44; A.boule(Math.cos(a) * r, 0.80 + al() * 0.05, Math.sin(a) * r, 0.08, 0.055, 0.07, ['#ff7a2a', '#ffb04a', '#5a2414', '#30180e'][i % 4], null, 5); }
+return A.fin();
+}
+const PORTAIL_TONS = {
+dungeon: { mur: '#8d8577', trim: '#c9a24a', accent: '#8a2f24', toit: '#3f5a58' },
+boss: { mur: '#574641', trim: '#b8482e', accent: '#7a1c18', toit: '#2c2224' },
+exit: { mur: '#98a09c', trim: '#c4b384', accent: '#4f7a78', toit: '#5a7076' },
+};
+function portailGeo(T, genre, theme) {
+const p = PORTAIL_TONS[genre] || PORTAIL_TONS.dungeon, th = theme || p, o = batiAtelier(T, 400 + genre.length * 13), { A, boite, tour, pointe } = o, t = mobilierTons(T, th);
+const H = genre === 'exit' ? 2.5 : 3.0, toit = p.toit || (theme ? t.m(th.mur, -0.45) : PORTAIL_TONS.dungeon.toit);
+boite(-1.75, 1.75, 0, 0.08, -0.75, 1.0, t.pied); boite(-1.55, 1.55, 0.08, 0.16, -0.6, 0.72, t.ombre); boite(-0.85, 0.85, 0.16, 0.18, -0.55, 0.66, t.clair);
+for (const s of [-1, 1]) {
+const x = s * 1.16;
+boite(x - 0.36, x + 0.36, 0.08, 0.42, -0.36, 0.36, t.pied); boite(x - 0.31, x + 0.31, 0.42, 0.54, -0.31, 0.31, t.clair);
+const n = 6; for (let i = 0; i < n; i++) { const y = 0.54 + i * (H - 0.54) / n, d = 0.225 + 0.02 * o.al(); boite(x - d, x + d, y + 0.012, y + (H - 0.54) / n - 0.012, -d, d, i % 2 ? t.mur : t.clair); }
+boite(x - 0.20, x + 0.20, 0.54, H, -0.20, 0.20, t.ombre);
+boite(x - 0.12, x + 0.12, 1.0, H - 0.45, 0.245, 0.262, th.accent); for (const y of [0.97, H - 0.45]) boite(x - 0.15, x + 0.15, y, y + 0.04, 0.24, 0.275, t.or);
+boite(x - 0.32, x + 0.32, H, H + 0.14, -0.32, 0.32, t.clair);
+A.tube((u) => [s * (0.90 - 0.42 * u), H - 0.52 + 0.50 * Math.sin(u * 1.5708), 0], () => 0.055, 6, 6, () => t.or);
+if (genre === 'boss') { A.tube((u) => [s * (1.42 + 0.62 * Math.sin(u * 2.0)), H + 0.42 + 1.15 * u, 0.05], (u) => 0.13 * (1 - u) + 0.012, 9, 8, (i) => i > 5 ? '#e8d8b8' : '#6a5844'); for (let k = 0; k < 3; k++) pointe(x + s * 0.24, 0.9 + k * 0.62, 0, 0.09, 0.05, '#3a2c28', s * 0.32, 0, 5); }
+else { A.fil([s * 0.86, H - 0.02, 0.30], [s * 0.86, H - 0.30, 0.30], 0.012, '#3a2a20'); tour([[0.05, H - 0.74], [0.13, H - 0.68], [0.17, H - 0.54], [0.13, H - 0.38], [0.05, H - 0.32]], 10, (i) => i === 1 || i === 2 ? th.feu || '#ffcf7a' : t.or, s * 0.86, 0.30); }
+}
+boite(-1.62, 1.62, H + 0.14, H + 0.40, -0.20, 0.20, genre === 'exit' ? t.clair : th.accent); boite(-1.66, 1.66, H + 0.40, H + 0.48, -0.25, 0.25, t.or);
+for (let i = 0; i < 9; i++) { const x = -1.28 + i * 0.32; if (Math.abs(x) > 0.5) boite(x - 0.07, x + 0.07, H + 0.20, H + 0.34, 0.20, 0.225, t.or); }
+boite(-0.44, 0.44, H + 0.02, H + 0.56, 0.20, 0.28, '#231a18'); for (const [a, b, c, d] of [[-0.48, 0.48, 0.52, 0.58], [-0.48, 0.48, 0.0, 0.06], [-0.48, -0.42, 0.0, 0.58], [0.42, 0.48, 0.0, 0.58]]) boite(a, b, H + c, H + d, 0.20, 0.31, t.or);
+for (const x of [-0.22, 0.02, 0.24]) { boite(x - 0.07, x + 0.07, H + 0.27, H + 0.31, 0.28, 0.295, t.or); boite(x - 0.015, x + 0.015, H + 0.14, H + 0.44, 0.28, 0.295, t.or); }
+if (genre === 'boss') { for (let i = -2; i <= 2; i++) pointe(i * 0.36, H + 0.48, 0, 0.12, 0.50 - 0.10 * Math.abs(i), '#4a3a36', 0, 0, 4); }
+else {
+const P = o.rect(1.95, 0.72), Q = o.rect(1.28, 0.03), W = o.rect(1.60, 0.24); o.toit(P, Q, H + 0.50, genre === 'exit' ? 0.42 : 0.56, 0.24, toit, t.or, W);
+const y = H + (genre === 'exit' ? 0.92 : 1.06); boite(-1.30, 1.30, y, y + 0.13, -0.07, 0.07, t.m(toit, -0.25));
+for (const s of [-1, 1]) A.tube((u) => [s * (1.30 + 0.20 * u), y + 0.06 + 0.30 * u * u, 0], (u) => 0.09 * (1 - 0.7 * u), 5, 6, () => t.or);
+}
+return A.fin();
+}
+function vantauxGeo(T, theme) {
+const { A, boite } = mobilierAtelier(T, 451), t = mobilierTons(T, theme || PORTAIL_TONS.dungeon);
+for (const s of [-1, 1]) {
+for (let i = 0; i < 4; i++) { const x = s * (0.12 + i * 0.215); boite(x - 0.102, x + 0.102, 0.18, 2.98, -0.06, 0.05, i % 2 ? '#5a3a26' : '#4c3020'); }
+for (const y of [0.45, 1.55, 2.6]) { boite(s < 0 ? -0.86 : 0.03, s < 0 ? -0.03 : 0.86, y, y + 0.16, 0.05, 0.09, t.ombre); for (let i = 0; i < 4; i++) A.boule(s * (0.12 + i * 0.215), y + 0.08, 0.10, 0.045, 0.045, 0.03, t.or, null, 6); }
+A.tube((u) => [s * 0.20 + Math.cos(u * 6.2832) * 0.10, 1.32 + Math.sin(u * 6.2832) * 0.10, 0.12], () => 0.018, 12, 5, () => t.or);
+}
 return A.fin();
 }
 const cv = document.getElementById('cv');
@@ -17447,6 +17536,13 @@ case 'sph': g = new T.SphereGeometry(1, 16, 12); break;
 case 'sph2': g = new T.IcosahedronGeometry(1, 2); break;
 case 'sphL': g = new T.SphereGeometry(1, 32, 20); break;
 case 'hemi': g = new T.SphereGeometry(1, 12, 6, 0, TAU, 0, Math.PI / 2); break;
+case 'digue': {
+const pos = [], ix = [], N = 18, V = [[-1, 0], [-0.74, 0.55], [-0.40, 0.94], [0, 1], [0.40, 0.94], [0.74, 0.55], [1, 0]];
+for (let i = 0; i <= N; i++) { const u = i / N, bout = Math.min(1, 0.35 + Math.min(u, 1 - u) * 9), o = Math.sin(u * 9.3) * 0.16 + Math.sin(u * 23 + 1) * 0.07;
+V.forEach(([z, y], k) => pos.push(u - 0.5, y * bout * (0.90 + 0.10 * Math.sin(u * 17 + k)), z * (0.92 + 0.08 * Math.sin(u * 31 + k * 2)) * (0.6 + 0.4 * bout) + o)); }
+for (let i = 0; i < N; i++) for (let k = 0; k < 6; k++) { const q = i * 7 + k; ix.push(q, q + 1, q + 7, q + 1, q + 8, q + 7); }
+g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); break;
+}
 case 'hemiL': g = new T.SphereGeometry(1, 24, 12, 0, TAU, 0, Math.PI / 2); break;
 case 'cyl': g = new T.CylinderGeometry(1, 1, 1, 8); break;
 case 'cyl6': g = new T.CylinderGeometry(1, 1, 1, 6); break;
@@ -18096,6 +18192,7 @@ sh.fragmentShader = 'varying vec2 vGW; uniform sampler2D tGrass, tDirt, tSeche, 
 + '   float road = smoothstep(0.0, 0.09, base.r - base.g);\n'
 + '   vec3 sentier = mix(texture2D(tSeche, (vGW + warp) * 0.4).rgb, texture2D(tSeche, vGW * 0.11 + vec2(2.0, 5.0)).rgb, 0.4);\n'
 + '   sentier = mix(sentier, dirt * vec3(1.05, 0.98, 0.9), 0.5);\n'
++ '   if (uMer > 0.5) { float gr = dot(sentier, vec3(0.299, 0.587, 0.114)); sentier = vec3(0.70, 0.63, 0.45) * (0.62 + 0.85 * gr); road *= 0.62; }\n'
 + '   photo = mix(photo, sentier * vec3(1.08, 0.96, 0.8), road * (1.0 - water));\n'
 + ' }\n'
 + ' if (uMode > 0.5) { float hh = dot(photo, vec3(0.299, 0.587, 0.114)); photo *= clamp(1.0 + (dFdx(hh) - dFdy(hh)) * 4.0, 0.9, 1.1); }\n'
@@ -20160,8 +20257,9 @@ break;
 case 'colonne': {
 base.compose(V1.set(X, hSol(d.x, d.y), Z), Q1.identity(), S1.set(1, 1, 1));
 {
+const bris = !!(d.bris || (d.mat && themeDonjon(sc) && sc.spawn && d.y > sc.spawn.y));
 const thC = themeDonjon(sc), thA = thC ? null : themeArene(sc), th = thC || thA || { mur: d.c || '#d4cbb8', trim: d.laque ? '#e6c878' : '#c9a24a', accent: '#8a3030' };
-meuble('col-' + (thC ? sc.dungeon : (thA ? thA.style : '') + th.mur + th.trim) + (d.bris ? '-b' : ''), () => colonneLieuGeo(T, th, thC ? MOBILIER_STYLES[sc.dungeon] || '' : thA ? thA.style : 'nuees', !!d.bris));
+meuble('col-' + (thC ? sc.dungeon : (thA ? thA.style : '') + th.mur + th.trim) + (bris ? '-b' : ''), () => colonneLieuGeo(T, th, thC ? MOBILIER_STYLES[sc.dungeon] || '' : thA ? thA.style : 'nuees', bris));
 }
 break;
 }
@@ -20764,30 +20862,25 @@ const berge = 0.95;
 const ew = Math.max(1.6, w - berge * 2), ed = Math.max(1.6, dd - berge * 2);
 const seed = (d.x || 0) * 0.013 + (d.y || 0) * 0.007 + (d.marche || 0) * 1.7 + (d.v || 0) * 4.1;
 const terres = ['#6a5844', '#7a6854', '#5a4836', '#8a7660', '#6e5c48'];
-const verts = ['#3a8a28', '#4a9e32', '#2f7a22', '#56a838'];
+const verts = ['#3a8a28', '#4a9e32', '#2f7a22', '#56a838'], herbe = '#5f8438';
 const hsh = (n) => { const u = Math.abs(Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453); return u - Math.floor(u); };
 put('quad', 'b', '#0e1810', 0, 0.016, 0, ew * 0.5, 1, ed * 0.5, 0, 0, 0, false);
 const teinte = mixHex('#1a3022', '#142818', 0.2 + (d.v || 0.4) * 0.28 + hsh(3) * 0.16);
 paint = 'riziere';
 put('quad', 't', teinte, 0, 0.07, 0, ew * 0.5, 1, ed * 0.5, 0, 0, 0, false);
 paint = '';
-const motte = (x, z, k) => {
-const f = hsh(k), f2 = hsh(k + 17), f3 = hsh(k + 31);
-const rx = 0.68 + f * 0.42, rz = 0.52 + f2 * 0.36, h = 0.24 + f3 * 0.12;
-const ox = (f - 0.5) * 0.42, oz = (f2 - 0.5) * 0.36;
-if (d.terrasse) put('hemiL', 't', terres[k % 5], x + ox, 0, z + oz, rx, h, rz, 0, f * 2.4, 0, false);
-else put('hemi', 't', terres[k % 5], x + ox, 0, z + oz, rx, h, rz, 0, f * 2.4, 0, false);
-put('tuft', 't', verts[k % 4], x + ox * 0.2, h * 0.95, z + oz * 0.2, 1.15, 0.42 + f * 0.14, 1.15, 0, k * 0.73, 0, false);
-put('tuft', 't', verts[(k + 2) % 4], x + ox * 0.55 + 0.1, h * 0.82, z + oz * 0.2 - 0.08, 0.95, 0.36, 0.95, 0, k * 1.1, 0, false);
-};
 const digueLigne = (x0, z0, x1, z1, k0) => {
-const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz);
-if (len < 0.3) return;
-const px = len > 0.01 ? -dz / len : 0, pz = len > 0.01 ? dx / len : 0;
-const n = Math.max(3, Math.round(len / 0.55));
-for (let i = 0; i <= n; i++) {
-const t = i / n, ond = Math.sin(t * 5.4 + k0) * 0.28;
-motte(x0 + dx * t + px * ond, z0 + dz * t + pz * ond, k0 + i * 3);
+const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz); if (len < 0.3) return;
+const n = Math.max(1, Math.round(len / 5)), l = len / n + 0.5, ry = -Math.atan2(dz, dx);
+for (let i = 0; i < n; i++) {
+const t = (i + 0.5) / n, x = x0 + dx * t, z = z0 + dz * t, f = hsh(k0 + i * 3), tour = ry + (f > 0.5 ? Math.PI : 0), h = 0.27 + f * 0.05;
+put('digue', 't', terres[k0 % 3], x, 0, z, l, h, 0.62, 0, tour, 0, false);
+put('digue', 't', shade(herbe, (f - 0.5) * 0.10), x, 0.045, z, l - 0.12, h, 0.44, 0, tour, 0, false);
+}
+const m = Math.round(len / 0.42);
+for (let i = 0; i <= m; i++) {
+const t = i / m, f = hsh(k0 + i * 7), c = (hsh(k0 + i * 11) - 0.5) * 0.7;
+put('tuft', 't', verts[(k0 + i) % 4], x0 + dx * t - dz / len * c, 0.27 - Math.abs(c) * 0.3, z0 + dz * t + dx / len * c, 0.9, 0.26 + f * 0.20, 0.9, 0, i * 0.73, 0, false);
 }
 };
 const x0 = -ew / 2, z0 = -ed / 2;
@@ -20820,22 +20913,19 @@ const hshP = (n) => { const u = Math.abs(Math.sin(n * 12.9898 + seedP * 78.233) 
 const terresP = ['#6a5844', '#7a6854', '#5a4836', '#8a7660', '#6e5c48'];
 const vertsP = ['#3a8a28', '#4a9e32', '#2f7a22', '#56a838'];
 paint = '';
-put('quad', 't', '#5a4838', 0, 0.02, 0, w * 0.5, 1, dd * 0.5, 0, 0, 0, false);
-const berm = (x, z, k) => {
-const f = hshP(k), f2 = hshP(k + 9);
-put('hemiL', 't', terresP[k % 5], x + (f - 0.5) * 0.16, 0, z + (f2 - 0.5) * 0.1, 0.42 + f * 0.18, 0.12 + f2 * 0.05, 0.28 + f * 0.1, 0, f * 2.1, 0, false);
-};
-const rows = Math.max(3, Math.min(10, Math.floor((dd - 0.5) / (d.type === 'champ' ? 0.62 : 0.42))));
-const cols = Math.max(4, Math.min(16, Math.floor((w - 0.5) / (d.type === 'champ' ? 0.48 : 0.36))));
+put('quad', 't', '#4c3c2e', 0, 0.02, 0, w * 0.5, 1, dd * 0.5, 0, 0, 0, false);
+const rows = Math.max(3, Math.min(18, Math.floor((dd - 0.5) / (d.type === 'champ' ? 0.72 : 0.5))));
+const cols = Math.max(4, Math.min(24, Math.floor((w - 0.5) / (d.type === 'champ' ? 0.5 : 0.36))));
+const pasR = (dd - 0.4) / rows, dl = Math.min(0.34, pasR * 0.46), nS = Math.max(1, Math.round(w / 6)), lS = (w - 0.4) / nS;
 for (let r = 0; r < rows; r++) {
-const z = -dd / 2 + 0.28 + (r + 0.5) * (dd - 0.56) / rows;
-const nB = Math.max(3, Math.round((w - 0.5) / 0.48));
-for (let i = 0; i <= nB; i++) berm(-w / 2 + 0.28 + i * (w - 0.56) / nB, z, r * 17 + i);
+const z = -dd / 2 + 0.2 + (r + 0.5) * pasR, chou = (r + Math.floor((d.v || 0) * 10)) % 3 === 0;
+for (let i = 0; i < nS; i++) put('digue', 't', terresP[(r * 2 + 1) % 3], -w / 2 + 0.2 + (i + 0.5) * lS, 0.01, z, lS + 0.3, 0.13 + hshP(r * 5 + i) * 0.04, dl, 0, (r + i) % 2 ? Math.PI : 0, 0, false);
 for (let c = 0; c < cols; c++) {
-const x = -w / 2 + 0.28 + (c + 0.5) * (w - 0.56) / cols;
-const f = hshP(r * 29 + c * 7);
-if ((r + Math.floor((d.v || 0) * 10) + c) % 4 === 0) put('sph', 't', '#7aa04a', x, 0.22 + f * 0.06, z, 0.12, 0.1, 0.12, 0, 0, 0, false);
-else put('tuft', 't', vertsP[(r + c) % 4], x + (f - 0.5) * 0.04, 0.02, z, 0.85, 0.38 + f * 0.1, 0.85, 0, (r * 3 + c) * 0.6, 0, false);
+const x = -w / 2 + 0.36 + (c + 0.5) * (w - 0.72) / cols, f = hshP(r * 29 + c * 7), y = 0.11;
+if (chou) {
+if (c % 2) continue;
+put('hemi', 't', '#4f7f3c', x, y, z, 0.20 + f * 0.04, 0.09, 0.20 + f * 0.04, 0, f * 6, 0, false); put('sph', 't', '#86ac5a', x, y + 0.09, z, 0.115, 0.10, 0.115, 0, 0, 0, false);
+} else put('tuft', 't', vertsP[(r + (f > 0.5 ? 1 : 0)) % 4], x + (f - 0.5) * 0.06, y - 0.03, z, 0.95, 0.42 + f * 0.16, 0.95, 0, (r * 3 + c) * 0.6, 0, false);
 }
 }
 if (d.type === 'champ') {
@@ -22743,12 +22833,14 @@ for (const [w, a] of [[420, 0.42], [150, 0.5]]) tour(() => { const q = x.createR
 let r = 11 + id.length * 97 + id.charCodeAt(0) * 13; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
 for (let i = 0; i < 60; i++) { const cy = y(5 + rnd() * 16), w = 60 + rnd() * 200, cx = rnd() * LX, h = 2 + rnd() * 7; x.fillStyle = 'rgba(255,246,230,' + (0.05 + rnd() * 0.12) * (0.4 + 0.6 * doux) + ')'; tour(() => { x.beginPath(); x.ellipse(cx, cy, w, h, 0, 0, TAU); x.fill(); }); }
 const cristal = id === 'abysses', encre = cristal ? '#7a4ac0' : mixHex(mixHex(L.sky, L.ground, 0.4), '#26405a', 0.5);
+const eclat = (dx, w, ph) => { const q = dx / w, p = (ph / 6 - 0.5) * 1.5; return Math.max(0, q < p ? (q + 1) / (p + 1) : (1 - q) / (1 - p)); };
 for (const [bas, haut, pas, force] of [[3.6, 7.2, 150, 0.3], [2.2, 4.6, 105, 0.45], [0.9, 2.5, 70, 0.62]]) {
-const n = Math.round(LX / pas), P = []; for (let i = 0; i < n; i++) P.push([i * pas + rnd() * pas * 0.5, bas + rnd() * (haut - bas), pas * (cristal ? 0.22 : 0.75 + rnd() * 0.8), rnd() * 6]);
+const n = Math.round(LX / pas), P = []; for (let i = 0; i < n; i++) P.push([i * pas + rnd() * pas * 0.5, bas + rnd() * (haut - bas), pas * (cristal ? 0.12 + rnd() * 0.3 : 0.75 + rnd() * 0.8), rnd() * 6]);
+if (cristal) for (const p of P) { p[1] = bas + (haut - bas) * Math.pow(p[3] / 6, 2.4) * 1.5; p[0] += (p[3] * 7 % 1 - 0.5) * pas * 1.6; }
 const q = x.createLinearGradient(0, y(haut), 0, y(0)), t = mixHex(hor, encre, force); q.addColorStop(0, t); q.addColorStop(0.45, rgba(t, 0.85)); q.addColorStop(1, rgba(hor, 0)); x.fillStyle = q;
 x.beginPath(); x.moveTo(0, y(0));
 for (let u = 0; u <= LX; u += 3) {
-let e = 0.25; for (const [c0, h, w, ph] of P) for (const o of [-LX, 0, LX]) { const d = Math.abs(u - c0 - o) / w; if (d < 1) e = Math.max(e, h * (cristal ? 1 - d : Math.pow(1 - d, 1.25) * (1 + 0.09 * Math.sin(d * 17 + ph) + 0.05 * Math.sin(d * 41 + ph)))); }
+let e = 0.25; for (const [c0, h, w, ph] of P) for (const o of [-LX, 0, LX]) { const d = Math.abs(u - c0 - o) / w; if (d < 1) e = Math.max(e, h * (cristal ? eclat(u - c0 - o, w, ph) : Math.pow(1 - d, 1.25) * (1 + 0.09 * Math.sin(d * 17 + ph) + 0.05 * Math.sin(d * 41 + ph)))); }
 x.lineTo(u, y(e));
 }
 x.lineTo(LX, y(0)); x.fill();
@@ -22765,9 +22857,10 @@ let g0 = 7 + id.length * 53 + id.charCodeAt(1) * 29; const rnd = () => (g0 = (g0
 const pos = [], cl = [], idx = [], N = 300, A0 = -1.35, A1 = 1.35;
 for (const [ray, haut, force, q] of [[1.0, 6.4, 0.2, 0], [0.93, 4.0, 0.34, 6]]) {
 const c = col(mixHex(hor, encre, force)), b0 = pos.length / 3;
+const E = cr ? Array.from({ length: 26 }, () => { const k = rnd(); return [A0 + (A1 - A0) * rnd(), 0.025 + rnd() * 0.05, 0.25 + k * k * 1.05, (rnd() - 0.5) * 1.5]; }) : [];
 for (let i = 0; i <= N; i++) {
 const a = A0 + (A1 - A0) * i / N; let h = 0.5 + 0.28 * Math.sin(a * 5.3 + ph[q]) + 0.16 * Math.sin(a * 11.7 + ph[q + 1]) + 0.08 * Math.sin(a * 23 + ph[q + 2]);
-if (cr) h = Math.max(0.08, h * 0.5 + 0.7 * Math.max(0, 1 - Math.abs(((a * 7 + ph[q + 3]) % 1 + 1) % 1 - 0.5) * 5));
+if (cr) { h = Math.max(0.08, h * 0.42); for (const [a0, w, k, p] of E) { const d = (a - a0) / w; if (d > -1 && d < 1) h = Math.max(h, k * (d < p ? (d + 1) / (p + 1) : (1 - d) / (1 - p))); } }
 else if (bois) h += bois * (0.12 * Math.abs(Math.sin(a * 41 + ph[q + 3])) + 0.09 * Math.abs(Math.sin(a * 67 + ph[q + 4])) + 0.04 * rnd());
 h = Math.max(0.1, h) * haut;
 for (const [k, o] of [[-0.12, 0], [0.45, 0.55], [1, 0.92]]) { pos.push(Math.sin(a) * ray, h * k, -Math.cos(a) * ray); cl.push(c.r, c.g, c.b, o); }
@@ -27308,35 +27401,27 @@ o.top = 1.8;
 o.update = () => {}; return o;
 }
 const colr = p.type === 'boss' ? '#ff3a3a' : p.type === 'exit' ? '#bfe8ff' : p.type === 'gate' ? '#7fd0ff' : '#7a7aff';
-if (p.id === 'crypte_sceau') {
-const stone = sharedToon('#c4baa8'), foot = sharedToon('#6e675c'), gold = sharedBasic('#e7c56a');
-mesh(root, 'box', foot, 0, 0.05, 0.28, 1.7, 0.1, 0.85);
-mesh(root, 'box', foot, 0, 0.12, -0.05, 2.15, 0.08, 0.55);
-mesh(root, 'box', stone, -1.05, 1.05, 0, 0.4, 2.1, 0.46);
-mesh(root, 'box', stone, 1.05, 1.05, 0, 0.4, 2.1, 0.46);
-mesh(root, 'box', foot, 0, 2.2, 0, 2.6, 0.28, 0.52);
-mesh(root, 'box', gold, 0, 2.2, 0.29, 0.32, 0.18, 0.05);
-o.update = () => { glows.add(W(p.x), 1.35, W(p.y), 2.4, pc('#e7c56a'), 0.28); };
-o.top = 2.5;
-return o;
-}
-if (p.type === 'dungeon' || p.type === 'boss' || p.type === 'gate') {
-const boss = p.type === 'boss';
-const st = sharedToon(boss ? '#6a5048' : '#c4baa8');
-mesh(root, 'box', st, -1.05, 1.6, 0, 0.5, 3.2, 0.5); mesh(root, 'box', st, 1.05, 1.6, 0, 0.5, 3.2, 0.5);
-mesh(root, 'box', sharedToon(boss ? '#4a2a22' : '#8a8478'), 0, 3.4, 0, 2.8, 0.4, 0.55);
-mesh(root, 'box', sharedToon(boss ? '#c9402f' : '#c9a24a'), 0, 3.72, 0.22, 2.2, 0.16, 0.18);
-o.bars = group(root); for (let i = -2; i <= 2; i++) mesh(o.bars, 'cyl', sharedToon('#5a4a40'), i * 0.32, 1.5, 0, 0.06, 3.0, 0.06);
-}
-o.rings = [];
-const vm = (a) => new T.MeshBasicMaterial({ color: col(colr), transparent: true, opacity: a, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
-for (let i = 0; i < 3; i++) { const m = vm(0.35 + i * 0.15); const g = mesh(root, 'torusY', m, 0, 1.55, 0, 1.05 - i * 0.2, 1, 1.35 - i * 0.25, Math.PI / 2, 0, 0, false); g.userData.ownMat = true; o.rings.push(g); }
+const thP = p.type === 'gate' || p.type === 'exit' ? themeDonjon(curScene) : null;
+const pose = (geo) => { const m = new T.Mesh(geo, matSommets()); m.castShadow = m.receiveShadow = true; m.userData.ownGeo = true; return m; };
+root.add(pose(portailGeo(T, p.type, thP)));
+if (p.type === 'gate') { o.bars = group(root); o.bars.add(pose(vantauxGeo(T, thP))); }
+const haut = p.type === 'exit' ? 2.5 : 3.0, temps = { value: 0 };
+const voile = new T.Mesh(new T.PlaneGeometry(1.84, haut - 0.16), new T.ShaderMaterial({
+uniforms: { uT: temps, uC: { value: col(p.type === 'exit' ? '#5fa8d0' : colr) } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, toneMapped: false,
+vertexShader: 'varying vec2 vU; varying float vZ; void main() { vU = uv; vec4 q = modelViewMatrix * vec4(position, 1.0); vZ = -q.z; gl_Position = projectionMatrix * q; }',
+fragmentShader: 'uniform float uT; uniform vec3 uC; varying vec2 vU; varying float vZ; void main() { vec2 p = vec2((vU.x - 0.5) * 1.84, vU.y * 2.8);'
++ ' float a = sin(p.x * 5.0 + sin(p.y * 2.1 - uT * 0.9) * 1.6 + uT * 0.5), b = sin(p.x * 11.0 - sin(p.y * 3.3 - uT * 1.4) * 1.3 - uT * 0.7);'
++ ' float f = pow(0.5 + 0.5 * a, 3.0) * 0.55 + pow(0.5 + 0.5 * b, 5.0) * 0.35, c = exp(-3.2 * dot(vec2(p.x, (vU.y - 0.45) * 1.7), vec2(p.x, (vU.y - 0.45) * 1.7)));'
++ ' float e = smoothstep(0.0, 0.10, vU.x) * smoothstep(1.0, 0.90, vU.x) * smoothstep(1.0, 0.82, vU.y);'
++ ' gl_FragColor = vec4(mix(uC, vec3(1.0), c * 0.45), (0.16 + f * 0.5 + c * 0.42) * e * (1.0 - smoothstep(45.0, 80.0, vZ))); }',
+}));
+voile.position.y = 0.16 + (haut - 0.16) / 2; voile.userData.ownGeo = voile.userData.ownMat = true; voile.renderOrder = 3; root.add(voile);
 o.update = (t) => {
 const locked = p.type === 'gate' && p.locked; if (o.bars) o.bars.visible = locked;
-o.rings.forEach((g, i) => { g.visible = !locked; g.rotation.y = Math.PI / 2; g.rotation.x = Math.PI / 2; g.rotation.z = t * (0.8 + i * 0.3) * (i % 2 ? -1 : 1); });
-if (!locked) glows.add(W(p.x), 1.55, W(p.y), 5.5, pc(colr), 0.35);
+voile.visible = !locked; temps.value = t % 600;
+if (!locked) glows.add(W(p.x), 1.4, W(p.y) + 0.2, 4.6, pc(colr), 0.22);
 };
-o.top = 4.3;
+o.top = p.type === 'exit' ? 3.9 : 4.5;
 return o;
 }
 function buildNexus(n) {
@@ -29142,6 +29227,7 @@ return true;
 }
 return false;
 }
+const MEDAILLON_LOIN = new Set(['master', 'marchand', 'forgeron', 'autel', 'relais', 'factions', 'arene', 'marche']);
 function overlay(dt) {
 hudOccClear();
 ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, VW, VH);
@@ -29179,10 +29265,12 @@ const n = o.n; const st = NPC_STYLE[n.role] || NPC_STYLE.voix; const p = project
 const surBouton = labelUnderUi(p.x, p.y) || hudCoupe(p.x - 12 * kk, p.y - 12 * kk, 24 * kk, 24 * kk)
 || (heroBox && plateOverlap({ x: p.x - 11 * kk, y: p.y - 11 * kk, w: 22 * kk, h: 22 * kk }, heroBox))
 || PLATE_TAKEN.some((r) => plateOverlap({ x: p.x - 11 * kk, y: p.y - 11 * kk, w: 22 * kk, h: 22 * kk }, r));
-if (!surBouton) {
+const fm = MEDAILLON_LOIN.has(n.role) ? plateFade(n.x, n.y, 26, 34) : n.role === 'quete' ? plateFade(n.x, n.y, 11, 15) : plateFade(n.x, n.y, 4.5, 7.5);
+if (!surBouton && fm > 0.04) {
+ctx.save(); ctx.globalAlpha *= fm;
 PLATE_TAKEN.push({ x: p.x - 13 * kk, y: p.y - 13 * kk, w: 26 * kk, h: 26 * kk });
 ctx.fillStyle = 'rgba(12,10,12,0.75)'; ctx.beginPath(); ctx.arc(p.x, p.y, 11 * kk, 0, TAU); ctx.fill(); ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 1.2; ctx.stroke();
-ctx.fillStyle = '#f1e9d6'; ctx.font = ep(14) + 'px ' + HAN_FONT; ctx.textBaseline = 'middle'; ctx.fillText(st.glyph, p.x, p.y + 1); ctx.textBaseline = 'alphabetic';
+ctx.fillStyle = '#f1e9d6'; ctx.font = ep(14) + 'px ' + HAN_FONT; ctx.textBaseline = 'middle'; ctx.fillText(st.glyph, p.x, p.y + 1); ctx.textBaseline = 'alphabetic'; ctx.restore();
 }
 const below = p.y < VH * 0.36;
 const na = plateFade(n.x, n.y, 3.2, 6.2);
@@ -32194,10 +32282,7 @@ const used = Object.values(UI.pend).reduce((a, c) => a + c, 0); const left = S.p
 const fac = S.faction ? FACTIONS[S.faction].short : 'Aucune faction';
 b.append(el('h2', null, S.name),
 el('p', null, 'Niveau ' + S.level + ' · Archétype : ' + archetype() + ' · ' + fac + (S.elu ? ' · Élu du Murim' : '')));
-b.append(el('div', { class: 'p-actions row' },
-el('button', { class: 'btn primary', disabled: used === 0, onclick: () => { for (const k in UI.pend) S.attrs[k] += UI.pend[k]; S.points -= used; UI.pend = null; recomputeStats(); questEvent('alloc'); sfx('quest'); saveState(); renderPanel(); } }, used ? 'Valider ' + used + ' point' + (used > 1 ? 's' : '') : 'Valider les points'),
-el('button', { class: 'btn', disabled: used === 0, onclick: () => { UI.pend = null; renderPanel(); } }, 'Annuler'),
-el('button', { class: 'btn danger', disabled: S.mats.reinit <= 0, onclick: () => { let t = 0; for (const k in S.attrs) { t += S.attrs[k]; S.attrs[k] = 0; } S.points += t; S.mats.reinit--; recomputeStats(); toast('Caractéristiques réinitialisées', 'info'); renderPanel(); } }, 'Réinitialiser les caractéristiques (' + S.mats.reinit + ' pierre' + (S.mats.reinit > 1 ? 's' : '') + ')')));
+if (S.points > 0) b.append(el('button', { class: 'btn primary', style: 'width:100%;margin:2px 0 10px', onclick: () => { const c = document.getElementById('p-carac'); if (c) c.scrollIntoView({ block: 'start' }); } }, S.points + ' point' + (S.points > 1 ? 's' : '') + ' à répartir'));
 const left_ = el('div');
 {
 const cv = heroPreview();
@@ -32206,7 +32291,7 @@ for (const s of SLOTS) { const it = S.equip[s.k || s.id || s]; const nm = s.name
 b.append(el('div', { style: 'display:flex;gap:10px;align-items:flex-start;margin:4px 0 8px' }, cv, eq));
 }
 b.append(ficheRoyaume(), ficheVoies());
-left_.append(el('h3', null, 'Caractéristiques'), el('p', null, el('span', { class: 'pts' }, left + ' point' + (left > 1 ? 's' : '')), ' à investir (3 par niveau, aucune réinitialisation gratuite).'));
+left_.append(el('h3', { id: 'p-carac' }, 'Caractéristiques'), el('p', null, el('span', { class: 'pts' }, left + ' point' + (left > 1 ? 's' : '')), ' à investir (3 par niveau, aucune réinitialisation gratuite).'));
 for (const A of ATTRS) {
 const pv = UI.pend[A.k];
 left_.append(el('div', { class: 'attr' },
@@ -32215,6 +32300,10 @@ el('button', { class: 'pm', 'aria-label': 'Retirer', disabled: pv <= 0, onclick:
 el('span', { class: 'v' + (pv ? ' pend' : '') }, String(S.attrs[A.k] + pv)),
 el('button', { class: 'pm', 'aria-label': 'Ajouter', disabled: left <= 0, onclick: () => { UI.pend[A.k]++; renderPanel(); } }, '+')));
 }
+if (used > 0) left_.append(el('div', { class: 'p-actions row' },
+el('button', { class: 'btn primary', disabled: used === 0, onclick: () => { for (const k in UI.pend) S.attrs[k] += UI.pend[k]; S.points -= used; UI.pend = null; recomputeStats(); questEvent('alloc'); sfx('quest'); saveState(); renderPanel(); } }, used ? 'Valider ' + used + ' point' + (used > 1 ? 's' : '') : 'Valider les points'),
+el('button', { class: 'btn', disabled: used === 0, onclick: () => { UI.pend = null; renderPanel(); } }, 'Annuler')));
+if (S.mats.reinit > 0) left_.append(el('button', { class: 'btn danger', disabled: S.mats.reinit <= 0, onclick: () => { let t = 0; for (const k in S.attrs) { t += S.attrs[k]; S.attrs[k] = 0; } S.points += t; S.mats.reinit--; recomputeStats(); toast('Caractéristiques réinitialisées', 'info'); renderPanel(); } }, 'Réinitialiser les caractéristiques (' + S.mats.reinit + ' pierre' + (S.mats.reinit > 1 ? 's' : '') + ')'));
 const rt = repTier(S.rep || 0);
 left_.append(el('h3', null, 'Réputation · ' + rt.name), el('p', null, fmt(S.rep || 0) + ' / 1 000' + (repDiscount() ? ' · −' + Math.round(repDiscount() * 100) + ' % chez les marchands' : ' · Quêtes, donjons, boss et Légendes la font monter.')));
 renderMontures(left_);
@@ -55917,31 +56006,82 @@ else if (i % 3 === 1) push({ type: 'brume', x: x + 30, y: sy - 140, c: '#8a80a0'
 else push({ type: 'lanterne_ciel', x: x + 44, y: sy - 150, c: '#a090c0', r: 0, doux: 1 });
 }
 }
+const LIEUX_PLANS = ['nef', 'hypostyle', 'chicanes', 'cour', 'loges'];
+const LIEUX_SUITES = { ruines: [0, 2], tour: [1, 3], forge: [2, 1], sanctuaire: [3, 3], abysses_sang: [4, 2], palais: [1, 1], coeur: [3, 4], puits_clous: [2, 4] };
+function lieuxPlan(did, room, isBoss) {
+if (isBoss) return 'gardien';
+const [a, pas] = LIEUX_SUITES[did] || [hashStr(did) % 5, 2];
+return LIEUX_PLANS[(a + (room - 1) * pas) % 5];
+}
+const LIEUX_POSE = {
+nef(o) {
+for (let x = 160, i = 0; x < o.x1 - 30; x += 200, i++) {
+o.col(x, -125, i % 4 === 2); o.col(x + 96, -205);
+if (i % 2 === 0) { o.mur(x + 150, -180, 100, 1, 2.5); o.feu(x + 48, -155); }
+if (i % 2) o.col(x + 40, 190);
+}
+},
+hypostyle(o) {
+for (let x = 175, i = 0; x < o.x1; x += 185, i++) {
+o.col(x, -100, i % 5 === 3); o.col(x + 92, -190); o.col(x, -262);
+o.col(x + 50, 110, i % 4 === 1); o.col(x + 142, 205);
+if (i % 2 === 0) o.feu(x + 46, -145);
+}
+},
+chicanes(o) {
+o.col(172, -105); o.col(262, -185); o.feu(218, -150);
+for (let x = 370, i = 0; x < o.x1; x += 215, i++) {
+const n = i % 2 === 0;
+if (n) { o.mur(x, -215, 170, 1, 2.7); o.col(x, -108); o.feu(x + 34, -250); } else { o.mur(x, 215, 170, 1, 2.6); o.col(x, 108); o.col(x, -150, true); }
+}
+},
+cour(o) {
+o.col(175, -110); o.col(262, -190); o.col(285, -95); o.feu(222, -150);
+const cx = o.cx;
+for (const x of [cx - 370, cx + 370]) { o.mur(x, -200, 200, 1, 2.8); o.mur(x, 200, 200, 1, 2.6); o.col(x, -84); o.col(x, 84); }
+for (let k = 0; k < 14; k++) { const a = (k + 0.5) / 14 * Math.PI * 2, y = Math.sin(a) * 215; if (Math.abs(y) > 80) o.col(cx + Math.cos(a) * 285, y, k % 5 === 2); }
+o.feu(cx - 60, -262); o.feu(cx + 60, -262);
+},
+loges(o) {
+o.col(175, -100); o.col(238, -195); o.feu(205, -150);
+for (let x = 310, i = 0; x < o.x1 + 20; x += 210, i++) {
+o.mur(x, -230, 140, 1, 2.8); o.col(x, -140);
+if (x + 105 < o.x1) { o.feu(x + 105, -268); if (i % 2) o.mur(x + 62, -160, 74, 0, 1.3); }
+o.col(x - 60, 140, i % 3 === 1); o.col(x + 45, 140);
+}
+},
+gardien(o) {
+for (let x = 180, i = 0; x < o.cx - 480; x += 130, i++) { o.col(x, -112); o.col(x, 112); if (i % 2) { o.feu(x - 66, -150); } }
+o.col(262, -200); o.feu(222, -150);
+for (let k = 0; k < 18; k++) { const a = (k + 0.5) / 18 * Math.PI * 2, x = Math.cos(a) * 450, y = Math.sin(a) * 340; if (Math.abs(y) > 95) o.col(o.cx + x, y, k % 6 === 1); }
+for (const x of [-150, 0, 150]) o.feu(o.cx + x, -392);
+for (const x of [-75, 75]) o.push({ type: 'effigie', x: o.cx + x, y: o.sy - 385, c: o.th.pierre, ceint: '#6a5a40', r: 10 });
+},
+};
 function lieuxSalle(sc) {
 if (!sc || sc.type !== 'dungeon' || sc.dungeon === 'grotte' || sc.dungeon === 'crypte_sceau') return;
 sc.decor = sc.decor.filter((d) => d.type !== 'pillar' && d.type !== 'torch');
-const sy = sc.spawn.y;
-const th = LIEUX_THEMES[sc.dungeon] || LIEUX_THEMES.ruines;
-const push = (d) => lieuxPousser(sc, d);
-const x0 = 160, x1 = sc.w - 240, pas = 200;
-const mur = (x, y, len, rot, haut) => push({
-type: 'muraille', x, y, len, rot, haut, c: th.mur, linteau: th.linteau, ep: 1.05,
-});
+const sy = sc.spawn.y, th = LIEUX_THEMES[sc.dungeon] || LIEUX_THEMES.ruines, push = (d) => lieuxPousser(sc, d);
+const nom = sc.plan = lieuxPlan(sc.dungeon, sc.room, sc.isBoss), fond = sc.isBoss ? 440 : 310, x0 = 160, x1 = sc.w - 240;
+sc.murNord = sy - fond;
+const pose = (type, x, y, len, rot, haut) => push({ type, x, y, len, rot, haut, c: th.mur, linteau: th.linteau, ep: 1.05 });
 for (let x = x0; x < x1; x += 220) {
 const len = Math.min(200, x1 - x + 20);
-mur(x + len / 2, sy - 240, len, 0, 2.9);
-mur(x + len / 2, sy + 210, len, 0, 2.6);
+pose('muraille', x + len / 2, sy - fond, len, 0, 2.9); pose('muraille', x + len / 2, sy + fond - 8, len, 0, 2.6);
 }
-let i = 0;
-for (let x = x0; x < x1 - 30; x += pas, i++) {
-push({ type: 'colonne', x, y: sy - 125, c: th.pierre, mat: 1, bris: !!th.bris && i % 4 === 2, r: 12 });
-push({ type: 'colonne', x: x + 96, y: sy - 205, c: th.pierre, mat: 1, r: 12 });
-if (i % 2 === 0) {
-mur(x + 150, sy - 180, 100, 1, 2.5);
-push({ type: 'torch', x: x + 48, y: sy - 155, r: 0, doux: 1 });
-}
-lieuxMotif(push, th, x, sy, i);
-}
+const place = (x, y, r) => !(sc.portals || []).some((p) => Math.hypot(p.x - x, p.y - y) < 70 + r)
+&& !sc.decor.some((d) => {
+if (d.type === 'muraille') { const h = d.len / 2, dx = Math.max(0, Math.abs(d.x - x) - (d.rot ? 0 : h)), dy = Math.max(0, Math.abs(d.y - y) - (d.rot ? h : 0)); return Math.hypot(dx, dy) < 12 + r; }
+return r > 0 && d.r > 0 && Math.hypot(d.x - x, d.y - y) < d.r + r + 6;
+});
+LIEUX_POSE[nom]({
+x1, sy, th, push, cx: sc.isBoss ? sc.w * 0.66 : (x0 + x1) / 2 + 60,
+col: (x, y, bris) => { if (x < sc.w - 170 && place(x, sy + y, 8)) push({ type: 'colonne', x, y: sy + y, c: th.pierre, mat: 1, bris: !!(bris && th.bris), r: 12 }); },
+mur: (x, y, len, rot, haut) => pose('muraille', x, sy + y, len, rot, haut),
+feu: (x, y) => push({ type: 'torch', x, y: sy + y, r: 0, doux: 1 }),
+});
+const meuble = (d) => { if (place(d.x, d.y, d.r || 6) && !(sc.isBoss && Math.hypot(d.x - sc.w * 0.66, d.y - sy) < 430)) push(d); };
+for (let x = x0, i = sc.room - 1; x < x1 - 30; x += 200, i++) lieuxMotif(meuble, th, x, sy, i);
 lieuxGarnir(sc, th, push);
 sc._segs = null;
 if (typeof buildGrid === 'function') buildGrid(sc);
@@ -55985,10 +56125,11 @@ pose({ type: 'effigie', x: colCone[1].x - 30, y: colCone[1].y + 12, c: pierre, c
 }
 murs.forEach((m, i) => {
 if (i % 3) return;
-if (Math.abs(m.y - (sy - 240)) < 40 || (m.rot && Math.abs(m.x - sx) < 180)) {
+if (Math.abs(m.y - sc.murNord) < 40 || (m.rot && Math.abs(m.x - sx) < 180)) {
 pose({ type: 'effigie', x: m.x + 22, y: m.y + 14, c: pierre, ceint: '#6a5a40' });
 }
 });
+pose({ type: 'torch', x: sx + 66, y: sy - 84, brasero: 1, doux: 1 });
 portes.slice(0, 2).forEach((p, i) => {
 const s = i ? -1 : 1;
 pose({ type: 'torch', x: p.x + s * 36, y: p.y + 22, brasero: 1, doux: 1 });
