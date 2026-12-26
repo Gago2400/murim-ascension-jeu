@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="887fce1efffd">
+<meta name="murim-build" content="fe7abcc54207">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2472,7 +2472,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="887fce1efffd" aria-label="Identifiant de version">Version générée : 887fce1efffd</div>
+      <div class="meta" id="t-build" data-build="fe7abcc54207" aria-label="Identifiant de version">Version générée : fe7abcc54207</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -3810,6 +3810,45 @@ function catalogueObjets() {
     out.push({ kind: 'etal', id: k, name: c.name, desc: c.desc, dur: c.dur, qiregen: c.qiregen, hppct: c.hppct });
   }
   return out;
+}
+
+
+
+const STORY_SANS_CORPS = new Set(['narr', 'toi', 'stele', 'moxuan', 'dragon', 'avis', 'jade']); 
+const STORY_LOOKS = {
+  mentor: ['maitre', { hair: '#e8e2d6', beard: '#e8e2d6', hat: 'erudit' }],
+  inconnue: ['secte_pacte', { female: true, hat: null, weapon: null, robe: '#1c2a2a', robe2: '#0e1616', sash: '#4a9a7c', masque: '#7ce8b8' }],
+  yan: ['secte_pacte', { female: true, hat: null, robe: '#1c3a34', robe2: '#0e1616', sash: '#6fe0b0', hair: '#0c0a0c' }],
+  masque: ['secte_pacte', { female: false, hat: 'hood', weapon: null, robe: '#1a1620', robe2: '#0c0a10', sash: '#6a1a1a', masque: '#b4b4bc' }],
+  yun: ['noble', { female: true, hat: null, robe: '#e6a8bc', robe2: '#fff0ec', sash: '#8a3a5a', cape: null }],
+  shen: ['erudit', { female: false, hat: 'erudit', robe: '#2f7a68', robe2: '#e8e4d8', hair: '#d8d2c6', beard: '#d8d2c6' }],
+  tang: ['noble', { female: false, hat: 'coiffe', robe: '#c8922a', robe2: '#4a1f1a', sash: '#7a1f24', beard: null }],
+  kong: ['moine', { robe: '#c9822d' }], pelerin: ['moine', {}],
+  ermite: ['maitre', { hat: 'straw', robe: '#8a96a0' }], ermite_poi: ['maitre', { hat: 'straw' }],
+  ling: ['bandit', { female: true, hat: null, weapon: null, robe: '#4a6a3a', robe2: '#2a2a1c', cape: 'auto' }],
+  tao: ['forgeron', { robe: '#6a3a24', beard: '#b8b0a4', hair: '#b8b0a4' }],
+  mu: ['maitre', { hat: null, robe: '#f4efe0', robe2: '#c9a24a', hair: '#f4f0e8', beard: '#f4f0e8', weapon: null }],
+  heiyue: ['culte', { hat: null, robe: '#2a0c14', robe2: '#c02a3a', sash: '#ff4a6a', cape: 'auto' }],
+  voile: ['erudit', { female: false, hat: 'hood', robe: '#3a3056', robe2: '#c7b6ff', cape: 'auto', masque: '#e8e4f4' }],
+  gris: ['secte_pacte', { female: false, hat: 'hood', robe: '#6a6a72', robe2: '#3a3a40', sash: '#9a9aa4' }],
+  hulie: ['secte_pacte', { female: false, hat: 'hood', robe: '#5a5a62', robe2: '#2a2a30', sash: '#6a1a1a' }],
+  emissaire: ['secte_legion', { hat: 'hood', armor: null, cape: 'auto' }],
+  sentinelle: ['secte_legion', {}], pretre_cendre: ['culte', { hat: 'hood', cape: 'auto' }],
+  ku: ['garde', { robe: '#1c1a1a', robe2: '#ff6a4a', cape: 'auto' }],
+  su: ['noble', { female: true, hat: null, robe: '#f4f0e6', robe2: '#c8c0b0', sash: '#8a8680' }],
+  rival: ['secte_alliance', { female: false, hat: null, weapon: 'spear', beard: null, hair: '#16110e' }],
+  bao: ['erudit', { female: false, hair: '#d8d2c6', beard: '#d8d2c6' }],
+  xiaobo: ['paysan', { female: false, hat: null, beard: null, taille: 0.68 }],
+};
+const NOM_FEMININ = /\b(Dame|Mère|Maîtresse|Aînée|Patronne|Meunière|Villageoise|Veuve|Vieille|Tante|Sœur|Demoiselle|fille|cueilleuse|passeuse|gardienne|cultivatrice|chasseuse|marchande|tisserande|herboriste)\b/i;
+
+function storyLook(id) {
+  if (!id || STORY_SANS_CORPS.has(id)) return null;
+  if (STORY_LOOKS[id]) return STORY_LOOKS[id];
+  const w = STORY_CAST[id]; if (!w) return null;
+  const s = w.name + ' ' + w.title, a = /moine|abb|novice/i.test(s) ? 'moine' : /forge/i.test(s) ? 'forgeron' : /garde|soldat|général|capitaine/i.test(s) ? 'garde' : /lettr|archiv|greffier|érudit/i.test(s) ? 'erudit' : /marchand|négociant|colporteur|patron/i.test(s) ? 'marchand' : /disciple/i.test(s) ? 'secte_alliance' : 'paysan';
+  const f = NOM_FEMININ.test(s);
+  return [a, { female: f, vieux: /Vieux|Ancien|doyen|Mère|Aînée|Vieille/.test(s) }];
 }
 
 
@@ -27619,7 +27658,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     const emo = typeof netPose === 'function' ? netPose() : '';
     if (v.m) { 
       const tourDt = pasAnim(t, v._ft || t); v._ft = t;
-      const cap = lisserCap(v, P.face, tourDt, P.atk.ph === 'swing' || P.dodge.t > 0 ? 22 : 14, true);
+      const cap = lisserCap(v, capHeros(), tourDt, P.atk.ph === 'swing' || P.dodge.t > 0 ? 22 : 14, true);
       v.root.rotation.set(0, -cap, 0);
       if (!selle) descendreSelle(v, tourDt);
       v.d._tour = tourDt > 1e-4 ? angDiff(v._fy || P.face, P.face) / tourDt : 0; v._fy = P.face;
@@ -27711,7 +27750,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       poseHuman(v.h, { walk: 0 }); setAlpha(v.mats, 0.85); showInk(v.ink, false); v.shield.visible = false; return;
     }
     if (!v.m) {
-    v.root.rotation.set(0, -lisserCap(v, P.face, pasAnim(t, v._ft || t), 11), 0); v._ft = t;
+    v.root.rotation.set(0, -lisserCap(v, capHeros(), pasAnim(t, v._ft || t), 11), 0); v._ft = t;
     let swing = null;
     if (!selle && P.atk.ph === 'swing') {
       const k = clamp(P.atk.t / P.atk.dur, 0, 1); const dir = P.atk.idx === 1 ? -1 : 1;
@@ -29411,7 +29450,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       const t = t0 + e.anim; const r = v.r;
       const mp = e.dead && typeof mortPhase === 'function' ? mortPhase(e.deathT) : { chute: 0, alpha: 1 };
       let alpha = e.dead ? mp.alpha : 1;
-      v.root.visible = alpha > 0.02; if (!v.root.visible) continue;
+      v.root.visible = alpha > 0.02 && !(PLAN.on && planGene(W(e.x), W(e.y))); if (!v.root.visible) continue;
       v.root.position.set(W(e.x), hSol(e.x, e.y), W(e.y));
       if (e.d.kind !== 'kraken') { v.root.rotation.set(0, -lisserCap(v, e.face, pasAnim(t, v._ct || t), e.state === 'wind' ? 20 : 9), 0); v._ct = t; } 
       
@@ -29607,6 +29646,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     if (NPC_SKIN[n.role]) fixed.skin = NPC_SKIN[n.role];
     if (n.look && n.look.skin) fixed.skin = n.look.skin;
     if (n.look && n.look.female != null) fixed.female = !!n.look.female;
+    else if (!fixed.female && typeof NOM_FEMININ !== 'undefined' && NOM_FEMININ.test(n.name || '')) fixed.female = true; 
     if (n.role === 'voix') fixed.beard = n.look && n.look.beard ? n.look.beard : null;
     if (n.role === 'master' && !n.innkeeper) Object.assign(fixed, { hair: '#e8e2d6', beard: '#e8e2d6', hat: 'erudit' }); 
     if (n.role === 'factions') { delete fixed.robe; delete fixed.robe2; delete fixed.weapon; } 
@@ -29758,8 +29798,9 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   function updateStatics3D(tx, tz) {
     updateFrustum(); 
     statTick++; let anim = 0;
-    if (!PROLO.on && !R3.fouleVide && PROLO.caches.size) { for (const o of PROLO.caches) o.visible = true; PROLO.caches.clear(); } 
+    if (!PROLO.on && !R3.fouleVide && !PLAN.on && PROLO.caches.size) { for (const o of PROLO.caches) o.visible = true; PROLO.caches.clear(); } 
     R3.statics.forEach((o, i) => {
+      if (PLAN.on && (o.n || o.f) && o.n !== PLAN.n && planGene(o.n ? W(o.n.x) : o.root.position.x, o.n ? W(o.n.y) : o.root.position.z)) { PROLO.caches.add(o.root); o.root.visible = false; return; }
       if ((PROLO.on || R3.fouleVide) && prologueVide(o)) { o.root.visible = false; return; } 
       
       if (o.n && o.n.crowd) {
@@ -29938,7 +29979,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
       const md = buildHumanModel(root, look, mats);
       blobShadow(root, 0.45, 0.45);
       if (md) { o.md = md; o.lod = lodDetail(md); const acc = mergeAccessories(md); if (acc) { o.acc = acc.meshes.length; o.lod = o.lod.filter((q) => q.layers.mask).concat(acc.lod); } o.update = (t) => {
-        const parle = dialogueFourreau() && P && typeof storyNpc === 'function' && storyNpc() === n;
+        const parle = PLAN.on ? PLAN.n === n : dialogueFourreau() && P && typeof storyNpc === 'function' && storyNpc() === n;
         if (n.geste) root.position.set(W(n.x), hSol(n.x, n.y), W(n.y));
         if (parle) { const dx = P.x - n.x, dy = P.y - n.y; root.rotation.y = dx * dx + dy * dy > 4 ? Math.atan2(-dy, dx) : -(Math.PI / 2); o._cap = -root.rotation.y; }
         else if (n.cap != null) { root.rotation.y = -lisserCap(o, n.cap, pasAnim(t, o._ct || t), 7); o._ct = t; } 
@@ -31242,7 +31283,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     return tot > 0 && blanc / tot < 0.08 && corps / tot > 0.16 && seen > 0 && best >= seen * 0.55;
   }
   function bustPortrait() {
-    if (typeof STORY === 'undefined') return;
+    if (typeof STORY === 'undefined' || PLAN.vu) return;
     const root = document.getElementById('story'), cv = root && root.querySelector('canvas');
     if (!cv || root.hidden || cv.width < 8 || typeof storyNpc !== 'function') { STORY.bustOk = false; if (!STORY.cur) STORY.bustBad = false; if (cv) cv.dataset.bust = '0'; return; }
     const n = storyNpc(); if (!n) { STORY.bustOk = false; cv.dataset.bust = '0'; return; }
@@ -31811,6 +31852,92 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     if (G2.lune.visible) glows.add(G2.lune.position.x, G2.lune.position.y, G2.lune.position.z, 9, pc('#ffe6b0').c, 0.35);
     fog.near = 9; fog.far = 46; voutePoser(); return true;
   }
+  
+  
+  
+  const PLAN = { on: false, vu: false, cle: null, t0: 0, n: null, cap: null, c: [0, 0, 0], v: [0, 0, 0], gens: new Map(), fov: 36 };
+  function capHeros() { return PLAN.on && PLAN.cap != null ? PLAN.cap : P.face; }
+  function planGene(x, z, moi) { 
+    for (const g of PLAN.gens.values()) if (g.n !== moi && Math.hypot(W(g.n.x) - x, W(g.n.y) - z) < 1.2) return true; 
+    const [cx, , cz] = PLAN.c, dx = PLAN.v[0] - cx, dz = PLAN.v[2] - cz, l2 = dx * dx + dz * dz || 1, k = clamp(((x - cx) * dx + (z - cz) * dz) / l2, 0, 1);
+    return Math.hypot(x - cx, z - cz) < 1.7 || Math.hypot(x - cx - dx * k, z - cz - dz * k) < 0.8 + k * 0.25;
+  }
+  function planLibre(cx, cz, vx, vz) { 
+    const d = Math.hypot(vx - cx, vz - cz), n = Math.ceil(d / 0.3);
+    for (let i = 0; i <= n; i++) {
+      const k = i / n; if (d * (1 - k) < 0.9) break;
+      const p = { x: (cx + (vx - cx) * k) * M, y: (cz + (vz - cz) * k) * M }, x = p.x, y = p.y; collideDecor(p, i ? 8 : 20);
+      if (Math.hypot(p.x - x, p.y - y) > 0.5) return false;
+    }
+    return true;
+  }
+  
+  function planPnj(l) {
+    if (PLAN.gens.has(l.who)) return PLAN.gens.get(l.who).n;
+    
+    const v = storyNpc(l), ov = v && npcLook(v, NPC_STYLE[v.role]), pres = !!v && Math.hypot(v.x - P.x, v.y - P.y) < 14 * M, couvre = (h) => h === 'straw' || h === 'bandeau';
+    if (pres && !couvre(ov.hat)) return v;
+    const lk = storyLook(l.who) || (pres ? ['paysan', {}] : null); if (!lk) return null;
+    const i = PLAN.gens.size; let x = 0, y = 0, ok = pres;
+    if (pres) { x = v.x; y = v.y; } else for (const a of [0, 0.55, -0.55, 1.2, -1.2, 2, -2, 3.1]) { 
+      const c = P.face + a + (i % 2 ? 0.5 : 0) * (i % 4 > 1 ? -1 : 1); x = P.x + Math.cos(c) * 2.1 * M; y = P.y + Math.sin(c) * 2.1 * M;
+      if ([...PLAN.gens.values()].every((g) => Math.hypot(g.n.x - x, g.n.y - y) > 1.3 * M) && planLibre(W(x), W(y), W(P.x), W(P.y))) { ok = true; break; }
+    }
+    if (!ok) return null;
+    const root = group(dyn), mats = [], o = ov ? teintePnj(ov, curScene.id) : pnjLook(lk[0], 'recit:' + l.who, lk[1]); if (couvre(o.hat)) o.hat = null;
+    if (lk[1].vieux && !ov) { o.hair = '#d8d2c6'; if (!o.female) o.beard = '#d8d2c6'; } o.pnj = true;
+    const md = buildHumanModel(root, o, mats); blobShadow(root, 0.42, 0.42); if (lk[1].taille) root.scale.setScalar(lk[1].taille);
+    const g = { n: { x, y, name: storyFill(STORY_CAST[l.who].name), acteur: true, de: pres ? v : null }, root, md, mats };
+    if (lk[1].masque && md) { g.tete = modelBone(md.m, /head/i); g.face = mesh(dyn, 'sph2', sharedToon(lk[1].masque), 0, 0, 0, 0.062, 0.118, 0.088, 0, 0, 0, false); }
+    PLAN.gens.set(l.who, g); return g.n;
+  }
+  function planGensFin() { for (const g of PLAN.gens.values()) { oublierOmbres(g.root); dyn.remove(g.root); if (g.face) dyn.remove(g.face); g.mats.forEach(libererMat); if (g.md) disposeModel(g.md.m); } PLAN.gens.clear(); }
+  function planGensPoser(t) {
+    for (const g of PLAN.gens.values()) {
+      const ry = Math.atan2(-(P.y - g.n.y), P.x - g.n.x); g.root.visible = g.n === PLAN.n || !planGene(W(g.n.x), W(g.n.y), g.n);
+      g.root.position.set(W(g.n.x), hSol(g.n.x, g.n.y), W(g.n.y)); g.root.rotation.set(0, ry, 0); if (g.md) poseHumanModel(g.md, 'idle', 0.5, false, t, 0.3);
+      if (g.face) { g.face.visible = g.root.visible && !!g.tete; if (g.tete) { g.root.updateMatrixWorld(true); g.tete.getWorldPosition(g.face.position); g.face.position.x += Math.cos(ry) * 0.075; g.face.position.z -= Math.sin(ry) * 0.075; g.face.position.y += 0.085; g.face.rotation.set(0, ry, 0); } }
+    }
+  }
+  function planChoisir(L) {
+    const hx = W(P.x), hz = W(P.y), ls = STORY.cur.sc.lines; let n = null;
+    for (let j = 0; j < ls.length && !n; j++) for (const i of [STORY.i - j, STORY.i + j]) if (!n && ls[i] && (i === STORY.i || storyCond(ls[i]))) n = planPnj(ls[i]);
+    const parle = !!n && L.who !== 'toi' && L.who !== 'narr' && planPnj(L) === n, moi = L.who === 'toi', nx = n ? W(n.x) : 0, nz = n ? W(n.y) : 0;
+    let ux = Math.cos(P.face), uz = Math.sin(P.face), d = 0;
+    if (n) { d = Math.hypot(nx - hx, nz - hz); if (d > 0.3) { ux = (nx - hx) / d; uz = (nz - hz) / d; } }
+    PLAN.n = n; PLAN.cap = n ? Math.atan2(uz, ux) : null; PLAN.vu = parle || moi;
+    const por = VW < VH, essais = [];
+    
+    const [sx, sz, av, co, y, vy, fov] = parle ? [nx, nz, -Math.min(d + 1.15, 3), 0.85, 1.62, 1.42, 30]
+      : moi ? [hx, hz, 2.6, 1.05, 1.5, 1.4, 30]
+      : n && d < 4 ? (por ? [(hx + nx) / 2, (hz + nz) / 2, -4.4, 1.9, 1.45, 1.2, 33] : [(hx + nx) / 2, (hz + nz) / 2, 0.2, Math.max(3.6, d * 1.25), 1.2, 1.25, 36]) 
+      : L.art === 'aube' ? [hx, hz, 2.6, 1.1, 1.05, 1.4, 32] : [hx, hz, -3.6, 1.7, 1.15, 1.5, 38];
+    for (const k of [1, 0.75]) for (const a of [0, 0.5, -0.35, 1]) for (const c of [1, -1]) essais.push([av * k, co * k * c, a * c]);
+    for (const [a, b, r] of essais) {
+      const ca = Math.cos(r), sa = Math.sin(r), qx = ux * a - uz * b, qz = uz * a + ux * b, cx = sx + qx * ca - qz * sa, cz = sz + qx * sa + qz * ca;
+      if (!planLibre(cx, cz, sx, sz)) continue;
+      const sol = hSol(sx * M, sz * M);
+      PLAN.v = [sx, sol + vy, sz]; PLAN.c = [cx, Math.max(sol + y, hSol(cx * M, cz * M) + 0.7), cz]; PLAN.fov = por ? fov * 1.35 : fov; return true;
+    }
+    return false;
+  }
+  function planRecit() {
+    const L = typeof STORY !== 'undefined' && STORY.cur && STORY.cur.id !== 'prologue' && !(dialogueFourreau() && STORY.cur.sc.lines.some((l) => storyNpc(l))) && P && curScene && vueActive() && MDL.lib.joueur ? storyLine() : null;
+    const cle = L ? STORY.cur.id + ':' + STORY.i + (VW < VH) : null, t = performance.now() / 1000;
+    if (cle !== PLAN.cle || (L && PLAN.monde !== world)) {
+      const avant = PLAN.on; PLAN.cle = cle; if (!L || PLAN.monde !== world || PLAN.sc !== STORY.cur.id) planGensFin(); PLAN.sc = L && STORY.cur.id; PLAN.monde = world; PLAN.t0 = t; PLAN.on = !!L && planChoisir(L);
+      for (const o of PROLO.caches) o.visible = true; PROLO.caches.clear();
+      if (!PLAN.on) { PLAN.vu = false; PLAN.n = null; if (avant) { cam.clearViewOffset(); lastW = 0; resize(); placeCamera(); } }
+    }
+    if (!PLAN.on) return false;
+    const [cx, cy, cz] = PLAN.c, [vx, vy, vz] = PLAN.v, q = typeof reducePref === 'function' && reducePref() ? 0.5 : 1 - Math.exp(-(t - PLAN.t0) * 0.16), k = 1.06 - 0.14 * q, a = (q - 0.5) * 0.1; 
+    const dx = (cx - vx) * k, dz = (cz - vz) * k, x = vx + dx * Math.cos(a) - dz * Math.sin(a), z = vz + dx * Math.sin(a) + dz * Math.cos(a);
+    cam.position.set(x, cy, z); cam.lookAt(vx, vy, vz); cam.fov = PLAN.fov;
+    const por = VW < VH, ch = STORY.dom && !STORY.dom.choices.hidden; cam.setViewOffset(VW, VH, por ? 0 : VW * 0.2, por ? VH * (ch ? 0.2 : 0.1) : 0, VW, VH); 
+    cam.updateMatrixWorld(); const l = Math.hypot(vx - x, vz - z) || 1; TERRE_C.set(x + (vx - x) / l * 11, z + (vz - z) / l * 11);
+    planGensPoser(t); voutePoser(); return true;
+  }
+  R3.planRecit = () => PLAN.vu; R3.planFilme = () => PLAN.on; R3.planEtat = () => Object.assign({}, PLAN, { monde: null, gens: PLAN.gens.size, n: PLAN.n && PLAN.n.name });
   R3.prologueJoue = () => PROLO.on; R3.prologueEtat = () => PROLO.gens && ['inconnue', 'masque'].map((n) => { const a = PROLO.gens[n], b = new T.Box3().setFromObject(a.root); return { n, md: !!a.md, vu: a.root.visible, dans: a.root.parent === dyn, p: a.root.position.toArray(), b: [b.min.toArray(), b.max.toArray()], face: a.face.position.toArray(), h: [W(P.x), W(P.y)] }; });
   function placeCamera() {
     const amp = (typeof reducePref === 'function' && reducePref()) ? 0 : G.shake;
@@ -32145,7 +32272,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
   
   
   function marqueOrateur() {
-    window.__orateur = '';
+    window.__orateur = ''; if (PLAN.on) return;
     if (typeof STORY === 'undefined' || !STORY.cur || typeof storyNpc !== 'function') return;
     const n = storyNpc(); if (!n) return;
     window.__orateur = n.name || '';
@@ -32770,7 +32897,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     try { scn.updateMatrixWorld(true); ren.compile(scn, cam); } catch (e) { } finally { for (const o of hidden) o.visible = false; }
   }
   function anneauChoix() {
-    let n = null; if (PROLO.on) return;
+    let n = null; if (PROLO.on || PLAN.on) return;
     if (typeof STORY !== 'undefined' && STORY.cur && typeof storyNpc === 'function') n = storyNpc();
     if (!n && curScene && curScene.npcs && typeof currentQuest === 'function') {
       const q = currentQuest();
@@ -32794,7 +32921,7 @@ vec3 CustomToneMapping( vec3 color ) { return murimGrade( ACESFilmicToneMapping(
     if (!R_CACHE.vignette) resizeCanvas();
     teleP.begin(); fxDecalP.begin(); beamP.begin(); pillarP.begin(); ghostP.begin(); parts.begin(); glows.begin(); elemPts.begin();
     
-    stepCamera(dt); const { tx, tz, gx, gz } = placeCamera(); prologueJoue(); TERRE_C.set(gx, gz - 9);
+    stepCamera(dt); const { tx, tz, gx, gz } = placeCamera(); if (prologueJoue() || !planRecit()) TERRE_C.set(gx, gz - 9);
     const cpu = R3.cpu || (R3.cpu = {});
     let tCpu = performance.now();
     updateGrassField(gx, gz); updateDallage(gx, gz); cpu.grass = performance.now() - tCpu;
@@ -39525,6 +39652,9 @@ function storyFill(txt) {
     .replace(/\{village\}/g, R.safe || R.name).replace(/\{gardien\}/g, B ? B.name : 'le gardien');
 }
 
+
+function storyLie(t) { return t.replace(/« /g, '«\u00a0').replace(/ ([»?!:;])/g, '\u00a0$1'); }
+
 function storyCss() {
   if (document.getElementById('story-css')) return;
   const st = document.createElement('style'); st.id = 'story-css';
@@ -39537,8 +39667,8 @@ function storyCss() {
 #story canvas.st-tab.neuf { animation: stTab .7s ease; }
 @keyframes stTab { from { opacity: 0; } }
 html[data-grand] #story canvas.st-tab { width: calc(100vw / var(--k, 1)); height: calc(100vh / var(--k, 1)); }
-#story.tableau .st-art, #story.tableau .st-bar { display: none; }
-@media (orientation: landscape) { #story.tableau .st-box { margin-left: auto; flex: 0 1 46%; max-width: 46%; } }
+#story.tableau .st-art, #story:is(.tableau, .filme) .st-bar { display: none; }
+@media (orientation: landscape) { #story:is(.tableau, .filme) .st-box { margin-left: auto; flex: 0 1 46%; max-width: 46%; } }
 #story .st-bar { position: fixed; left: 0; right: 0; z-index: 1; pointer-events: none; }
 #story .st-bar.top { top: 0; height: 8vh; background: linear-gradient(#070605 0%, rgba(7,6,5,.5) 58%, rgba(7,6,5,0) 100%); }
 #story .st-bar.bot { bottom: 0; height: 12vh; background: linear-gradient(rgba(7,6,5,0), rgba(7,6,5,.78)); }
@@ -39558,7 +39688,7 @@ html[data-grand] #story canvas.st-tab { width: calc(100vw / var(--k, 1)); height
 #story .st-name small { color: #e4d3b0; font-size: 12px; }
 #story .st-txt { font-size: clamp(15px, 4vw, 18px); line-height: 1.4; min-height: 2.8em; max-height: 22vh; overflow-y: auto; }
 #story .st-txt.narr { font-style: italic; color: #f0e2cc; }
-#story.narr .st-art, #story.narr .st-who { display: none; }
+#story.narr .st-art, #story.narr .st-who, #story.plan .st-art { display: none; }
 #story.narr .st-txt { text-align: center; padding: 4px 6px 0; }
 @media (orientation: portrait) { #story .st-txt { min-height: 4.2em; } }
 #story .st-box:has(.st-ch:not([hidden])) { max-height: 64vh; }
@@ -39659,9 +39789,9 @@ function storyPendingChoice(from) {
 }
 function storyFinishTyping() { if (STORY.shown < STORY.full.length) { STORY.shown = STORY.full.length; STORY.dom.txt.textContent = STORY.full; STORY.dom.txt.classList.remove('run'); } }
 
-function storyNpc() {
+function storyNpc(l) {
   if (!STORY.cur || !G || !G.scene || !G.scene.npcs || !P) return null;
-  const L = storyLine(); if (!L || L.who === 'narr' || L.who === 'toi') return null;
+  const L = l || storyLine(); if (!L || L.who === 'narr' || L.who === 'toi') return null;
   const who = STORY_CAST[L.who]; if (!who) return null;
   const nom = storyFill(who.name);
   let n = G.scene.npcs.find((v) => v.name === nom);
@@ -39860,7 +39990,7 @@ function storyShowLine() {
   d.name.innerHTML = '';
   if (!narr) d.name.append(el('b', { style: 'color:' + who.color }, storyFill(who.name)), who.title ? el('small', null, storyFill(who.title)) : null);
   d.txt.className = 'st-txt' + (narr ? ' narr' : '') + ' run';
-  STORY.full = storyFill(L.txt); STORY.shown = 0; d.txt.textContent = '';
+  STORY.full = storyLie(storyFill(L.txt)); STORY.shown = 0; d.txt.textContent = '';
   const sc = STORY.cur.sc; const cpt = storyCompte(); const fin = cpt.pos >= cpt.n;
   d.chap.textContent = STORY.i === 0 && sc.chap ? sc.chap : (L.art === 'titre' ? 'Murim Ascension' : '');
   d.dots.textContent = cpt.pos + ' / ' + cpt.n;
@@ -39876,7 +40006,7 @@ function storyShowLine() {
   if (pending) for (const o of L.choice) {
     if (o.si && !storyCond(o)) continue;
     d.choices.append(el('button', { class: 'btn' + (o.voie > 0 ? ' st-o' : o.voie < 0 ? ' st-d' : ''), onclick: (e) => { e.stopPropagation(); if (typeof voixDebloquer === 'function') voixDebloquer(); storyChoose(L, o); } },
-      el('span', null, storyFill(o.txt)), o.hint ? el('small', null, storyFill(o.hint)) : null));
+      el('span', null, storyLie(storyFill(o.txt))), o.hint ? el('small', null, storyFill(o.hint)) : null));
   }
   STORY.art = L.art || sc.art || 'portrait'; STORY.artWho = L.who; STORY.t0 = performance.now() / 1000;
   
@@ -39943,6 +40073,8 @@ function storyTick(now) {
   if (STORY.tabCle) { 
     const joue = typeof R3 !== 'undefined' && R3.prologueJoue && R3.prologueJoue(); d.tab.hidden = joue; if (!joue) storyTableau(now); return;
   }
+  
+  { const pl = typeof R3 !== 'undefined' && !!R3.planRecit && R3.planRecit(); d.root.classList.toggle('plan', pl); d.root.classList.toggle('filme', typeof R3 !== 'undefined' && !!R3.planFilme && R3.planFilme()); if (pl) return; }
   const cv = d.cv; const r = cv.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
   const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; STORY.bustOk = false; }
