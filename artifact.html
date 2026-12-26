@@ -2503,7 +2503,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="c423a39a7c69" aria-label="Identifiant de version">Version générée : c423a39a7c69</div>
+      <div class="meta" id="t-build" data-build="e298d3a07a57" aria-label="Identifiant de version">Version générée : e298d3a07a57</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -24287,40 +24287,44 @@ for(let k=0;k<m;k++)idx[i0+k]=v0+(I?I.getX(k):k);
 v0+=n;i0+=m;
 });
 parts.forEach((o)=>names.push(o.material.name||''));
-if(g.userData.figurine)fardVisage(pos,nor,part,shd,names);
+const visage=g.userData.figurine?fardVisage(pos,nor,part,shd,names):null;
 if(g.userData.figurine&&enc){let v=0;keep.forEach((o,i)=>{const n=o.geometry.attributes.position.count;if(/^jupe/.test(names[i]))rentrerDoublure(pos,enc,v,n);v+=n;});}
 const geo=new T.BufferGeometry();
 geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(nor,3));
 geo.setAttribute('skinIndex',new T.BufferAttribute(si,4));geo.setAttribute('skinWeight',new T.BufferAttribute(sw,4));
 geo.setAttribute('aPart',new T.BufferAttribute(part,1));geo.setAttribute('aShade',new T.BufferAttribute(shd,3));if(enc)geo.setAttribute('aEncre',new T.BufferAttribute(enc,1));geo.setIndex(new T.BufferAttribute(idx,1));
 geo.computeBoundingBox();geo.computeBoundingSphere();
-return(MDL.merged[key]={geo,parts,names,mats:parts.map((o)=>o.material)});
+return(MDL.merged[key]={geo,visage,parts,names,mats:parts.map((o)=>o.material)});
 }
 function fardVisage(pos,nor,part,shd,names){
 const base=names.map((n)=>n.split('@')[0]),ip=base.indexOf('peau'),iy=base.indexOf('yeux');
-if(ip<0||iy<0)return;
+if(ip<0||iy<0)return null;
 const nv=part.length,P=(i)=>[pos[i*3],pos[i*3+1],pos[i*3+2]],Nn=(i)=>[nor[i*3],nor[i*3+1],nor[i*3+2]];
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const unit=(a)=>{const L=Math.hypot(a[0],a[1],a[2])||1;return[a[0] / L,a[1] / L,a[2] / L];};
 const E=[0,0,0],C=[0,0,0];let ne=0;
 for(let i=0;i<nv;i++){const p=P(i);C[0]+=p[0] / nv;C[1]+=p[1] / nv;C[2]+=p[2] / nv;if(part[i]===iy){E[0]+=p[0];E[1]+=p[1];E[2]+=p[2];ne++;} }
-if(ne<8)return;E[0] /=ne;E[1] /=ne;E[2] /=ne;
+if(ne<8)return null;E[0] /=ne;E[1] /=ne;E[2] /=ne;
 let l=[1,0.1,0.1];
 for(let it=0;it<24;it++){const a=[0,0,0];for(let i=0;i<nv;i++)if(part[i]===iy){const d=sub(P(i),E),k=dot(d,l);a[0]+=d[0]*k;a[1]+=d[1]*k;a[2]+=d[2]*k;}l=unit(a);}
 let sx=0;for(let i=0;i<nv;i++)if(part[i]===iy)sx=Math.max(sx,Math.abs(dot(sub(P(i),E),l)));
-if(!(sx>0))return;
+if(!(sx>0))return null;
 let f=[0,0,0];for(let i=0;i<nv;i++)if(part[i]===ip){const d=sub(P(i),E);if(Math.hypot(d[0],d[1],d[2])<1.6*sx){const n=Nn(i);f[0]+=n[0];f[1]+=n[1];f[2]+=n[2];} }
 const fl=dot(f,l);f=unit([f[0]-l[0]*fl,f[1]-l[1]*fl,f[2]-l[2]*fl]);
 let u=unit([f[1]*l[2]-f[2]*l[1],f[2]*l[0]-f[0]*l[2],f[0]*l[1]-f[1]*l[0]]);
 if(dot(u,sub(E,C))<0)u=[-u[0],-u[1],-u[2]];
+const profil=new Array(14).fill(-9);for(let i=0;i<nv;i++)if(part[i]===ip){const d=sub(P(i),E),y=dot(d,u) / sx,k=Math.round((-1.15-y) / 0.05);if(k>=0&&k<14&&Math.abs(dot(d,l) / sx)<0.12)profil[k]=Math.max(profil[k],dot(d,f) / sx);}
+let bouche=-1.52,creux=0.03;for(let k=2;k<12;k++){const c=Math.min(Math.max(...profil.slice(k-2,k)),Math.max(...profil.slice(k+1,k+3)))-profil[k];if(profil[k]>-8&&c>creux){creux=c;bouche=-1.15-k*0.05;} }
 const tache=(x,y,cx,cy,rx,ry)=>{const a=(x-cx) / rx,b=(y-cy) / ry;return Math.exp(-(a*a+b*b)*1.6);};
 for(let i=0;i<nv;i++){
 if(part[i]!==ip||dot(Nn(i),f)<0.15)continue;
 const d=sub(P(i),E),x=dot(d,l) / sx,y=dot(d,u) / sx;
 if(Math.abs(x)>2.2||y>0.6||y<-3)continue;
-const wl=tache(x,y,0,-2.2,0.62,0.45),wj=Math.max(tache(x,y,-1.05,-1.15,0.66,0.58),tache(x,y,1.05,-1.15,0.66,0.58));
-shd[i*3]*=1-0.07*wl;shd[i*3+1]*=1-0.4*wl-0.15*wj;shd[i*3+2]*=1-0.36*wl-0.16*wj;
+const wl=tache(x,y,0,bouche-0.02,0.6,0.3),wj=Math.max(tache(x,y,-1.05,-1.15,0.66,0.58),tache(x,y,1.05,-1.15,0.66,0.58));
+shd[i*3]*=1-0.07*wl;shd[i*3+1]*=1-0.26*wl-0.15*wj;shd[i*3+2]*=1-0.22*wl-0.16*wj;
 }
+let bas=9,haut=-9;for(let i=0;i<nv;i++)if(part[i]===iy){const y=dot(sub(P(i),E),u) / sx;bas=Math.min(bas,y);haut=Math.max(haut,y);}
+return{E,l,u,sx,bas,haut,bouche,peau:ip,yeux:iy,iris:base.indexOf('iris'),sourcils:base.indexOf('sourcils')};
 }
 const RUG_PIECE={bandeau:0.7,paille:0.82,cinabre:0.5,cheveux:0.46,yeux:0.42,iris:0.36,cils:0.6,sourcils:0.6,barbe:0.4,coiffe:0.7,marque:0.6,ride:0.6,metal:0.34,cuir:0.6,tablier:0.62,peau:0.52,tissu:0.72,doublure:0.7,jupe:0.72,robe:0.72,bord:0.65,ceinture:0.6,chaussure:0.45,parure:0.3};
 const CHAUD_PIECE={peau:0.16,yeux:0.14,iris:0.12,paille:0.34};
@@ -24334,21 +24338,23 @@ c.lerp(CHEVEUX_RELEVE,0.5*(1-franc)).multiplyScalar(1+0.6*franc);
 }
 return c;
 }
-function bodyMat(pal,lisse,rug,chaud,teinte,etoffe,ech,brocart){
+function bodyMat(pal,lisse,rug,chaud,teinte,etoffe,ech,brocart,visage){
 const tm=lisse?new T.MeshStandardMaterial({color:0xffffff,roughness:0.55,metalness:0}):new T.MeshToonMaterial({color:0xffffff,gradientMap:persoGrad});tm.name='corps';
 const u={value:pal};tm.userData.pal=u;
 const um={value:Array.from({length:MERGE_MAX},(_,i)=>new T.Vector4(rug&&rug[i]!=null?rug[i]:0.55,(chaud&&chaud[i])||0,(teinte&&teinte[i])||0,(etoffe&&etoffe[i])||0))};
+const uv=lisse?visageUniformes(visage,Math.random()):null;if(uv&&visage){tm.userData.bouche=uv.uViB;tm.userData.visage=visage;}
 tm.onBeforeCompile=(s)=>{
-s.uniforms.uPal=u;if(lisse){s.uniforms.uMat=um;s.uniforms.uEchM={value:ech||1};s.uniforms.uBrocart={value:brocart==null?0.5:brocart};}
-s.vertexShader=s.vertexShader.replace('void main() {','attribute float aPart;\nattribute vec3 aShade;\nvarying float vPart;\nvarying vec3 vShade;\n'+(lisse?'uniform float uEchM; varying vec3 vBp; varying vec3 vBn;\n':'')+'void main() {\nvPart = aPart; vShade = aShade;'+(lisse?' vBp = position * uEchM; vBn = normal;':''));
-s.fragmentShader=s.fragmentShader.replace('void main() {','uniform vec3 uPal['+MERGE_MAX+'];\n'+(lisse?'uniform vec4 uMat['+MERGE_MAX+'];\n'+ETOFFE_GLSL_DEBUT:'')+'varying float vPart;\nvarying vec3 vShade;\nvoid main() {')
-.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb *= uPal[int(vPart + 0.5)] * vShade'+(lisse?' * 1.3':'')+';'+(lisse?ETOFFE_GLSL_COULEUR:''));
+s.uniforms.uPal=u;if(lisse){Object.assign(s.uniforms,uv);s.uniforms.uMat=um;s.uniforms.uEchM={value:ech||1};s.uniforms.uBrocart={value:brocart==null?0.5:brocart};}
+s.vertexShader=s.vertexShader.replace('void main() {','attribute float aPart;\nattribute vec3 aShade;\nvarying float vPart;\nvarying vec3 vShade;\n'+(lisse?VISAGE_GLSL_SOMMET+'uniform float uEchM; varying vec3 vBp; varying vec3 vBn;\n':'')+'void main() {\nvPart = aPart; vShade = aShade;'+(lisse?' vBp = position * uEchM; vBn = normal;'+VISAGE_GLSL_REPERE:''));
+if(lisse)s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+VISAGE_GLSL_DEPLACE);
+s.fragmentShader=s.fragmentShader.replace('void main() {','uniform vec3 uPal['+MERGE_MAX+'];\n'+(lisse?'uniform vec4 uMat['+MERGE_MAX+'];\n'+ETOFFE_GLSL_DEBUT+VISAGE_GLSL_COULEUR_DEBUT:'')+'varying float vPart;\nvarying vec3 vShade;\nvoid main() {')
+.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb *= uPal[int(vPart + 0.5)] * vShade'+(lisse?' * 1.3':'')+';'+(lisse?ETOFFE_GLSL_COULEUR+VISAGE_GLSL_COULEUR:''));
 if(lisse)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor = uMat[int(vPart + 0.5)].x;')
 .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uMat[int(vPart + 0.5)].y;')
 .replace('#include <opaque_fragment>',ETOFFE_GLSL_REFLET+'{ float kT = uMat[int(vPart + 0.5)].z; if (kT > 0.0) { const vec3 LUM = vec3(0.2126, 0.7152, 0.0722); outgoingLight = mix(outgoingLight, diffuseColor.rgb * (dot(outgoingLight, LUM) / max(dot(diffuseColor.rgb, LUM), 0.02)), kT); } }\n#include <opaque_fragment>');
 appointPoser(s);
 };
-tm.customProgramCacheKey=()=>(lisse?'corps-pal-lisse7':'corps-pal4')+MERGE_MAX;
+tm.customProgramCacheKey=()=>(lisse?'corps-pal-lisse8':'corps-pal4')+MERGE_MAX;
 return tm;
 }
 function affinerVisage(tex){
@@ -24385,7 +24391,7 @@ const rug=MB.mats.map((m)=>rugPiece(m.name));while(rug.length<MERGE_MAX)rug.push
 const chaud=MB.mats.map((m)=>(fig&&CHAUD_PIECE[(m.name||'').split('@')[0]])||0);while(chaud.length<MERGE_MAX)chaud.push(0);
 const teinte=MB.mats.map((m)=>(fig&&TEINTE_PIECE[(m.name||'').split('@')[0]])||0);
 const etoffe=MB.mats.map((m)=>(fig?etoffePiece(m.name):0)),bb=MB.geo.boundingBox,ech=1.75 / Math.max(1e-6,bb.max.y-bb.min.y);
-const tm=bodyMat(pal,fig,rug,chaud,teinte,etoffe,ech,opt.brocart);mats.push(tm);
+const tm=bodyMat(pal,fig,rug,chaud,teinte,etoffe,ech,opt.brocart,MB.visage);mats.push(tm);if(tm.userData.bouche)obj.userData.bouche=tm.userData.bouche;
 const body=new T.SkinnedMesh(MB.geo,tm);body.name=name+':corps';body.userData.pieces=MB.names;
 body.position.copy(cl[0].position);body.quaternion.copy(cl[0].quaternion);body.scale.copy(cl[0].scale);
 cl[0].parent.add(body);body.bind(cl[0].skeleton,cl[0].bindMatrix);
@@ -25924,9 +25930,10 @@ if(Math.abs(m._rg)<1e-3)return;
 const a=-m._rg;
 osApresMixeur(o.hd,(os)=>{os.parent.getWorldQuaternion(RG_P);RG_I.copy(RG_P).invert();RG_Q.setFromAxisAngle(RG_Y,a);os.quaternion.premultiply(RG_I.multiply(RG_Q).multiply(RG_P));},m.osJeton);
 }
-const GP_V=new T.Vector3(),GP_R=new T.Vector3();
+const GP_V=new T.Vector3(),GP_R=new T.Vector3(),BOUCHES=new Set();
 function gesteParole(m,root,depuis,graine,av=0.08){
 const t=depuis;
+if(m.obj&&m.obj.userData.bouche){const u=m.obj.userData.bouche;u.value=visageParole(t,PLAN.lettres,graine);BOUCHES.add(u);}
 const o=osGeste(m);if(!o||!o.ul)return;if(o.ll===undefined){o.ll=modelBone(m, /^lowerarm_l$/i);o.hl=modelBone(m, /^hand_l$/i);}if(!o.ll||!o.hl)return;
 const fixe=typeof reducePref==='function'&&reducePref(),vie=clamp(depuis / 0.45,0,1)*(depuis<3.5?1:0.45+0.55*Math.exp(3.5-depuis)),s=Math.sin(t*1.25+graine)*0.5+0.5;
 const g=fixe?0.35:vie*(0.35+0.65*s*s),coup=fixe?0:Math.sin(t*5.1+graine)*0.16*g,ry=root.rotation.y,fx=Math.cos(ry),fz=-Math.sin(ry);GP_R.set(fz,0,-fx);
@@ -28598,7 +28605,7 @@ for(let j=0;j<ls.length&&!n;j++)for(const i of[STORY.i-j,STORY.i+j])if(!n&&ls[i]
 const parle=!!n&&L.who!=='toi'&&L.who!=='narr'&&planPnj(L,L.pnj)===n,moi=L.who==='toi',nx=n?W(n.x):0,nz=n?W(n.y):0;
 let ux=Math.cos(P.face),uz=Math.sin(P.face),d=0;
 if(n){d=Math.hypot(nx-hx,nz-hz);if(d>0.3){ux=(nx-hx) / d;uz=(nz-hz) / d;} }
-PLAN.n=n;PLAN.cap=n?Math.atan2(uz,ux):null;PLAN.vu=parle||moi;PLAN.parle=parle;PLAN.moi=moi;PLAN.aube=L.art==='aube'&&L.who==='narr';PLAN.objet=L.objet||(L.who==='moxuan'?'lettre':null);
+PLAN.n=n;PLAN.cap=n?Math.atan2(uz,ux):null;PLAN.vu=parle||moi;PLAN.parle=parle;PLAN.moi=moi;PLAN.lettres=String(L.txt||L.t||L.text||'').length;PLAN.aube=L.art==='aube'&&L.who==='narr';PLAN.objet=L.objet||(L.who==='moxuan'?'lettre':null);
 const por=VW<VH,essais=[];
 const[sx,sz,av,co,y,vy,fov]=parle?[nx,nz,-Math.min(d+1.15,3),0.85,1.62,1.42,30]
 :moi?[hx,hz,2.6,1.05,1.5,1.4,30]
@@ -28618,6 +28625,7 @@ const pret=P&&curScene&&vueActive()&&MDL.lib.joueur,enScene=typeof STORY!=='unde
 const L=!enScene?(pret?planFiche():null):(STORY.cur.id!=='prologue'||STORY.art==='titre')&&!(dialogueFourreau()&&STORY.cur.sc.lines.some((l)=>storyNpc(l)))&&pret?storyLine():null,scene=L&&(L.pnj?L.who:STORY.cur.id);
 const cle=L?scene+':'+(L.pnj?0:STORY.i)+(VW<VH):null,t=performance.now() / 1000;
 if(cle!==PLAN.cle||(L&&PLAN.monde!==world)){
+for(const u of BOUCHES)u.value=0;BOUCHES.clear();
 const avant=PLAN.on;PLAN.cle=cle;if(!L||PLAN.monde!==world||PLAN.sc!==scene)planGensFin();PLAN.sc=scene;PLAN.monde=world;PLAN.t0=t;PLAN.on=!!L&&planChoisir(L);PLAN.fiche=PLAN.on&&!!L.pnj;
 {const f=document.getElementById('npc');if(f)f.classList.toggle('filme',PLAN.fiche);}
 for(const o of PROLO.caches)o.visible=true;PROLO.caches.clear();
@@ -30602,6 +30610,48 @@ for(const g of[-1,1]){S.tube([[g*5.9,6.42,0,0.17],[g*6.18,6.72,0,0.13],[g*6.12,7
 S.roc(0,6.60,0,0.17,0.19,0.17,or,3,0,0,0,1);
 return S.fin();
 }
+const VISAGE_T={fige:null,get value(){return this.fige!=null?this.fige:(performance.now() / 1000)%600;} };
+function visageUniformes(vis,graine){
+const v=vis||{E:[0,0,0],l:[1,0,0],u:[0,1,0],sx:0,bas:0,haut:0,bouche:-1.5,peau:-9,yeux:-9,iris:-9,sourcils:-9};
+return{
+uViE:{value:[...v.E,v.sx]},uViL:{value:[...v.l,v.bas]},uViU:{value:[...v.u,v.haut]},uViP:{value:[v.peau,v.yeux,v.iris,v.sourcils]},
+uViT:VISAGE_T,uViG:{value:[graine,v.bouche]},uViB:{value:0},
+};
+}
+function visageParole(t,n,graine){
+const fin=Math.min(14,0.6+(n||40)*0.058);if(!(t>0.15)||t>fin)return 0;
+const pause=Math.sin(t*1.7+graine)+Math.sin(t*2.9+graine*2)<-1.4?0:1;
+return pause*Math.min(1,(fin-t)*5)*(0.12+0.5*Math.abs(Math.sin(t*8.3+1.4*Math.sin(t*3.1+graine))));
+}
+const VISAGE_GLSL_SOMMET=`
+uniform vec4 uViE, uViL, uViU, uViP; uniform float uViB; uniform vec2 uViG; varying vec2 vVi;
+`;
+const VISAGE_GLSL_REPERE=`
+{ vec3 dv = position - uViE.xyz; vVi = uViE.w > 0.0 ? vec2(dot(dv, uViL.xyz), dot(dv, uViU.xyz)) / uViE.w : vec2(9.0); }`;
+const VISAGE_GLSL_DEPLACE=`
+if (uViE.w > 0.0 && abs(aPart - uViP.x) < 0.5) { float sc = (abs(vVi.x) - 0.52) / 0.24, sy = (vVi.y - uViG.y) / 0.24; transformed += uViU.xyz * uViE.w * 0.05 * exp(-sc * sc - sy * sy); }
+if (uViB > 0.0) {
+  float ax = 1.0 - smoothstep(0.1, 1.1, abs(vVi.x));
+  if (abs(aPart - uViP.x) < 0.5) transformed -= uViU.xyz * uViE.w * uViB * 0.26 * ax * (1.0 - smoothstep(uViG.y - 0.06, uViG.y, vVi.y)) * smoothstep(uViG.y - 2.0, uViG.y - 0.9, vVi.y);
+  if (abs(aPart - uViP.w) < 0.5) transformed += uViU.xyz * uViE.w * uViB * 0.07;
+}`;
+const VISAGE_GLSL_COULEUR_DEBUT=`
+uniform vec4 uViE, uViL, uViU, uViP; uniform float uViT, uViB; uniform vec2 uViG; varying vec2 vVi;
+`;
+const VISAGE_GLSL_COULEUR=`
+if (uViE.w > 0.0) {
+  int pv = int(vPart + 0.5);
+  if (pv == int(uViP.y) || pv == int(uViP.z)) {
+    float per = 3.1 + 1.7 * fract(uViG.x * 7.3), ph = fract((uViT + uViG.x * 11.0) / per) * per;
+    float cl = max(1.0 - smoothstep(0.0, 0.10, abs(ph - 0.12)), step(0.6, fract(uViG.x * 3.7 + floor((uViT + uViG.x * 11.0) / per) * 0.37)) * (1.0 - smoothstep(0.0, 0.09, abs(ph - 0.42))));
+    float h = (uViU.w - uViL.w), bord = uViU.w - h * mix(0.14, 0.90, cl), a = max(fwidth(vVi.y), 0.004);
+    float lid = smoothstep(bord - a, bord + a, vVi.y), cil = lid * (1.0 - smoothstep(bord + h * 0.10, bord + h * 0.10 + a * 1.5, vVi.y));
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(uPal[int(uViP.x)] * 1.12, vec3(0.05, 0.035, 0.03), cil * 0.85), lid);
+  } else if (uViB > 0.0 && pv == int(uViP.x)) {
+    float b = length(vec2(vVi.x / 0.42, (vVi.y - uViG.y + 0.025) / (0.02 + 0.035 * uViB)));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.025, 0.02), (1.0 - smoothstep(0.75, 1.05, b)) * smoothstep(0.05, 0.3, uViB));
+  }
+}`;
 const ICO_SPRITE=`<svg id="ico-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
 <defs>
 <symbol id="ico-epee" viewBox="0 0 32 32"><path fill="currentColor" d="M15 2h2l1 16h-4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 20h12M16 20v8"/></symbol>
