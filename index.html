@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="33d023df4d61">
+<meta name="murim-build" content="34d862ec2fc1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2354,6 +2354,11 @@ body:has(#vcour) #net-parler { display: none !important; }
 }
 /* [Claude] Portrait : « Automatique » a une largeur fixe, et le rond des techniques se pose juste à sa gauche.
    Avant : rond à 100 px fixes du bord, bouton de largeur variable, 12,5 px de recouvrement sur tous les téléphones. */
+@media (orientation: portrait) and (max-height: 640px) { /* [Claude] téléphone court : l'annonce tient sur une ligne, au-dessus de la tête du héros */
+  #hud #h-center:not(.lv-moment), #hud #h-banner { padding: 5px 10px; }
+  #hud #h-center:not(.lv-moment) b, #hud #h-banner b { font-size: 16px; letter-spacing: .02em; line-height: 1.15; }
+  #hud #h-center:not(.lv-moment) span, #hud #h-banner span { font-size: 12px; }
+}
 @media (max-width: 560px) and (orientation: portrait) {
   #b-auto { width: 112px; min-width: 112px; box-sizing: border-box; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
   #roue-btn { right: calc(var(--sar) + 10px + 112px + 8px); }
@@ -2494,7 +2499,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="33d023df4d61" aria-label="Identifiant de version">Version générée : 33d023df4d61</div>
+      <div class="meta" id="t-build" data-build="34d862ec2fc1" aria-label="Identifiant de version">Version générée : 34d862ec2fc1</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -15833,6 +15838,32 @@ for(const[x,r]of[[0.95,0.17],[1.25,0.13]])S.roc(x,0.42+r,0.75,r*1.1,r,r*1.1,'#c8
 for(let i=0;i<6;i++)S.cyl(1.95+(i%2)*0.16,1.1+0.2*(i%3),-1.1+i*0.36,0.045,2.2+0.4*(i%3),'#7c9a48',0,0,0.05*(i%2?1:-1),6);
 return S.fin();
 }
+const PORCHE_TONS={qinghe_inn:['#a8342c','#f1dfae'],qinghe_forge:['#33475c','#e08a3a'],qinghe_base:['#3d6b58','#f1dfae'],longwan_fish:['#2f5a80','#eef0ea']};
+function porcheEntreeGeo(T,piece,nom){
+if(!piece)return null;
+const S=piece(),[toile,signe]=PORCHE_TONS[nom]||PORCHE_TONS.qinghe_base,bois='#6e3a28',sombre='#4a281d',or='#c99a4a',tuile='#4c5560',tuile2='#3d454f';
+S.bloc(0,0.05,0.05,2.5,0.10,1.25,'#8f897c').bloc(0,0.12,0,2.1,0.06,0.95,'#a8a192');
+for(const g of[-1,1]){
+const x=g*0.92;
+S.bloc(x,0.26,0,0.36,0.26,0.36,'#8a857a',0.86).cyl(x,1.32,0,0.095,1.96,bois,0,0,0,10).cyl(x,0.45,0,0.115,0.07,or,0,0,0,10).cyl(x,2.10,0,0.115,0.06,or,0,0,0,10);
+S.tube([[x-g*0.08,1.92,0,0.035],[x-g*0.20,2.08,0,0.04],[x-g*0.38,2.17,0,0.03]],6,sombre);
+S.bloc(x,2.26,0.16,0.10,0.10,0.75,sombre);
+const lx=g*1.13;S.cyl(lx,2.02,0.42,0.010,0.30,'#2c2420',0,0,0,5).cyl(lx,1.86,0.42,0.06,0.04,or,0,0,0,8);
+S.forme(new T.SphereGeometry(1,10,7),lx,1.72,0.42,0.125,0.14,0.125,'#e2503a').cyl(lx,1.58,0.42,0.05,0.035,or,0,0,0,8).cone(lx,1.48,0.42,0.022,0.16,'#c9402e',Math.PI,0,0,5);
+}
+S.bloc(0,2.18,0,2.30,0.13,0.15,bois).bloc(0,1.98,0,1.76,0.07,0.09,sombre);
+for(let i=0;i<4;i++){
+const x=-0.63+i*0.42;S.bloc(x,1.71,0.05+(i%2)*0.02,0.39,0.50,0.02,toile,1,(i%2?1:-1)*0.05).bloc(x,1.49,0.07+(i%2)*0.02,0.39,0.035,0.02,signe);
+}
+S.bloc(0,2.50,0.34,0.74,0.30,0.05,sombre,1,0.12).bloc(0,2.50,0.37,0.64,0.21,0.03,signe,1,0.12);
+for(const f of[-1,1]){
+S.bloc(0,2.62,f*0.36,2.72,0.07,0.86,tuile2,1,f*0.48);
+for(let i=0;i<12;i++)S.cyl(-1.27+i*0.231,2.675,f*0.37,0.052,0.88,i%2?tuile:'#566070',f*(0.48+Math.PI / 2),0,0,6);
+}
+S.cyl(0,2.86,0,0.085,2.80,tuile2,0,0,Math.PI / 2,8);
+for(const g of[-1,1])S.tube([[g*1.36,2.86,0,0.09],[g*1.52,2.93,0,0.065],[g*1.60,3.06,0,0.02]],6,tuile);
+return S.fin();
+}
 function lisiereHauteur(x,z,nx,nz,d,ouvert){
 const h=(a)=>Math.sin(a*0.071)*0.5+Math.sin(a*0.187+1.7)*0.3+Math.sin(a*0.43+4.1)*0.2,a=nx*nx>nz*nz?z:x;
 const cote=nz>0.7?0.7:nz<-0.7?2.3:1.5;let amp=cote*(1+0.45*h(a+(nz>0?300:0)));
@@ -24225,8 +24256,8 @@ const wl=tache(x,y,0,-2.2,0.62,0.45),wj=Math.max(tache(x,y,-1.05,-1.15,0.66,0.58
 shd[i*3]*=1-0.07*wl;shd[i*3+1]*=1-0.4*wl-0.15*wj;shd[i*3+2]*=1-0.36*wl-0.16*wj;
 }
 }
-const RUG_PIECE={bandeau:0.7,paille:0.82,cinabre:0.5,cheveux:0.3,yeux:0.2,iris:0.16,cils:0.6,sourcils:0.6,barbe:0.4,coiffe:0.7,marque:0.6,ride:0.6,metal:0.34,cuir:0.6,tablier:0.62,peau:0.52,tissu:0.72,doublure:0.7,jupe:0.72,robe:0.72,bord:0.65,ceinture:0.6,chaussure:0.45,parure:0.3};
-const CHAUD_PIECE={peau:0.16,yeux:0.3,iris:0.12,paille:0.34};
+const RUG_PIECE={bandeau:0.7,paille:0.82,cinabre:0.5,cheveux:0.46,yeux:0.42,iris:0.36,cils:0.6,sourcils:0.6,barbe:0.4,coiffe:0.7,marque:0.6,ride:0.6,metal:0.34,cuir:0.6,tablier:0.62,peau:0.52,tissu:0.72,doublure:0.7,jupe:0.72,robe:0.72,bord:0.65,ceinture:0.6,chaussure:0.45,parure:0.3};
+const CHAUD_PIECE={peau:0.16,yeux:0.14,iris:0.12,paille:0.34};
 const TEINTE_PIECE={peau:0.62,yeux:0.5,iris:0.3};
 const CHEVEUX_RELEVE=col('#6a5650');
 function rugPiece(nm){const k=(nm||'').split('@')[0].replace(/~$/,'');return RUG_PIECE[k]!=null?RUG_PIECE[k]:0.55;}
@@ -24819,6 +24850,7 @@ const bordFig=(c)=>(c&&Math.abs(lumDe(c)-lumRobe)>=0.1?c:liserefig),dessousFig=(
 const m=buildModel(name,parent,o.h||(o.female?1.68:1.75),mats,(n)=>(
 /cheveux|hair/i.test(n)?o.hair: /^sourcils$/.test(n)?mixHex(shade(o.hair||'#1a1412',-0.15),o.skin||'#e0b48e',0.16): /^barbe$/.test(n)?(o.beard||o.hair): /^ride$/.test(n)?shade(o.skin||'#e0b48e',-0.3): /^doublure$/.test(n)?dessousFig(o.chemise): /peau|skin/i.test(n)?o.skin: /^tissu$/.test(n)?(o.armor==='armure'?shade(o.robe,-0.3):o.robe): /^chemise$/.test(n)?(o.chemise||(habit?(o.court?shade(o.robe,-0.34):mixHex(o.robe,'#efe6d2',0.16)):mixHex(o.robe,'#efe6d2',0.78)))
 : /^bord$/.test(n)?(gen?genBord:fig&&o.heros?bordFig(o.trim):o.trim||o.robe2||shade(o.robe,-0.35)): /^coiffe$/.test(n)?(o.hatC||o.robe2||shade(o.robe,-0.2)): /^bandeau$/.test(n)?(o.hatC||'#b8282a'): /^paille$/.test(n)?'#b8935a'
+:fig&& /^yeux$/.test(n)?mixHex('#c4bbae',o.skin||'#e0b48e',0.34):fig&& /^iris$/.test(n)?'#3c2416'
 : /^tablier$/.test(n)?(typeof o.apron==='string'?o.apron:'#6a4a2e')
 : /^cuir$/.test(n)?(gen?genCuir:o.armor==='armure'?mixHex('#3a2a20',plate,0.35):o.bracers&&!o.bracersMetal?mixHex('#5a3a26',o.bracers,0.5):'#5a3a26')
 : /^metal$/.test(n)?(o.bracersMetal?mixHex(plate,o.bracers,0.5):o.heros&&o.armor!=='armure'&&!o.plate?mixHex(shade(o.robe,-0.62),'#2a1a12',0.45):plate)
@@ -26895,12 +26927,9 @@ o.update=()=>{};
 return o;
 }
 if(p.type==='building'){
-const timber=sharedToon('#743f2d'),trim=sharedToon('#d4ad68');
-mesh(root,'box',timber,-0.8,0.7,0,0.16,1.4,0.16);
-mesh(root,'box',timber,0.8,0.7,0,0.16,1.4,0.16);
-mesh(root,'box',trim,0,1.4,0,1.8,0.22,0.22);
-mesh(root,'box',trim,0,0.03,0,1.6,0.06,0.7);
-o.top=1.8;
+const gp=porcheEntreeGeo(T,CAVALIER.piece,p.id),mp=new T.Mesh(gp,matMaison());
+mp.castShadow=mp.receiveShadow=true;mp.userData.ownGeo=true;root.add(mp);
+o.top=3.1;
 o.update=()=>{};return o;
 }
 const colr=p.type==='boss'?'#ff3a3a':p.type==='exit'?'#bfe8ff':p.type==='gate'?'#7fd0ff':'#7a7aff';
@@ -28182,7 +28211,9 @@ return P.combatT<3||(typeof enemiesNear==='function'&&enemiesNear(12))?1:0;
 function vueAngle(){
 const V=VW>=VH?VUE.large:VUE,C=VUE.combat,D=VUE.sud,large=V!==VUE;
 VANG.elev=V.elev+Math.max(C.elev*VUE.kc,D.elev*VUE.ks);
-VANG.axe=V.axe+Math.max((large?C.axeLarge:C.axe)*VUE.kc,(large?D.axeLarge:D.axe)*VUE.ks);return VANG;
+VANG.axe=V.axe+Math.max((large?C.axeLarge:C.axe)*VUE.kc,(large?D.axeLarge:D.axe)*VUE.ks);
+if(!large&&VH<740)VANG.axe+=Math.min(0.14,(740-VH) / 172*0.13)*cam.fov*Math.PI / 180;
+return VANG;
 }
 function vueMaj(){
 const on=vueActive();if(on===vueCine)return;vueCine=on;
