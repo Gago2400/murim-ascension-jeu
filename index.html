@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="d1acb8fc2774">
+<meta name="murim-build" content="914e1ecf9dfb">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2493,7 +2493,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="d1acb8fc2774" aria-label="Identifiant de version">Version générée : d1acb8fc2774</div>
+      <div class="meta" id="t-build" data-build="914e1ecf9dfb" aria-label="Identifiant de version">Version générée : 914e1ecf9dfb</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -3727,6 +3727,18 @@ const s = w.name + ' ' + w.title, a = /moine|abb|novice/i.test(s) ? 'moine' : /f
 const f = NOM_FEMININ.test(s);
 return [a, { female: f, vieux: /Vieux|Ancien|doyen|Mère|Aînée|Vieille/.test(s) }];
 }
+const MAITRES_LOOKS = {
+'Capitaine Wei': ['garde', { female: false, hat: null, robe: '#1f4a5c', robe2: '#c8b48a', hair: '#2a2420', beard: '#2a2420', cape: 'auto' }],
+'Ermite Lan': ['maitre', { hat: null, robe: '#c4ccd2', robe2: '#6a4a3a', hair: '#cfcac0', beard: '#cfcac0', cape: 'auto' }],
+'Grand Archiviste': ['erudit', { female: false, hat: 'erudit', robe: '#3a3056', robe2: '#c7b6ff', hair: '#1c181c', beard: '#1c181c' }],
+'Voix du Ciel': ['noble', { female: true, hat: null, robe: '#f4f0fa', robe2: '#c9a24a', sash: '#7ac8e8', hair: '#f0ece4', cape: 'auto' }],
+};
+let looksNoms = null;
+function lookDuNom(nom) {
+if (!nom) return null;
+if (!looksNoms) { looksNoms = new Map(Object.entries(MAITRES_LOOKS)); for (const id in STORY_LOOKS) { const w = STORY_CAST[id], n = w && w.name; if (n && !/\{/.test(n) && !STORY_LOOKS[id][1].masque && !looksNoms.has(n)) looksNoms.set(n, STORY_LOOKS[id]); } }
+return looksNoms.get(nom) || null;
+}
 const STORY_CAST = {
 narr: { name: '', glyph: '', color: '#c9a24a' },
 toi: { name: '{nom}', title: 'le sans-talent', glyph: '你', color: '#e8eef8' },
@@ -3738,7 +3750,7 @@ villageois: { name: 'Villageoise', title: '', glyph: '民', color: '#d8c8a8' },
 yun: { name: 'Maîtresse Yun', title: 'gardienne de la Vallée', glyph: '云', color: '#ffb8d0' },
 shen: { name: 'Doyen Shen', title: 'Académie de Jade', glyph: '院', color: '#8fe3c8' },
 tang: { name: 'Tang Rui', title: 'prodige de l\'Académie', glyph: '唐', color: '#ffcf4a' },
-moxuan: { name: 'Lettre de « M. X. »', title: 'Grand Archiviste', glyph: '书', color: '#b8c8ff' },
+moxuan: { name: 'Lettre de « M. X. »', title: 'expéditeur inconnu', glyph: '书', color: '#b8c8ff' },
 kong: { name: 'Abbé Kong', title: 'Monastère isolé', glyph: '僧', color: '#e0b04a' },
 ermite: { name: 'Ermite de la Brume', title: 'gardien du troisième sceau', glyph: '雾', color: '#c8d4dc' },
 ling: { name: 'Chasseuse Ling', title: 'Camp des chasseurs', glyph: '猎', color: '#8acf6a' },
@@ -3774,8 +3786,8 @@ q_gardien: { lines: [
 { who: 'mentor', txt: '« Un gardien ne devient pas fou tout seul. Va voir. Si tu ne peux pas le sauver… libère-le. »' },
 ] },
 q_clou: { lines: [
-{ who: 'narr', txt: 'Dans la chair du gardien, tu trouves un long clou noir, tiède, couvert de cendre. Le même que celui du Masque.' },
-{ who: 'toi', key: 'ch1:clou', txt: 'Le clou pulse contre ta paume, comme un cœur qui ne t\'appartient pas.', choice: [
+{ objet: 'clou', who: 'narr', txt: 'Dans la chair du gardien, tu trouves un long clou noir, tiède, couvert de cendre. Le même que celui du Masque.' },
+{ objet: 'clou', who: 'toi', key: 'ch1:clou', txt: 'Le clou pulse contre ta paume, comme un cœur qui ne t\'appartient pas.', choice: [
 { k: 'remettre', txt: 'Le remettre à {maitre} pour qu\'il prévienne l\'Alliance', hint: 'Voie orthodoxe · Alliance', voie: 10, rep: { alliance: 150 }, lines: [{ who: 'mentor', txt: '« Bien. Les Cinq Montagnes doivent savoir que les Masques sont revenus. Je leur écrirai cette nuit. »' }] },
 { k: 'garder', txt: 'Le garder et écouter la cendre qui y dort', hint: 'Voie démoniaque · +5 compréhension', voie: -10, comp: 5, rep: { legion: 150 }, lines: [{ who: 'narr', txt: 'Une voix sans bouche murmure ton nom. Tu glisses le clou dans ta manche. Ton maître fait semblant de ne pas voir.' }] },
 { k: 'briser', txt: 'Le briser sur une pierre', hint: 'Voie libre · +3 compréhension', voie: 0, comp: 3, lines: [{ who: 'narr', txt: 'Le clou éclate en poussière grise. Très loin, quelqu\'un crie.' }] },
@@ -3784,12 +3796,12 @@ q_clou: { lines: [
 ] },
 q_disciple: { lines: [
 { art: 'aube', who: 'narr', txt: 'Le premier verrou cède. Un souvenir remonte : une femme qui chante, une main sur ta poitrine, une lumière d\'aube.' },
-{ who: 'mentor', txt: '« Le pendentif s\'est réchauffé, n\'est-ce pas ? Il pointe vers l\'est. Va voir Maîtresse Yun, dans la Vallée de l\'Aurore. Dis-lui que tu viens de ma part… et montre-lui tes yeux. »' },
+{ objet: 'pendentif', who: 'mentor', txt: '« Le pendentif s\'est réchauffé, n\'est-ce pas ? Il pointe vers l\'est. Va voir Maîtresse Yun, dans la Vallée de l\'Aurore. Dis-lui que tu viens de ma part… et montre-lui tes yeux. »' },
 ] },
 q_sceau_jade: { lines: [
-{ art: 'fresque', who: 'narr', txt: 'Au fond de la grotte, une fresque : sept sages, sept lumières, une fissure dans le ciel. Sous le serpent vaincu, un sceau de jade pulse au rythme de ton cœur.' },
-{ who: 'yun', txt: '« Le Sceau de Jade te reconnaît. Il y en a six autres, enfant. Les Sages les ont cachés après la Grande Fracture. Et quelqu\'un les cherche, en ce moment même. »' },
-{ who: 'yun', txt: '« Prends ce pendentif réparé. Il ne te protégera pas des lames, mais il chantera quand un sceau sera proche. »' },
+{ objet: 'fresque', art: 'fresque', who: 'narr', txt: 'Au fond de la grotte, une fresque : sept sages, sept lumières, une fissure dans le ciel. Sous le serpent vaincu, un sceau de jade pulse au rythme de ton cœur.' },
+{ objet: 'sceau', who: 'yun', txt: '« Le Sceau de Jade te reconnaît. Il y en a six autres, enfant. Les Sages les ont cachés après la Grande Fracture. Et quelqu\'un les cherche, en ce moment même. »' },
+{ objet: 'pendentif', who: 'yun', txt: '« Prends ce pendentif réparé. Il ne te protégera pas des lames, mais il chantera quand un sceau sera proche. »' },
 ] },
 q_expert: { lines: [
 { who: 'yun', si: { inconnu: 'plaines' }, txt: '« Tes yeux ont pris la couleur du jade. Tous les cultivateurs le verront, désormais. À l\'Académie de Jade, on te prendra au sérieux… ou on te craindra. »' },
@@ -3798,8 +3810,8 @@ q_expert: { lines: [
 q_faction: { lines: [
 { who: 'shen', txt: '« Te voilà lié à une bannière. Souviens-toi : une faction est un bouclier, pas une conscience. »' },
 { who: 'tang', txt: '« Le sans-talent de la campagne a choisi un camp ? Adorable. Les Ruines du Sage ne pardonnent pas aux amateurs. »' },
-{ who: 'narr', txt: 'Le soir même, un pli scellé de cire rouge t\'attend sous ton bol de riz. Une flamme noire y est gravée : la Légion du Ciel Brûlant recrute, même ici, au cœur de l\'Académie.' },
-{ who: 'toi', key: 'ch3:banniere', txt: 'Le serment de bannière se prête à l\'aube. Que jureras-tu vraiment ?', choice: [
+{ objet: 'pli', who: 'narr', txt: 'Le soir même, un pli scellé de cire rouge t\'attend sous ton bol de riz. Une flamme noire y est gravée : la Légion du Ciel Brûlant recrute, même ici, au cœur de l\'Académie.' },
+{ objet: 'pli', who: 'toi', key: 'ch3:banniere', txt: 'Le serment de bannière se prête à l\'aube. Que jureras-tu vraiment ?', choice: [
 { k: 'serment', txt: 'Brûler le pli et prêter le serment du Juste devant Shen', hint: 'Voie orthodoxe · Alliance', voie: 10, rep: { alliance: 300, legion: -150 }, lines: [
 { who: 'shen', txt: '« Le serment du Juste n\'est pas un mot, {nom}. C\'est une dette envers chaque faible que tu croiseras. L\'Alliance s\'en souviendra. »' } ] },
 { k: 'libre', txt: 'Garder le pli sans y répondre : une bannière est un bouclier, pas une conscience', hint: 'Voie libre · compréhension', voie: 0, comp: 8, rep: { pacte: 150, ordre: 150 }, lines: [
@@ -3809,8 +3821,8 @@ q_faction: { lines: [
 ] },
 ] },
 q_ruines: { lines: [
-{ who: 'narr', txt: 'Le socle du sceau est vide. Des traces de cendre, fraîches de quelques heures. Une lettre est glissée sous une pierre, à ton nom.' },
-{ who: 'moxuan', txt: '« Cher {nom}, les Masques te devancent. Le Col de la Brume abrite un gardien qu\'ils tourmentent. Hâte-toi. Ton ami dans l\'ombre des livres, M. X. »' },
+{ objet: 'lettre', who: 'narr', txt: 'Le socle du sceau est vide. Des traces de cendre, fraîches de quelques heures. Une lettre est glissée sous une pierre, à ton nom.' },
+{ objet: 'lettre', who: 'moxuan', txt: '« Cher {nom}, les Masques te devancent. Le Col de la Brume abrite un gardien qu\'ils tourmentent. Hâte-toi. Ton ami dans l\'ombre des livres, M. X. »' },
 { who: 'tang', txt: '« Quelqu\'un t\'écrit des lettres d\'amour, maintenant ? … Fais attention, {nom}. Personne n\'aide un inconnu sans raison. »' },
 { who: 'toi', key: 'ch3:tang', txt: 'Tang Rui fixe la lettre. Pour la première fois, l\'héritier du clan Tang semble inquiet.', choice: [
 { k: 'partager', txt: 'Lui tendre la lettre : « Lis. On ne sera pas trop de deux. »', hint: 'Voie orthodoxe · Tang Rui devient ton allié', voie: 6, genRep: 40, lines: [
@@ -3834,7 +3846,7 @@ q_ermite_avant: { lines: [
 q_ermite: { lines: [
 { who: 'ermite', txt: '« Enfant… de l\'Aube… Ils m\'ont cloué pour boire mon sceau. Ils les prennent tous, un à un. »' },
 { who: 'ermite', txt: '« Quand ils en auront sept… ils rouvriront la Fracture… et leur maître boira le Qi Primordial. Le Souverain… Voilé… »' },
-{ who: 'toi', key: 'ch4:ermite', txt: 'Le clou de cendre pulse dans sa poitrine, gorgé du Qi de trente nuits. Une main suffirait.', choice: [
+{ objet: 'clou', who: 'toi', key: 'ch4:ermite', txt: 'Le clou de cendre pulse dans sa poitrine, gorgé du Qi de trente nuits. Une main suffirait.', choice: [
 { k: 'liberer', txt: 'Arracher le clou et le briser : rendre la paix à l\'Ermite', hint: 'Voie orthodoxe · technique « Serment du Juste »', voie: 12, acte: 'epargnes', rep: { alliance: 200, ordre: 150 }, lines: [
 { who: 'ermite', txt: '« Merci… Prends mon souffle, il n\'aura plus de cage. Protège ceux qui tremblent, enfant de l\'Aube. »' },
 { who: 'kong', si: { choix: { 'ch4:kong': 'jurer' } }, txt: 'Au pied du col, le moine Kong s\'incline jusqu\'au sol. « Tu as tenu parole. Les portes du monastère ne te seront jamais fermées. »' },
@@ -3858,18 +3870,18 @@ q_tour: { lines: [
 { who: 'ling', txt: '« Et ma sœur ? » Yan Shuang baisse les yeux. Ling ne dit plus rien jusqu\'au matin.' },
 ] },
 q_forge_avant: { lines: [
-{ who: 'tao', txt: '« Ces clous… c\'est moi qui ai forgé les premiers. Enchaîné à l\'enclume, vingt ans. Je connais le chemin de la Forge des Anciens. Laisse-moi racheter mes mains. »' },
+{ objet: 'clou', who: 'tao', txt: '« Ces clous… c\'est moi qui ai forgé les premiers. Enchaîné à l\'enclume, vingt ans. Je connais le chemin de la Forge des Anciens. Laisse-moi racheter mes mains. »' },
 ] },
 q_forge: { lines: [
 { who: 'tao', txt: '« Le feu est mort. Plus de clous. » Il te tend une cuirasse. « Je l\'ai forgée pour moi, pour le jour où j\'aurais le courage. Elle te va mieux. »' },
-{ who: 'narr', txt: 'Un oiseau du {village} apporte une lettre de {maitre} : « J\'étais garde du Pavillon de l\'Aube. J\'ai fui avec toi dans les bras. Pardonne-moi de t\'avoir appelé sans-talent : c\'était ton bouclier. »' },
+{ objet: 'lettre', who: 'narr', txt: 'Un oiseau du {village} apporte une lettre de {maitre} : « J\'étais garde du Pavillon de l\'Aube. J\'ai fui avec toi dans les bras. Pardonne-moi de t\'avoir appelé sans-talent : c\'était ton bouclier. »' },
 ] },
 q_nexus: { lines: [
-{ art: 'fresque', who: 'mu', txt: '« Regarde. » Dans la vision, sept sages se tiennent devant la Fracture. Ils ne la frappent pas : ils y versent leur Qi, comme on panse une plaie.' },
+{ objet: 'fresque', art: 'fresque', who: 'mu', txt: '« Regarde. » Dans la vision, sept sages se tiennent devant la Fracture. Ils ne la frappent pas : ils y versent leur Qi, comme on panse une plaie.' },
 { who: 'mu', txt: '« La Graine de l\'Aube n\'est pas une arme, enfant. C\'est le dernier remède. Celui qui la boit devient dieu. Celui qui la donne guérit le monde. »' },
 ] },
 q_seigneur: { lines: [
-{ who: 'moxuan', txt: '« Cher {nom}, j\'ai appris avec douleur que ton ami Tang Rui a été enlevé. Les Marécages de l\'Oubli. Fais vite. M. X. »' },
+{ objet: 'lettre', who: 'moxuan', txt: '« Cher {nom}, j\'ai appris avec douleur que ton ami Tang Rui a été enlevé. Les Marécages de l\'Oubli. Fais vite. M. X. »' },
 { who: 'yan', txt: '« Encore lui. Ce « M. X. » sait toujours où tu vas avant toi. Ça ne te dérange pas ? »' },
 ] },
 q_tang: { lines: [
@@ -3879,12 +3891,12 @@ q_tang: { lines: [
 { who: 'tang', txt: '« Garde ces gants. Et appelle-moi frère, si tu veux. Je ne me moquerai plus. »' },
 ] },
 q_voile: { lines: [
-{ art: 'masque', who: 'narr', txt: 'L\'Empereur Fantôme tombe. Derrière son trône, un homme en robe d\'archiviste range six sceaux dans un coffret. Il soulève un voile gris.' },
+{ objet: 'sceaux', art: 'masque', who: 'narr', txt: 'L\'Empereur Fantôme tombe. Derrière son trône, un homme en robe d\'archiviste range six sceaux dans un coffret. Il soulève un voile gris.' },
 { who: 'voile', txt: '« Bonsoir, {nom}. Oui, c\'est moi qui t\'écrivais. Je ne t\'ai jamais menti : je t\'ai seulement envoyé ouvrir les portes que mes Masques ne pouvaient pas ouvrir. »' },
 { who: 'voile', txt: '« J\'ai vu la Fracture dévorer ma famille. Seul un dieu la refermera. Il manque un sceau. Il bat dans ta poitrine. Nous nous reverrons au Cœur. »' },
 ] },
 q_coeur: { lines: [
-{ who: 'narr', txt: 'Tu scelles le Cœur de la Fracture. Mo Xuan, plutôt que de reculer, se jette dans la faille avec les six sceaux. Le ciel hurle. Au loin, un dragon de cendre ouvre les yeux.' },
+{ ciel: 'fracture', who: 'narr', txt: 'Tu scelles le Cœur de la Fracture. Mo Xuan, plutôt que de reculer, se jette dans la faille avec les six sceaux. Le ciel hurle. Au loin, un dragon de cendre ouvre les yeux.' },
 { who: 'yan', txt: '« Il a fusionné avec le gardien du Domaine Céleste. Ta mère m\'a fait promettre de te garder loin de là. » Elle sourit. « Je n\'ai jamais tenu mes promesses. Va. »' },
 ] },
 q_dragon_avant: { lines: [
@@ -3930,7 +3942,7 @@ q_epilogue: { lines: [
 { who: 'shen', txt: '« L\'Académie de Jade accueille les talents de tout le Murim. Les factions y recrutent. Tâche de ne pas déclencher de guerre dans ma cour. »' },
 { who: 'tang', txt: '« Tang Rui, héritier du clan Tang et premier disciple. Retiens ce nom, le campagnard : tu l\'entendras souvent. »' },
 { who: 'kui', si: { choix: { 'recit:kui': 'epargner' } }, txt: '« Hé, {nom} ! Le gamin du moulin, tu te souviens ? Je soigne les chevaux de l\'Académie maintenant. Ouvre l\'œil : les Masques ont un homme chez le Doyen. »' },
-{ who: 'kui', si: { choix: { 'recit:kui': 'recruter' } }, txt: 'Un billet glissé sous ta porte : « Patron. Les Masques ont un homme chez le Doyen. Ma sœur mange bien, grâce à toi. — K. »' },
+{ objet: 'lettre', who: 'kui', si: { choix: { 'recit:kui': 'recruter' } }, txt: 'Un billet glissé sous ta porte : « Patron. Les Masques ont un homme chez le Doyen. Ma sœur mange bien, grâce à toi. — K. »' },
 { who: 'shen', si: { choix: { 'ch1:clou': 'remettre' } }, txt: '« Ton maître nous a écrit au sujet du clou. L\'Alliance te doit une faveur, jeune {nom}. »' },
 { who: 'shen', txt: '« Les Cinq Montagnes se disputent la préséance, et la Légion du Ciel Brûlant masse ses bannières au désert. Le Murim n\'a jamais été aussi près d\'une nouvelle guerre entre voie orthodoxe et voie démoniaque. »' },
 ] },
@@ -3938,7 +3950,7 @@ q_epilogue: { lines: [
 { who: 'kong', txt: '« Monte doucement, la brume a de la mémoire. Elle répète ce qu\'on y a crié. Ces temps-ci, elle crie beaucoup. »' },
 { who: 'emissaire', si: { choix: { 'ch3:banniere': 'legion' } }, txt: '« La Légion attend ton premier rapport, {nom}. Les Masques montent au Col : regarde bien qui leur ouvre la route, et tais-toi. »' },
 { who: 'kong', si: { choix: { 'ch3:banniere': 'serment' } }, txt: '« Doyen Shen m\'a écrit : un jeune Juste viendrait. Je ne pensais pas qu\'il aurait encore de la boue de rizière aux bottes. »' },
-{ who: 'tang', si: { choix: { 'ch3:tang': 'partager' } }, txt: 'Un billet du clan Tang, glissé sous une pierre du sentier : « Trois Masques sont passés à l\'aube. Ils portaient des chaînes. — T. R. »' },
+{ objet: 'lettre', who: 'tang', si: { choix: { 'ch3:tang': 'partager' } }, txt: 'Un billet du clan Tang, glissé sous une pierre du sentier : « Trois Masques sont passés à l\'aube. Ils portaient des chaînes. — T. R. »' },
 ] },
 'region:foret': { chap: 'Chapitre V · Murmures du sang', art: 'region', lines: [
 { who: 'ling', txt: '« Ne réponds pas aux voix entre les arbres. Ce sont des chasseurs morts qui cherchent un remplaçant. »' },
@@ -3956,7 +3968,7 @@ q_epilogue: { lines: [
 { who: 'moxuan', txt: '« Bienvenue à la Citadelle des Étoiles, {nom}. Les portes du Palais te sont ouvertes : j\'y ai veillé personnellement. M. X. »' },
 ] },
 'region:abysses': { chap: 'Chapitre X · Le cœur de la Fracture', art: 'region', lines: [
-{ who: 'narr', txt: 'Le sol s\'arrête. Au-delà, le ciel est fendu comme une porcelaine. Six lumières volées tournent autour du Cœur de la Fracture.' },
+{ ciel: 'fracture', who: 'narr', txt: 'Le sol s\'arrête. Au-delà, le ciel est fendu comme une porcelaine. Six lumières volées tournent autour du Cœur de la Fracture.' },
 { who: 'heiyue', txt: '« L\'Alliance a perdu sa tête et ses sceaux. Le Culte tient ce front depuis cent ans, seul. Toi, l\'orthodoxe sans talent : tu marches avec nous, ou derrière nous. »' },
 { who: 'toi', txt: '« À côté. Le ciel ne demande pas de quelle voie vient la main qui le soutient. »' },
 { who: 'heiyue', txt: '« … Trêve, alors. La première depuis Han le Conquérant. Ne me fais pas regretter d\'avoir rangé mon sabre. »' },
@@ -13773,7 +13785,7 @@ saule: { a: '#a8c4a0', b: '#5c7c66', c: '#eef2dc', v: '#2c3a34', l: '#c8ff9a' },
 nuage: { a: '#e4e8f0', b: '#94a4c0', c: '#fbf8ee', v: '#58688c', l: '#8fc4ff' }, primordial: { a: '#e8c8cc', b: '#a06c88', c: '#fff4e6', v: '#6c2c54', l: '#ff7ac0' }, imperial: { a: '#c89a3c', b: '#7c2c1e', c: '#f6e6bc', v: '#e0b83c', l: '#ffcf5a' },
 ours: { a: '#6e4a30', b: '#3c281c', c: '#a88058', v: '#241812', l: '#ffc45a' }, tigre: { a: '#d08034', b: '#2a1a14', c: '#f2e4cc', v: '#1c120e', l: '#ffe45a' }, renard: { a: '#e6ecf4', b: '#9cb0cc', c: '#ffffff', v: '#7ec4e8', l: '#7ee8ff' }, singe: { a: '#8a5a34', b: '#4e3020', c: '#e0b890', v: '#d8a860', l: '#ffd25a' },
 crabe: { a: '#c04a2c', b: '#7c2a1c', c: '#f0c8a0', v: '#e88850', l: '#ffe06a' }, aigle: { a: '#6a4830', b: '#38261a', c: '#f4ecdc', v: '#e0a030', l: '#ffc83a' }, grue: { a: '#f4f2ea', b: '#26262c', c: '#fffdf6', v: '#c8302a', l: '#ffd24a' }, chauve: { a: '#54405c', b: '#2c2034', c: '#8a6a88', v: '#6e4a70', l: '#ff5a6a' },
-ver: { a: '#c89a60', b: '#8a6238', c: '#ecd0a0', v: '#a04a3a', l: '#ff8a4a' }, lave: { a: '#b83a20', b: '#4c1a16', c: '#f0a050', v: '#ff7a24', l: '#ffc040' }, marais: { a: '#5c7a48', b: '#2e4430', c: '#d0c890', v: '#8aa04c', l: '#ff5a4a' }, plante: { a: '#4e8a3a', b: '#2a5426', c: '#e8dca0', v: '#c03a5a', l: '#d8ff5a' },
+ver: { a: '#6e4a38', b: '#33221f', c: '#b98f68', v: '#8a2a26', l: '#ff7a3a' }, lave: { a: '#b83a20', b: '#4c1a16', c: '#f0a050', v: '#ff7a24', l: '#ffc040' }, marais: { a: '#5c7a48', b: '#2e4430', c: '#d0c890', v: '#8aa04c', l: '#ff5a4a' }, plante: { a: '#4e8a3a', b: '#2a5426', c: '#e8dca0', v: '#c03a5a', l: '#d8ff5a' },
 chimere: { a: '#a05c3a', b: '#4a2230', c: '#ecd6ac', v: '#d8482c', l: '#ffe03a' }, chimerevide: { a: '#6a3a70', b: '#2a1238', c: '#ecd0dc', v: '#ff4a8a', l: '#ffe03a' },
 araignee: { a: '#5a3a70', b: '#2a1a38', c: '#c8a4dc', v: '#8a4ab0', l: '#ff4a72' }, crapaud: { a: '#66803a', b: '#38482a', c: '#d8d29a', v: '#8a5a34', l: '#c8f04a' },
 scorpion: { a: '#8a5a30', b: '#40261a', c: '#d8a860', v: '#b8482a', l: '#ffb03a' }, mante: { a: '#7ca048', b: '#3e5c2c', c: '#e0e0a0', v: '#c8d87a', l: '#ff7a5a' },
@@ -14025,7 +14037,11 @@ return R;
 };
 F.ver = (t, d) => {
 const [R, P] = neuf(), L = d.long, N = 60, [q] = P('peau', 0, 0, 0), ray = (u) => 0.20 + 0.10 * u + 0.022 * Math.abs(Math.sin(u * 40));
-q.tube(Array.from({ length: N + 1 }, (_, k) => [-L * k / N, 0, 0, ray(k / N)]), 13, t.a, t.c, t.b); for (let k = 1; k < 12; k++) for (let i = 0; i < 3; i++) { const u = k / 13, a = (i - 1) * 0.6; q.cone(-L * u, Math.cos(a) * ray(u) * 1.05, Math.sin(a) * ray(u) * 1.05, 0.045, 0.13, t.b, a, 0, 0.5, 4); }
+q.tube(Array.from({ length: N + 1 }, (_, k) => [-L * k / N, 0, 0, ray(k / N)]), 13, t.a, t.c, t.b);
+for (let k = 0; k < 11; k++) { const u = (k + 0.6) / 11.5, R0 = ray(u) * 1.04, g = 0.9 + 0.35 * hz(k, 2, 1, 7), n = 7, w = L / 11.5 * 0.82;
+for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * 0.40, c0 = Math.cos(a), s0 = Math.sin(a), bord = 1 - Math.abs(i - 3) * 0.09;
+q.plume([[-L * u + w * 0.5, c0 * R0 * 0.96, s0 * R0 * 0.96], [-L * u, c0 * R0 * 1.10, s0 * R0 * 1.10], [-L * u - w * 0.62 * g * bord, c0 * R0 * 1.24, s0 * R0 * 1.24]], R0 * 0.50, k % 2 ? t.b : t.a, t.b, [0, -s0, c0]); }
+for (const s1 of [-1, 1]) q.cone(-L * u - 0.05, Math.cos(s1 * 0.5) * R0 * 1.22, Math.sin(s1 * 0.5) * R0 * 1.22, 0.034 * g, 0.24 * g, t.c, s1 * 0.5, 0, 0.95, 5); }
 const [c, l] = P('tete', 0, 0, 0); c.tube([[-0.06, 0, 0, 0.20], [0.06, 0, 0, 0.245], [0.14, 0, 0, 0.25], [0.17, 0, 0, 0.21], [0.10, 0, 0, 0.14]], 14, t.a, t.a, t.v); l.roc(0.06, 0, 0, 0.05, 0.12, 0.12, t.l, 1, 0, 0, 0, 1);
 for (const [n, r, g] of [[12, 0.205, 0.15], [9, 0.155, 0.11], [6, 0.10, 0.08]]) for (let i = 0; i < n; i++) { const a = (i + (n === 9 ? 0.5 : 0)) / n * TAU2; c.tube([[0.12, Math.cos(a) * r, Math.sin(a) * r, 0.020], [0.12 + g * 0.6, Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92, 0.014], [0.12 + g, Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, 0.002]], 4, '#f4e6c6'); }
 const [m] = P('machoire', 0, 0, 0); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU2 + Math.PI; m.plume([[0.06, Math.cos(a) * 0.22, Math.sin(a) * 0.22], [0.22, Math.cos(a) * 0.33, Math.sin(a) * 0.33], [0.40, Math.cos(a) * 0.24, Math.sin(a) * 0.24]], 0.17, t.b, t.c, [0, -Math.sin(a), Math.cos(a)]); }
@@ -15117,6 +15133,56 @@ const v = Math.max(0, Math.min(1, (0.80 + 0.14 * ton + 0.10 * (g - 0.5) - 0.13 *
 }
 const t = new T.DataTexture(D, N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.userData.keep = true; t.needsUpdate = true; return t;
 }
+const FRACTURE_COEUR = [0.015, 0.40];
+const FRACTURE_TONS = {
+ouverte: { halo: '#b03aff', bord: '#ffd6f4', vide: '#12041e', braise: '#ff5ab8', eclat: '#7a5a92' },
+recousue: { halo: '#ffb040', bord: '#fff0b8', vide: '#ffcf62', braise: '#ffd878', eclat: '#c8a878' },
+};
+const FRACTURE_SCEAUX = ['#58e0a8', '#ff9a4a', '#f0ecff', '#ff5a40', '#5aa4ff', '#b87aff'];
+function fractureGeo(T, etat) {
+const t = FRACTURE_TONS[etat], or = etat === 'recousue', p = [], c = [], C = {}; for (const k in t) C[k] = new T.Color(t[k]);
+let g = 7; const rnd = () => { g = (g * 16807) % 2147483647; return g / 2147483647; };
+const som = (x, y, z, col, a) => { p.push(x, y, z); c.push(col.r, col.g, col.b, a); };
+const tri = (a, b, d) => { som(...a); som(...b); som(...d); };
+const ruban = (L, larg, z, col0, a0, col1, a1) => {
+const N = L.map((q, i) => { const u = L[Math.max(0, i - 1)], v = L[Math.min(L.length - 1, i + 1)], dx = v[0] - u[0], dy = v[1] - u[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; });
+for (let i = 0; i < L.length - 1; i++) for (const s of [-1, 1]) {
+const [a, b] = [L[i], L[i + 1]], wa = larg(a[2]) * s, wb = larg(b[2]) * s, A = [a[0], a[1], z, col0, a0], B = [b[0], b[1], z, col0, a0], D = [a[0] + N[i][0] * wa, a[1] + N[i][1] * wa, z, col1, a1], E = [b[0] + N[i + 1][0] * wb, b[1] + N[i + 1][1] * wb, z, col1, a1];
+tri(A, B, D); tri(B, E, D);
+}
+};
+const lignes = [], tronc = [];
+for (let i = 0; i <= 18; i++) { const k = i / 18, zig = (i % 2 ? 1 : -1) * (0.018 + rnd() * 0.030); tronc.push([k < 0.02 ? 0 : zig + Math.sin(k * 5) * 0.03, k, 0.004 + 0.034 * Math.pow(Math.sin(Math.PI * Math.min(1, k * 0.92 + 0.07)), 1.3)]); }
+lignes.push(tronc);
+const pousse = (x, y, a, n, l, w, niv) => {
+const L = [[x, y, w]]; for (let i = 1; i <= n; i++) { a += (i % 2 ? 1 : -1) * (0.25 + rnd() * 0.5); x += Math.cos(a) * l * (0.7 + rnd() * 0.6); y += Math.sin(a) * l * (0.7 + rnd() * 0.6); if (y < 0.02) break; L.push([x, y, w * (1 - i / n)]); if (niv < 2 && i > 0 && rnd() < 0.55) pousse(x, y, a + (rnd() < 0.5 ? -1 : 1) * (0.7 + rnd() * 0.5), 3 + (rnd() * 2 | 0), l * 0.7, w * 0.6 * (1 - i / n) + 0.001, niv + 1); a -= (i % 2 ? 1 : -1) * 0.35; }
+if (L.length > 1) lignes.push(L);
+};
+for (let i = 2; i < 17; i++) { const q = tronc[i], s = i % 2 ? 0 : Math.PI; pousse(q[0], q[1], s + (rnd() - 0.35) * 0.9 * (s ? -1 : 1), 4 + (rnd() * 4 | 0), 0.052, q[2] * 0.42, 0); }
+if (!or) for (const L of lignes) ruban(L, (w) => w * 3.4 + 0.012, 0, C.halo, 0.34, C.halo, 0);
+else for (const L of lignes) ruban(L, (w) => w * 1.6 + 0.008, 0, C.halo, 0.30, C.halo, 0);
+const e = or ? 0.22 : 1;
+for (const L of lignes) ruban(L, (w) => w * e * 1.28 + 0.0022, 0.001, C.bord, 1, C.braise, 0.85);
+if (!or) for (const L of lignes) ruban(L, (w) => w * 0.92, 0.002, C.vide, 1, C.vide, 0.96);
+if (!or) for (let i = 0; i < 46; i++) {
+const q = tronc[2 + (rnd() * 15 | 0)], s = rnd() < 0.5 ? -1 : 1, d = q[2] + 0.012 + rnd() * rnd() * 0.17, x = q[0] + s * d, y = q[1] + (rnd() - 0.5) * 0.05, r = (0.005 + rnd() * 0.013) * (1.25 - d * 2), a = rnd() * 6.28, n = 3 + (rnd() * 2 | 0), P = [];
+for (let k = 0; k < n; k++) { const w = a + k / n * 6.283 + rnd() * 0.5, l = r * (0.65 + rnd() * 0.7); P.push([x + Math.cos(w) * l, y + Math.sin(w) * l * 1.3]); }
+for (let k = 1; k < n - 1; k++) { for (const [f, z, col, al] of [[1.28, 0.003, C.bord, 0.9], [1, 0.004, C.eclat, 1]]) tri(...[P[0], P[k], P[k + 1]].map(([u, v]) => [x + (u - x) * f, y + (v - y) * f, z, col, al])); }
+}
+const disque = (x, y, r, z, col, a0, a1, m = 28) => { for (let i = 0; i < m; i++) { const u = i / m * 6.283, v = (i + 1) / m * 6.283; tri([x, y, z, col, a0], [x + Math.cos(u) * r, y + Math.sin(u) * r, z, col, a1], [x + Math.cos(v) * r, y + Math.sin(v) * r, z, col, a1]); } };
+if (!or) { const [x, y] = FRACTURE_COEUR; disque(x, y, 0.15, 0.005, C.braise, 0.55, 0); disque(x, y, 0.062, 0.006, C.bord, 0.95, 0); disque(x, y, 0.022, 0.007, new T.Color('#ffffff'), 1, 0.25); }
+return fractureTampon(T, p, c);
+}
+function fractureTampon(T, p, c) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 4)); return g; }
+function fractureLumieres(T) {
+const p = [], c = [], blanc = new T.Color('#ffffff');
+FRACTURE_SCEAUX.forEach((h, i) => {
+const a = i / 6 * 6.283, x = Math.cos(a) * 0.15, y = Math.sin(a) * 0.15, col = new T.Color(h);
+for (const [r, a0, k] of [[0.034, 0.75, col], [0.009, 1, blanc]]) for (let j = 0; j < 14; j++) { const u = j / 14 * 6.283, v = (j + 1) / 14 * 6.283; for (const [q, w, al] of [[x, y, a0], [x + Math.cos(u) * r, y + Math.sin(u) * r, k === blanc ? 0.6 : 0], [x + Math.cos(v) * r, y + Math.sin(v) * r, k === blanc ? 0.6 : 0]]) { p.push(q, w, 0); c.push(k.r, k.g, k.b, al); } }
+for (let j = 0; j < 9; j++) { const u = a - j * 0.075, v = a - (j + 1) * 0.075, e = (n) => 0.006 * (1 - n / 9), q = (w, r, al) => { p.push(Math.cos(w) * r, Math.sin(w) * r, -0.001); c.push(col.r, col.g, col.b, al); }, A = 0.6 * (1 - j / 9), B = 0.6 * (1 - (j + 1) / 9); q(u, 0.15 - e(j), A); q(u, 0.15 + e(j), A); q(v, 0.15 - e(j + 1), B); q(u, 0.15 + e(j), A); q(v, 0.15 + e(j + 1), B); q(v, 0.15 - e(j + 1), B); }
+});
+return fractureTampon(T, p, c);
+}
 const GARDIENS_MU = {
 gardien_sceau: { f: 'roi', haut: 3.1, t: 'g_sceau', base: 2.30 }, cendre_garde: { f: 'forge', haut: 3.5, t: 'g_clous', marteau: 1, orne: 'clous', base: 2.32 }, golem_ancien: { f: 'golem', haut: 3.9, t: 'g_ancien', orne: 'sage', base: 2.05 },
 spectre_ancien: { f: 'spectre', haut: 3.6, t: 'g_spectre', alpha: 0.92, coiffe: 'cheveux', orne: 'talismans', base: 2.05 }, empereur_fantome: { f: 'spectre', haut: 3.7, t: 'g_empereur', alpha: 0.94, coiffe: 'couronne', orne: 'empereur', base: 2.10 },
@@ -15760,6 +15826,75 @@ corps.position.y = saut; corps.rotation.z = mv ? sin(p * 2 + 0.6) * 0.022 : 0; c
 marcheDeux(P, p, mv, saut, 0.44, 0.01, -0.14);
 P.tete.position.y = P.tete.userData.y; P.tete.rotation.set(0, mv ? 0 : sin(t * 0.5) * 0.10, mv ? sin(p * 2 + 1.2) * 0.05 - 0.10 : sin(t * 0.7) * 0.035);
 P.queue0.rotation.set(sin(t * 1.4) * 0.10, sin(t * 1.9) * 0.16, mv ? -0.35 + sin(p * 2) * 0.12 : 0);
+}
+const OBJETS_RECIT = {
+clou: { h: 0.58, eclat: '#ff5a2a', halo: 0.75, bat: 1, tour: 0.5, penche: 0.38 },
+pli: { h: 0.36, eclat: '#ff8a4a', tour: 0, penche: -0.10 },
+lettre: { h: 0.46, eclat: '#ffe6b0', tour: 0, penche: 0.06 },
+sceau: { h: 0.40, eclat: '#6affc0', bat: 1, tour: 0.45, penche: 0 },
+sceaux: { h: 0.34, eclat: '#ffd88a', bat: 1, tour: 0.12, penche: 0 },
+pendentif: { h: 0.44, eclat: '#8affd0', bat: 1, tour: 0, penche: 0.05 },
+fresque: { h: 0.72, eclat: '#ffd88a', tour: 0, penche: 0 },
+};
+function objetRecitGeo(T, piece, nom) {
+if (!piece || !OBJETS_RECIT[nom]) return null;
+const S = piece(), boule = (x, y, z, a, b, c, col, rz = 0) => S.forme(new T.IcosahedronGeometry(1, 3), x, y, z, a, b, c, col, 0, 0, rz);
+const anneau = (x, y, z, r, e, col, rx = 0, ry = 0) => S.forme(new T.TorusGeometry(1, e, 8, 28), x, y, z, r, r, r, col, rx, ry, 0);
+const trait = (x, y, l, e, z, col, rz = 0) => S.bloc(x, y, z, e, l, 0.004, col, 1, 0, 0, rz);
+if (nom === 'clou') {
+const N = 14; let y = -0.5;
+for (let i = 0; i < N; i++) { const k = i / N, e = 0.007 + 0.034 * Math.pow((i + 0.6) / N, 0.8), l = 0.78 / N; S.bloc(0, y + l / 2, 0, e * 2, l * 1.02, e * 2, i % 2 ? '#4c4652' : '#3e3844', 1.05, 0, k * 1.5, 0); y += l; }
+S.cyl(0, 0.30, 0, 0.055, 0.035, '#5a5460', 0, 0, 0, 8, 1.25); S.roc(0, 0.355, 0, 0.125, 0.048, 0.125, '#544e5a', 4); S.roc(0.01, 0.40, 0, 0.08, 0.03, 0.08, '#6c6672', 7);
+for (let i = 0; i < 9; i++) { const u = -0.36 + i * 0.075, a = i * 2.1, r = 0.012 + 0.032 * (u + 0.5) / 0.8; S.bloc(Math.cos(a) * r, u, Math.sin(a) * r, 0.014, 0.075, 0.014, i % 3 ? '#ff5a2a' : '#ffb05a', 0.4, 0, -a, 0.35 * (i % 2 ? 1 : -1)); }
+for (let i = 0; i < 12; i++) { const a = i * 2.4, r = 0.10 + (i % 4) * 0.03; S.roc(Math.cos(a) * r, -0.30 + i * 0.05, Math.sin(a) * r, 0.010, 0.008, 0.010, '#8a8288', i); }
+} else if (nom === 'pli') {
+S.bloc(0, 0, 0, 1.30, 0.86, 0.030, '#d9c396'); S.bloc(0, 0, 0.004, 1.25, 0.81, 0.032, '#eedcb2');
+S.forme(new T.CylinderGeometry(1, 1, 0.012, 3), 0, 0.215, 0.022, 0.72, 1, 0.43, '#e3cd9e', Math.PI / 2, 0, Math.PI);
+for (const s of [-1, 1]) S.bloc(s * 0.33, 0.20, 0.031, 0.80, 0.010, 0.006, '#b0935e', 1, 0, 0, s * 0.60);
+S.roc(0, 0.0, 0.045, 0.185, 0.175, 0.030, '#a31d18', 3, 0, 0, 0, 2); S.cyl(0, 0, 0.066, 0.128, 0.018, '#c42a20', Math.PI / 2, 0, 0, 20);
+for (const [x, h, r] of [[0, 0.155, 0], [-0.048, 0.10, 0.28], [0.048, 0.10, -0.28]]) S.forme(new T.IcosahedronGeometry(1, 2), x, h * 0.18 - 0.012, 0.078, 0.026, h * 0.55, 0.010, '#24100e', 0, 0, r);
+S.tube([[-0.655, -0.10, 0.020, 0.009], [0.655, -0.10, 0.020, 0.009]], 6, '#7a1c18');
+} else if (nom === 'lettre') {
+const g = new T.PlaneGeometry(0.80, 1.06, 14, 18), a = g.attributes.position, fond = (x, y) => 0.030 * Math.cos(y * 9) + 0.045 * x * x + 0.018 * Math.sin(x * 5 + y * 3);
+for (let i = 0; i < a.count; i++) a.setZ(i, fond(a.getX(i), a.getY(i)));
+S.forme(g, 0, 0, 0, 1, 1, 1, '#f3e7c8'); const d = g.clone(); S.forme(d, 0, 0, -0.006, -1, 1, 1, '#cdbb90');
+for (let c = 0; c < 5; c++) for (let r = 0; r < 8 - (c === 4 ? 4 : 0); r++) {
+const x = 0.29 - c * 0.145, y = 0.41 - r * 0.115, z = fond(x, y) + 0.014, q = (c * 7 + r * 3) % 5, e = 0.013;
+trait(x, y, 0.062, e, z, '#2a211c', 0.08); trait(x, y + (q - 2) * 0.012, 0.068, e, z + 0.002, '#2a211c', 1.5);
+if (q > 1) trait(x - 0.020, y - 0.016, 0.044, e, z, '#2a211c', -0.6); if (q % 2) trait(x + 0.020, y - 0.018, 0.042, e, z, '#2a211c', 0.7);
+}
+S.bloc(-0.29, -0.40, fond(-0.29, -0.40) + 0.012, 0.12, 0.12, 0.006, '#b3261e'); for (const x of [-0.32, -0.26]) trait(x, -0.40, 0.08, 0.014, fond(-0.29, -0.40) + 0.018, '#f3d8c0'); trait(-0.29, -0.40, 0.07, 0.012, fond(-0.29, -0.40) + 0.018, '#f3d8c0', 1.57);
+} else if (nom === 'sceau') {
+S.bloc(0, -0.34, 0, 0.62, 0.26, 0.62, '#3f9a78', 0.97); S.bloc(0, -0.185, 0, 0.54, 0.06, 0.54, '#8fe0bc', 0.94); S.bloc(0, -0.49, 0, 0.56, 0.05, 0.56, '#c23a28');
+for (let f = 0; f < 4; f++) { const a = f * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a); for (const [u, w, h, v] of [[-0.17, 0.02, 0.15, 0], [0.17, 0.02, 0.15, 0], [0, 0.32, 0.02, 0.07], [0, 0.32, 0.02, -0.07], [0, 0.16, 0.02, 0], [0.07, 0.02, 0.07, 0.03]]) S.bloc(ca * u + sa * 0.311, -0.34 + v, -sa * u + ca * 0.311, w, h, 0.012, '#d8b45a', 1, 0, a, 0); }
+const P = []; for (let i = 0; i <= 44; i++) { const k = i / 44, a = k * 12.2, r = 0.235 - k * 0.115; P.push([Math.cos(a) * r, -0.115 + k * 0.33, Math.sin(a) * r, 0.018 + 0.050 * Math.sin(Math.PI * Math.min(1, k * 0.72 + 0.14))]); }
+S.tube(P, 10, '#58b890', '#b8f0d0', '#3f9a78'); const q = P[44]; S.tube([q, [q[0] * 0.6, 0.30, q[2] * 0.6 + 0.02, 0.054], [0, 0.36, 0.07, 0.058], [0, 0.37, 0.16, 0.050], [0, 0.35, 0.225, 0.020]], 10, '#58b890', '#b8f0d0');
+for (const s of [-1, 1]) { boule(s * 0.045, 0.395, 0.13, 0.014, 0.014, 0.014, '#ffe08a'); S.plume([[s * 0.03, 0.40, 0.08], [s * 0.055, 0.46, 0.02], [s * 0.06, 0.47, -0.05]], 0.03, '#d8b45a', '#f0dc9a', [1, 0, 0]); }
+} else if (nom === 'sceaux') {
+S.bloc(0, -0.30, 0, 1.50, 0.34, 0.82, '#5a1c18', 1.04); S.bloc(0, -0.125, 0, 1.44, 0.03, 0.76, '#24100e'); S.bloc(0, 0.16, -0.46, 1.54, 0.60, 0.07, '#6c2420', 1, -0.22); S.bloc(0, 0.16, -0.415, 1.40, 0.48, 0.02, '#c8a24e', 1, -0.22); S.bloc(0, 0.16, -0.405, 1.34, 0.42, 0.02, '#3a1412', 1, -0.22);
+for (const x of [-0.77, 0.77]) for (const y of [-0.42, -0.18]) S.bloc(x * 0.985, y, 0.36, 0.09, 0.07, 0.14, '#d8b45a'); S.cyl(0, -0.26, 0.43, 0.085, 0.03, '#d8b45a', Math.PI / 2, 0, 0, 18);
+['#58b890', '#e08a3a', '#d8d4e6', '#c8402c', '#4a7ac8', '#8a5ac0'].forEach((c, i) => { const x = -0.44 + (i % 3) * 0.44, z = i < 3 ? -0.18 : 0.17; S.bloc(x, -0.03, z, 0.27, 0.20, 0.25, c, 0.96); S.bloc(x, 0.085, z, 0.20, 0.04, 0.19, '#e8d08a', 0.9); boule(x, 0.145, z, 0.075, 0.065, 0.075, c); });
+} else if (nom === 'pendentif') {
+for (const [r, e, c] of [[0.235, 0.36, '#6cc8a0'], [0.325, 0.045, '#a8ecca'], [0.150, 0.075, '#a8ecca']]) S.forme(new T.TorusGeometry(1, e, 10, 40), 0, 0.02, 0, r, r, r * 0.62, c);
+for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + 0.1; S.tube([[Math.cos(a) * 0.20, 0.02 + Math.sin(a) * 0.20, 0.050, 0.006], [Math.cos(a + 0.16) * 0.245, 0.02 + Math.sin(a + 0.16) * 0.245, 0.056, 0.011], [Math.cos(a + 0.05) * 0.285, 0.02 + Math.sin(a + 0.05) * 0.285, 0.045, 0.005]], 5, '#d8fbe8'); }
+S.tube([[0.10, 0.11, 0.050, 0.008], [0.15, 0.13, 0.062, 0.013], [0.19, 0.19, 0.060, 0.010], [0.24, 0.20, 0.056, 0.014], [0.30, 0.27, 0.030, 0.008]], 6, '#ffd05a', '#c8902a');
+S.tube([[0, 0.34, 0, 0.014], [-0.045, 0.42, 0, 0.014], [-0.10, 0.56, 0, 0.013], [-0.105, 0.70, 0, 0.013], [-0.05, 0.80, 0, 0.013], [0.05, 0.80, 0, 0.013], [0.105, 0.70, 0, 0.013], [0.10, 0.56, 0, 0.013], [0.045, 0.42, 0, 0.014], [0, 0.34, 0, 0.014]], 6, '#c42a24', '#8a1a16'); boule(0, 0.375, 0, 0.034, 0.030, 0.034, '#e8c46a');
+boule(0, -0.345, 0, 0.034, 0.030, 0.034, '#e8c46a'); for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; S.tube([[Math.cos(a) * 0.012, -0.37, Math.sin(a) * 0.012, 0.011], [Math.cos(a) * 0.034, -0.45, Math.sin(a) * 0.034, 0.010], [Math.cos(a) * 0.040, -0.60, Math.sin(a) * 0.040, 0.005]], 5, '#b3261e', '#7a1814'); }
+} else {
+S.bloc(0, 0, -0.05, 1.62, 1.02, 0.08, '#6e6558'); S.bloc(0, 0.01, -0.015, 1.50, 0.90, 0.03, '#4a5560'); S.bloc(0, -0.34, 0.004, 1.50, 0.20, 0.03, '#7c6a50');
+for (const s of [-1, 1]) { S.bloc(s * 0.785, 0, 0.0, 0.05, 1.02, 0.07, '#8a7c66'); S.bloc(0, s * 0.485, 0.0, 1.62, 0.05, 0.07, '#8a7c66'); }
+for (let i = 0; i < 9; i++) S.roc(-0.58 + i * 0.145, -0.26 + (i % 3) * 0.012, 0.012, 0.16, 0.055 + (i % 2) * 0.03, 0.02, i % 2 ? '#5c6a62' : '#67766a', i);
+const F = [[-0.10, 0.44], [0.02, 0.33], [-0.05, 0.24], [0.07, 0.14], [0.01, 0.06], [0.06, -0.02]]; S.tube(F.map(([x, y], i) => [x, y, 0.026, 0.020 * (1 - i / 7)]), 6, '#ffe6a0'); S.tube(F.map(([x, y], i) => [x, y, 0.018, 0.034 * (1 - i / 7)]), 6, '#c8442a');
+for (const [i, x, y] of [[1, 0.17, 0.38], [2, -0.22, 0.20], [3, 0.24, 0.20], [1, -0.18, 0.40]]) S.tube([[F[i][0], F[i][1], 0.022, 0.010], [(F[i][0] + x) / 2, (F[i][1] + y) / 2 + 0.02, 0.022, 0.007], [x, y, 0.020, 0.002]], 5, '#e8804a');
+['#58d0a0', '#ff9a4a', '#e6e2ff', '#ff6a4a', '#6aa8ff', '#b07aff', '#ffe07a'].forEach((c, i) => {
+const x = -0.60 + i * 0.20, y = -0.33 + Math.abs(i - 3) * -0.014, r = ['#d8ccb0', '#c0b294'][i % 2];
+S.forme(new T.ConeGeometry(1, 1, 10), x, y + 0.115, 0.022, 0.070, 0.27, 0.022, r); boule(x, y + 0.262, 0.028, 0.030, 0.036, 0.020, '#e6d0ac'); boule(x, y + 0.302, 0.028, 0.016, 0.014, 0.014, '#2e2824');
+for (const s of [-1, 1]) S.tube([[x + s * 0.028, y + 0.19, 0.030, 0.014], [x + s * 0.052, y + 0.26, 0.036, 0.012], [x + s * 0.022, y + 0.35, 0.038, 0.009]], 5, r);
+boule(x, y + 0.392, 0.040, 0.025, 0.025, 0.018, c); S.tube([[x, y + 0.42, 0.024, 0.006], [x * 0.55, 0.15 + Math.abs(x) * 0.05, 0.022, 0.004], [0.02 + x * 0.12, 0.17, 0.022, 0.001]], 4, c);
+});
+for (let i = 0; i < 5; i++) S.tube([[-0.74 + i * 0.36, 0.45 - (i % 2) * 0.8, 0.012, 0.004], [-0.69 + i * 0.36, 0.38 - (i % 2) * 0.8, 0.012, 0.003], [-0.71 + i * 0.36, 0.32 - (i % 2) * 0.8, 0.012, 0.001]], 4, '#38342e');
+}
+return S.fin();
 }
 const cv = document.getElementById('cv');
 let ctx = cv.getContext('2d');
@@ -17745,6 +17880,8 @@ const R3 = { st: 'off', shown: false, warned: false };
 R3.budget = () => ({ calls: 0, tris: 0, geos: 0, tex: 0, mats: 0, mesh: 0, inst: 0, instN: 0, vis: 0, programmes: 0, world: 0, statics: 0, enemies: 0, ombres: 0, cull: 0, grass: 0, contact: 0, q: '2D', scene: null });
 R3.budgetDetail = () => [];
 R3.budgetIMs = () => ({ n: 0, sing: 0, few: 0, items: [] });
+function lisseNoter(ok) { try { if (ok) localStorage.removeItem('murim_sans_lissage'); else localStorage.setItem('murim_sans_lissage', '1'); } catch (e) {   } }
+function lissePermis() { try { return localStorage.getItem('murim_sans_lissage') !== '1'; } catch (e) { return true; } }
 function want3D() { return !!(S && S.settings && S.settings.r3d); }
 function is3D() { return R3.st === 'ready' && R3.shown; }
 const FPS = { t: 0, acc: 0, n: 0, val: 0, low: 0, high: 0, skip: false, el: null };
@@ -17760,9 +17897,9 @@ if (is3D()) {
 FPS.low = FPS.val < 40 ? FPS.low + Math.min(span, 2) : 0; FPS.high = FPS.val > 56 ? FPS.high + span : 0;
 if (qualityMode() === 'auto') {
 const net = G.running && !G.paused && netteteMesure(FPS.val, span);
-if (FPS.low >= 3 && R3.auto < 3) { R3.setAuto(R3.auto + 1); FPS.low = 0; FPS.high = 0; FPS.skip = true; }
+if (FPS.low >= 3 && R3.auto < 3) { R3.setAuto(R3.auto + 1); if (R3.auto === 3) lisseNoter(false); FPS.low = 0; FPS.high = 0; FPS.skip = true; }
 else if (FPS.high >= 12 && R3.auto > autoFloor()) { R3.setAuto(R3.auto - 1); FPS.low = 0; FPS.high = 0; FPS.skip = true; }
-else if (net) { if (R3.setNet) R3.setNet(); FPS.low = 0; FPS.skip = true; }
+else if (net) { if (R3.setNet) R3.setNet(); if (NETT.bonus) lisseNoter(true); FPS.low = 0; FPS.skip = true; }
 }
 }
 const el = FPS.el || (FPS.el = document.getElementById('fps'));
@@ -17853,7 +17990,7 @@ function R3init(T) {
 const canvas = document.getElementById('cv3');
 if (!canvas) throw new Error('canevas 3D absent');
 if (typeof isTouch !== 'undefined' && isTouch) R3.auto = 1;
-const hq0 = S ? qualityMode() === 'haute' || (qualityMode() === 'auto' && !isTouch) : !isTouch;
+const hq0 = !(S && qualityMode() === 'basse') && !(typeof isTouch !== 'undefined' && isTouch && ((navigator.deviceMemory && navigator.deviceMemory <= 2) || !lissePermis()));
 const ren = new T.WebGLRenderer({ canvas, antialias: hq0, powerPreference: 'high-performance' });
 { const K = 'tonemapping_pars_fragment', src = T.ShaderChunk[K];
 if (!src.includes('murimGrade')) T.ShaderChunk[K] = src.replace(/vec3 CustomToneMapping\( vec3 color \) \{ return color; \}/, `
@@ -22662,6 +22799,7 @@ const perp = Math.hypot(ox - cam2.x - bvx * t, oz - cam2.y - bvz * t);
 return rampeVoile(perp - crown - demi, a, b);
 };
 f = Math.max(f, ligne(h.x, h.y, 0.5, 1.7, 0.1, 1.0));
+if (typeof vueCine !== 'undefined' && vueCine && haut > camY - 4 && oz < cam2.y + crown) f = Math.max(f, rampeVoile(Math.hypot(ox - cam2.x, oz - cam2.y) - crown, 2.0, 4.5));
 const cs = VOILE.cible.value;
 for (let i = 0; i < 6; i++) {
 if (cs[i].w < 0.5) continue;
@@ -23306,9 +23444,29 @@ if (!visible) return;
 LOINTAIN.m = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, fog: false, toneMapped: false, side: T.DoubleSide }));
 LOINTAIN.m.name = 'lointain'; LOINTAIN.m.frustumCulled = false; LOINTAIN.m.renderOrder = -20; scn.add(LOINTAIN.m);
 }
-const m = LOINTAIN.m; m.visible = visible; if (!visible) return;
+const m = LOINTAIN.m; m.visible = visible; if (!visible) { if (FRACT.g) FRACT.g.visible = false; return; }
 if (LOINTAIN.k !== id) { LOINTAIN.k = id; m.geometry.dispose(); m.geometry = lointainForme(id); }
 const R = fog.far * 0.98; m.position.set(cam.position.x, 0, cam.position.z); m.scale.set(R, 1, R); m.material.color.copy(VOUTE.m.material.color);
+}
+const FRACT = { g: null, etat: '', az: null, cle: null, hero: 0 };
+function fracturePoser(id) {
+const L = PLAN.on && typeof storyLine === 'function' ? storyLine() : null, dite = !!(L && L.ciel === 'fracture'), vue = !PROLO.on && (dite || id === 'abysses');
+if (FRACT.g) FRACT.g.visible = vue; if (!vue) return;
+const etat = S.voie && S.voie.choix && S.voie.choix['ch11:monde'] ? 'recousue' : 'ouverte';
+if (!FRACT.g) {
+const mt = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: T.DoubleSide }); FRACT.g = group(scn); FRACT.g.name = 'fracture';
+FRACT.f = new T.Mesh(new T.BufferGeometry(), mt); FRACT.l = new T.Mesh(fractureLumieres(T), mt); FRACT.l.position.set(FRACTURE_COEUR[0], FRACTURE_COEUR[1], 0.01);
+for (const m of [FRACT.f, FRACT.l]) { m.frustumCulled = false; FRACT.g.add(m); } FRACT.f.renderOrder = -26; FRACT.l.renderOrder = -25;
+}
+if (FRACT.etat !== etat) { FRACT.etat = etat; FRACT.f.geometry.dispose(); FRACT.f.geometry = fractureGeo(T, etat); FRACT.l.visible = etat === 'ouverte'; }
+const D = 230, por = VW < VH; let az = -Math.PI / 2 + (por ? 0.02 : 0.08), h = D * 0.60, larg = 1;
+if (PLAN.on) {
+if (dite && FRACT.cle !== PLAN.cle) { cam.updateMatrixWorld(); PV3L.set(por ? 0.12 : -0.06, 0, 0.5).unproject(cam).sub(cam.position); FRACT.hero = Math.atan2(PV3L.z, PV3L.x); FRACT.cle = PLAN.cle; }
+if (FRACT.cle) { az = FRACT.hero; h = D * 0.74; }
+} else { FRACT.cle = null; cam.updateMatrixWorld(); PV3L.set(0.2, 1, 0.5).unproject(cam).sub(cam.position); h = clamp(PV3L.y / (Math.hypot(PV3L.x, PV3L.z) || 1) * 2.1, 0.16, 0.6) * D; larg = 1.3; }
+const g = FRACT.g, t = performance.now() / 1000, calme = typeof reducePref === 'function' && reducePref(); g.position.set(cam.position.x + Math.cos(az) * D, cam.position.y - D * 0.02, cam.position.z + Math.sin(az) * D); g.rotation.y = -Math.PI / 2 - az; g.scale.set(h * larg, h, h);
+FRACT.f.material.opacity = por && !PLAN.on ? 0.5 : 1;
+FRACT.l.rotation.z = calme ? 0.4 : t * 0.16; FRACT.f.material.color.setScalar(calme || etat !== 'ouverte' ? 1 : 0.94 + 0.10 * Math.sin(t * 1.7));
 }
 function voutePoser() {
 if (!VOUTE.m) {
@@ -23320,7 +23478,7 @@ const id = CIEL_REGION[curScene.id] ? curScene.id : CIEL_REGION[curScene.region 
 if (VOUTE.k !== id) { VOUTE.k = id; if (m.material.map) m.material.map.dispose(); m.material.map = voutePeindre(id); m.material.needsUpdate = true; VOUTE.hor = col(brumeCine(id, CIEL_REGION[id])).clone(); }
 m.position.copy(cam.position); const H = VOUTE.hor, v = (a, b) => Math.min(1.5, a / Math.max(0.004, b));
 m.material.color.setRGB(v(fog.color.r, H.r), v(fog.color.g, H.g), v(fog.color.b, H.b));
-lointainPoser(id, !PROLO.on);
+lointainPoser(id, !PROLO.on); fracturePoser(id);
 if (world && VOUTE.id !== world.id) { VOUTE.id = world.id; for (const n of ['ciel', 'horizon']) { const v = world.getObjectByName(n); if (v) v.visible = false; } }
 }
 function buildCiel(sc, pal, mood, gw, gh, look) {
@@ -25955,6 +26113,7 @@ function disposeEnemyView(v) { oublierOmbres(v.root); if (v.liberer) v.liberer()
 const NPC_FEMALE = new Set(['marchand', 'marche']);
 const NPC_SKIN = { master: '#e8c8a8', forgeron: '#c48c62', arene: '#e0b48e' };
 function npcLook(n, st) {
+{ const lk = !n.crowd && !n.innkeeper && typeof lookDuNom === 'function' ? lookDuNom(n.name) : null; if (lk) return pnjLook(lk[0], 'recit:' + n.name, Object.assign({ skin: NPC_SKIN.master }, lk[1])); }
 st = Object.assign({}, st || {}, n.look || {});
 let arch = n.arch || (n.innkeeper ? 'marchand' : null);
 if (!arch && n.role === 'disciple') {
@@ -27875,7 +28034,24 @@ for (let i = 0; i < 2; i++) FORGE.pose('spirale', x, h + 0.1 + i * 0.5, z, [u * 
 const c = pc('#ffcf7a').c; for (let i = 0; i < 22; i += rich ? 1 : 2) { const d = (u * 0.28 + i * 0.0454) % 1, a = i * 2.4 + u * 0.5, r = 0.35 + d * 0.9; glows.add(x + Math.cos(a) * r, h + 0.2 + d * 1.5, z + Math.sin(a) * r, 0.09, c, Math.sin(Math.PI * d) * vie * 0.8); }
 glows.add(x, h + 1.25, z, 1.5, c, (0.32 + 0.08 * Math.sin(u * 3)) * vie);
 }
-function planGensFin() { for (const g of PLAN.gens.values()) { oublierOmbres(g.root); dyn.remove(g.root); if (g.face) dyn.remove(g.face); g.mats.forEach(libererMat); if (g.md) disposeModel(g.md.m); } PLAN.gens.clear(); }
+const OBJ = { m: null, v: null, nom: null, geos: new Map(), a: new T.Vector3(), b: new T.Vector3(), e: new T.Euler(), q: new T.Quaternion() };
+function planObjet(u) {
+const nom = PLAN.objet, d = nom && OBJETS_RECIT[nom]; if (OBJ.m) OBJ.m.visible = OBJ.v.visible = false; if (!d) return;
+if (!OBJ.geos.has(nom)) OBJ.geos.set(nom, objetRecitGeo(T, CAVALIER.piece, nom)); const g = OBJ.geos.get(nom); if (!g) return;
+if (!OBJ.m) { OBJ.m = new T.Mesh(g, matSommets()); OBJ.m.name = 'objet-recit'; OBJ.m.frustumCulled = false; dyn.add(OBJ.m);
+OBJ.v = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: col('#0a0910'), transparent: true, depthWrite: false, fog: false, toneMapped: false })); OBJ.v.frustumCulled = false; OBJ.v.renderOrder = 4; dyn.add(OBJ.v); }
+const por = VW < VH, cote = PLAN.vu, m = OBJ.m, seul = nom === 'fresque', dist = seul ? 2.2 : 1.25, venue = 1 - Math.pow(1 - clamp((u - 0.15) / 0.7, 0, 1), 3);
+const nx = por ? (cote ? -0.5 : 0) : (cote ? -0.8 : -0.4), ny = por ? (cote ? 0 : 0.22) : (cote ? -0.12 : 0.04);
+OBJ.a.set(nx, ny, 0.5).unproject(cam).sub(cam.position); cam.getWorldDirection(OBJ.b); OBJ.a.multiplyScalar(dist / OBJ.a.dot(OBJ.b)).add(cam.position);
+const haut = 2 * dist * Math.tan(cam.fov * Math.PI / 360), larg = haut * VW / VH * (por ? 0.92 : 0.56), e = Math.min(haut * d.h * (por ? 0.72 : 1), larg / (nom === 'fresque' ? 1.62 : nom === 'sceaux' ? 1.8 : nom === 'pli' ? 1.3 : 0.9)) * (cote ? 0.62 : 1);
+const calme = typeof reducePref === 'function' && reducePref(), souffle = calme ? 0 : Math.sin(u * 1.3) * 0.012;
+m.geometry = g; m.visible = true; m.position.copy(OBJ.a); m.position.y += souffle - (1 - venue) * haut * 0.22; m.scale.setScalar(e * (0.86 + 0.14 * venue));
+OBJ.q.setFromEuler(OBJ.e.set(0.10, calme ? 0.35 : d.tour ? 0.35 + u * d.tour : Math.sin(u * 0.6) * 0.16, d.penche)); m.quaternion.copy(cam.quaternion).multiply(OBJ.q);
+OBJ.v.visible = !cote; if (!cote) { cam.getWorldDirection(OBJ.b); OBJ.v.position.copy(cam.position).addScaledVector(OBJ.b, dist + e * 0.75); OBJ.v.quaternion.copy(cam.quaternion); OBJ.v.scale.setScalar(haut * 9 * Math.max(1, VW / VH)); OBJ.v.material.opacity = 0.66 * venue; }
+const c = pc(d.eclat).c, bat = d.bat && !calme ? 0.72 + 0.28 * Math.pow(Math.max(0, Math.sin(u * 3.1)), 4) : 0.8; cam.getWorldDirection(OBJ.b); const q = OBJ.b.multiplyScalar(e * 0.4).add(m.position);
+glows.add(q.x, q.y, q.z, e * (d.halo ? 1.5 : 1.7), c, (d.halo || 0.3) * bat * venue); if (d.halo) glows.add(q.x, q.y, q.z, e * 0.75, c, d.halo * bat * venue); for (let i = 0; i < 9; i += fxRich() ? 1 : 2) { const k = (u * 0.22 + i * 0.111) % 1, a = i * 2.4 + u * 0.4; glows.add(m.position.x + Math.cos(a) * e * 0.55, m.position.y + (k - 0.45) * e, m.position.z + Math.sin(a) * e * 0.55, 0.035, c, Math.sin(Math.PI * k) * venue * 0.8); }
+}
+function planGensFin() { if (OBJ.m) OBJ.m.visible = OBJ.v.visible = false; for (const g of PLAN.gens.values()) { oublierOmbres(g.root); dyn.remove(g.root); if (g.face) dyn.remove(g.face); g.mats.forEach(libererMat); if (g.md) disposeModel(g.md.m); } PLAN.gens.clear(); }
 function planGensPoser(t) {
 for (const g of PLAN.gens.values()) {
 const ry = Math.atan2(-(P.y - g.n.y), P.x - g.n.x); g.root.visible = g.n === PLAN.n || !planGene(W(g.n.x), W(g.n.y), g.n);
@@ -27889,12 +28065,16 @@ const n = typeof UI !== 'undefined' && UI.npcOuvert && UI.npc; if (!n || !((VW <
 return (R3.statics || []).some((o) => o.n === n && o.md) && Math.hypot(n.x - P.x, n.y - P.y) < 9 * M ? { who: 'pnj:' + n.name, pnj: n } : null;
 }
 function planChoisir(L) {
+PLAN.carton = !!L.carton; if (L.carton) {
+const x = W(P.x), z = W(P.y), por = VW < VH; planGensFin(); Object.assign(PLAN, { n: null, cap: null, vu: false, parle: false, moi: false, aube: false, objet: null, fov: por ? 46 : 38 });
+PLAN.v = [x, hSol(P.x, P.y) + (por ? 3.2 : 4.6), z - 6]; PLAN.c = [x + 5, hSol(P.x, P.y) + 12, z + 21]; return true;
+}
 const hx = W(P.x), hz = W(P.y), ls = L.pnj ? [] : STORY.cur.sc.lines; let n = L.pnj ? planPnj(L, L.pnj) : null;
 for (let j = 0; j < ls.length && !n; j++) for (const i of [STORY.i - j, STORY.i + j]) if (!n && ls[i] && (i === STORY.i || storyCond(ls[i]))) n = planPnj(ls[i]);
 const parle = !!n && L.who !== 'toi' && L.who !== 'narr' && planPnj(L, L.pnj) === n, moi = L.who === 'toi', nx = n ? W(n.x) : 0, nz = n ? W(n.y) : 0;
 let ux = Math.cos(P.face), uz = Math.sin(P.face), d = 0;
 if (n) { d = Math.hypot(nx - hx, nz - hz); if (d > 0.3) { ux = (nx - hx) / d; uz = (nz - hz) / d; } }
-PLAN.n = n; PLAN.cap = n ? Math.atan2(uz, ux) : null; PLAN.vu = parle || moi; PLAN.parle = parle; PLAN.moi = moi; PLAN.aube = L.art === 'aube' && L.who === 'narr';
+PLAN.n = n; PLAN.cap = n ? Math.atan2(uz, ux) : null; PLAN.vu = parle || moi; PLAN.parle = parle; PLAN.moi = moi; PLAN.aube = L.art === 'aube' && L.who === 'narr'; PLAN.objet = L.objet || (L.who === 'moxuan' ? 'lettre' : null);
 const por = VW < VH, essais = [];
 const [sx, sz, av, co, y, vy, fov] = parle ? [nx, nz, -Math.min(d + 1.15, 3), 0.85, 1.62, 1.42, 30]
 : moi ? [hx, hz, 2.6, 1.05, 1.5, 1.4, 30]
@@ -27917,17 +28097,22 @@ if (cle !== PLAN.cle || (L && PLAN.monde !== world)) {
 const avant = PLAN.on; PLAN.cle = cle; if (!L || PLAN.monde !== world || PLAN.sc !== scene) planGensFin(); PLAN.sc = scene; PLAN.monde = world; PLAN.t0 = t; PLAN.on = !!L && planChoisir(L); PLAN.fiche = PLAN.on && !!L.pnj;
 { const f = document.getElementById('npc'); if (f) f.classList.toggle('filme', PLAN.fiche); }
 for (const o of PROLO.caches) o.visible = true; PROLO.caches.clear();
-if (!PLAN.on) { PLAN.vu = false; PLAN.n = null; if (avant) { cam.clearViewOffset(); lastW = 0; resize(); placeCamera(); } }
+if (!PLAN.on) { PLAN.vu = false; PLAN.n = null; PLAN.objet = null; if (OBJ.m) OBJ.m.visible = OBJ.v.visible = false; if (avant) { cam.clearViewOffset(); lastW = 0; resize(); placeCamera(); } }
 }
 if (!PLAN.on) return false;
 const [cx, cy, cz] = PLAN.c, [vx, vy, vz] = PLAN.v, q = typeof reducePref === 'function' && reducePref() ? 0.5 : 1 - Math.exp(-(t - PLAN.t0) * 0.16), k = 1.06 - 0.14 * q, a = (q - 0.5) * 0.1;
 const dx = (cx - vx) * k, dz = (cz - vz) * k, x = vx + dx * Math.cos(a) - dz * Math.sin(a), z = vz + dx * Math.sin(a) + dz * Math.cos(a);
+if (PLAN.carton) {
+const m = typeof reducePref === 'function' && reducePref() ? 0.7 : clamp((STORY.cartonT || 0) / 4.6, 0, 1), e = 1 - Math.pow(1 - m, 2.2);
+cam.position.set(cx + 9 * (1 - e), cy + 9 * (1 - e), cz + 9 * (1 - e)); cam.lookAt(vx, vy - 2.2 * (1 - e), vz); cam.fov = PLAN.fov; cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+fog.near += 16; fog.far += 45; TERRE_C.set(vx, vz - 6); voutePoser(); return true;
+}
 cam.position.set(x, cy, z); cam.lookAt(vx, vy, vz); cam.fov = PLAN.fov;
 const por = VW < VH, ch = STORY.dom && !STORY.dom.choices.hidden; if (PLAN.fiche) cam.setViewOffset(VW, VH, por ? 0 : VW * 0.29, por ? VH * 0.28 : 0, VW, VH); else cam.setViewOffset(VW, VH, por ? 0 : VW * 0.2, por ? VH * (ch ? 0.2 : 0.1) : 0, VW, VH);
 cam.updateMatrixWorld(); const l = Math.hypot(vx - x, vz - z) || 1; TERRE_C.set(x + (vx - x) / l * 11, z + (vz - z) / l * 11);
-planGensPoser(t); if (PLAN.aube) planAube(t - PLAN.t0); voutePoser(); return true;
+planGensPoser(t); if (PLAN.aube) planAube(t - PLAN.t0); planObjet(t - PLAN.t0); voutePoser(); return true;
 }
-R3.planRecit = () => PLAN.vu; R3.planFilme = () => PLAN.on; R3.planEtat = () => Object.assign({}, PLAN, { monde: null, gens: PLAN.gens.size, n: PLAN.n && PLAN.n.name });
+R3.planRecit = () => PLAN.vu || !!PLAN.objet; R3.planFilme = () => PLAN.on; R3.planEtat = () => Object.assign({}, PLAN, { monde: null, gens: PLAN.gens.size, n: PLAN.n && PLAN.n.name });
 R3.prologueJoue = () => PROLO.on; R3.prologueEtat = () => PROLO.gens && ['inconnue', 'masque'].map((n) => { const a = PROLO.gens[n], b = new T.Box3().setFromObject(a.root); return { n, md: !!a.md, vu: a.root.visible, dans: a.root.parent === dyn, p: a.root.position.toArray(), b: [b.min.toArray(), b.max.toArray()], face: a.face.position.toArray(), h: [W(P.x), W(P.y)] }; });
 function placeCamera() {
 const amp = (typeof reducePref === 'function' && reducePref()) ? 0 : G.shake;
@@ -35071,6 +35256,14 @@ st.textContent = `
 html[data-grand] #story canvas.st-tab { width: calc(100vw / var(--k, 1)); height: calc(100vh / var(--k, 1)); }
 #story.tableau .st-art, #story:is(.tableau, .filme) .st-bar { display: none; }
 @media (orientation: landscape) { #story:is(.tableau, .filme) .st-box { margin-left: auto; flex: 0 1 46%; max-width: 46%; } }
+#story .st-carton { position: fixed; inset: 0; z-index: 3; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 0 24px 6vh; text-align: center; color: #fff3d6; font-family: var(--f-display, Georgia, serif); text-shadow: 0 2px 14px rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.8); background: radial-gradient(ellipse 70% 42% at 50% 46%, rgba(8,6,10,.5), rgba(8,6,10,0)); }
+#story .st-carton[hidden] { display: none; }
+#story .st-carton small { font-size: clamp(14px, min(3.6vw, 3.4vh), 34px); letter-spacing: .28em; text-transform: uppercase; color: #ffd98a; }
+#story .st-carton b { font-size: clamp(30px, min(8.4vw, 11vh), 120px); line-height: 1.08; font-weight: 600; text-wrap: balance; }
+#story .st-carton i { width: min(46vw, 260px); height: 1px; background: linear-gradient(90deg, transparent, #e8c46a, transparent); }
+#story .st-carton span { font-size: clamp(15px, min(4vw, 3.8vh), 38px); font-style: italic; }
+@media (orientation: landscape) and (max-height: 560px) { #story .st-carton b { font-size: clamp(28px, 11vh, 46px); } }
+#story.carton .st-box, #story.carton .st-art { display: none; }
 #story .st-bar { position: fixed; left: 0; right: 0; z-index: 1; pointer-events: none; }
 #story .st-bar.top { top: 0; height: 8vh; background: linear-gradient(#070605 0%, rgba(7,6,5,.5) 58%, rgba(7,6,5,0) 100%); }
 #story .st-bar.bot { bottom: 0; height: 12vh; background: linear-gradient(rgba(7,6,5,0), rgba(7,6,5,.78)); }
@@ -35146,9 +35339,10 @@ const next = el('button', { class: 'btn primary', id: 'st-next' }, 'Suite ▸');
 const skip = el('button', { class: 'btn st-skip', id: 'st-skip' }, 'Passer ⏭');
 const choices = el('div', { class: 'st-ch', id: 'st-choices', hidden: true });
 const tab = el('canvas', { class: 'st-tab', 'aria-hidden': 'true', hidden: true });
+const carton = el('div', { class: 'st-carton', hidden: true });
 const root = el('div', { id: 'story', hidden: true, role: 'dialog', 'aria-label': 'Scène' },
 el('div', { class: 'st-bar top', 'aria-hidden': 'true' }), el('div', { class: 'st-bar bot', 'aria-hidden': 'true' }),
-skip, tab, el('div', { class: 'st-art' }, cv),
+skip, tab, carton, el('div', { class: 'st-art' }, cv),
 el('div', { class: 'st-box' }, chap, el('div', { class: 'st-who' }, seal, name), txt, choices, el('div', { class: 'st-row' }, dots, next)));
 (document.getElementById('game') || document.body).append(root);
 const advance = (e) => {
@@ -35158,7 +35352,7 @@ const i0 = STORY.i, typing = !!(STORY.cur && STORY.shown < (STORY.full || '').le
 storyNext();
 if (STORY.cur && STORY.i === i0 && typing && typeof voixReplique === 'function' && !AUD.voixOn) voixReplique(storyLine());
 };
-next.onclick = advance; txt.onclick = advance; cv.onclick = advance; tab.onclick = advance;
+next.onclick = advance; txt.onclick = advance; cv.onclick = advance; tab.onclick = advance; carton.onclick = advance;
 skip.onclick = (e) => {
 e.stopPropagation();
 if (typeof voixDebloquer === 'function') voixDebloquer();
@@ -35167,7 +35361,7 @@ if (j >= 0 && j !== STORY.i) { STORY.i = j; storyShowLine(); }
 else if (j < 0) storyEnd(true);
 else { storyFinishTyping(); if (typeof voixReplique === 'function' && !AUD.voixOn) voixReplique(storyLine()); }
 };
-STORY.dom = { root, cv, tab, chap, seal, name, txt, dots, next, skip, choices };
+STORY.dom = { root, cv, tab, carton, chap, seal, name, txt, dots, next, skip, choices };
 return STORY.dom;
 }
 function storyCond(L) {
@@ -35327,6 +35521,7 @@ if (!STORY.enSuite) storySuiteChoix(id);
 return false;
 }
 if (STORY.cur || (STORY.queue.length && !force)) { if (!STORY.queue.some((q) => q.id === id) && !(STORY.cur && STORY.cur.id === id)) STORY.queue.push({ id, onEnd }); return true; }
+if (/^region:/.test(id) && sc.chap && typeof R3 !== 'undefined' && R3.st === 'ready' && typeof is3D === 'function' && is3D()) sc.lines.unshift({ carton: true, who: 'narr', txt: '' });
 const d = storyDom();
 if (typeof uiFermerCalque === 'function') { uiFermerCalque('panel'); uiFermerCalque('npc'); }
 STORY.cur = { id, sc }; STORY.i = 0; STORY.onEnd = onEnd || null;
@@ -35344,13 +35539,18 @@ STORY.raf = requestAnimationFrame(loop);
 }
 function storyCompte() {
 const ls = STORY.cur ? STORY.cur.sc.lines : []; let pos = 0, n = 0;
-for (let j = 0; j < ls.length; j++) if (j === STORY.i || storyCond(ls[j])) { n++; if (j <= STORY.i) pos++; }
+for (let j = 0; j < ls.length; j++) if (!ls[j].carton && (j === STORY.i || storyCond(ls[j]))) { n++; if (j <= STORY.i) pos++; }
 return { pos, n };
 }
 function storyLine() { return STORY.cur && STORY.cur.sc.lines[STORY.i]; }
 function storyShowLine() {
 while (storyLine() && !storyCond(storyLine())) STORY.i++;
 const d = STORY.dom, L = storyLine(); if (!L) { storyEnd(false); return; }
+d.root.classList.toggle('carton', !!L.carton); d.carton.hidden = !L.carton;
+if (L.carton) {
+const [n, t] = STORY.cur.sc.chap.split(' · '), R = REGIONS.find((q) => 'region:' + q.id === STORY.cur.id);
+d.carton.innerHTML = ''; d.carton.append(el('small', null, n), el('b', null, t || ''), el('i', { 'aria-hidden': 'true' }), el('span', null, R ? R.name : ''));
+}
 const who = STORY_CAST[L.who] || STORY_CAST.narr;
 const narr = L.who === 'narr';
 d.seal.textContent = who.glyph || '·'; d.seal.style.color = who.color; d.seal.style.visibility = narr ? 'hidden' : 'visible';
@@ -35360,7 +35560,7 @@ if (!narr) d.name.append(el('b', { style: 'color:' + who.color }, storyFill(who.
 d.txt.className = 'st-txt' + (narr ? ' narr' : '') + ' run';
 STORY.full = storyLie(storyFill(L.txt)); STORY.shown = 0; d.txt.textContent = '';
 const sc = STORY.cur.sc; const cpt = storyCompte(); const fin = cpt.pos >= cpt.n;
-d.chap.textContent = STORY.i === 0 && sc.chap ? sc.chap : (L.art === 'titre' ? 'Murim Ascension' : '');
+d.chap.textContent = STORY.i === 0 && sc.chap && !L.carton ? sc.chap : (L.art === 'titre' ? 'Murim Ascension' : '');
 d.dots.textContent = cpt.pos + ' / ' + cpt.n;
 d.next.textContent = fin ? 'Commencer ▸' : 'Suite ▸';
 if (STORY.cur.id !== 'prologue') d.next.textContent = fin ? 'Fermer' : 'Suite ▸';
@@ -35380,6 +35580,7 @@ if (tab && STORY.tabCle !== STORY.art) { d.tab.classList.remove('neuf'); void d.
 STORY.tabCle = tab ? STORY.art : null; d.tab.hidden = !tab; d.root.classList.toggle('tableau', tab); }
 STORY.bustOk = false; STORY.bustWait = 0; STORY.bustBad = false;
 if (typeof sfx === 'function' && STORY.i === 0) sfx('quest');
+if (L.carton) { STORY.cartonT = 0; STORY.cartonVu = 0; d.carton.style.opacity = '0'; return; }
 if (typeof voixReplique === 'function') voixReplique(L);
 else if (typeof voixMontrer === 'function') voixMontrer(STORY.full);
 if (typeof voixBruit === 'function' && STORY.full.indexOf('pointe de métal noir') >= 0) voixBruit('qh_echarde', 0.45);
@@ -35426,6 +35627,9 @@ if (cb) cb(skipped);
 function storyTick(now) {
 const d = STORY.dom; if (!d || !STORY.cur) return;
 G.paused = true;
+{ const L = storyLine(); if (L && L.carton) {
+const dt = Math.min(0.1, Math.max(0, now - (STORY.cartonVu || now))); STORY.cartonVu = now; STORY.cartonT += R3.planFilme && R3.planFilme() ? dt : dt * 0.3;
+const u = STORY.cartonT; d.carton.style.opacity = Math.max(0, Math.min(1, u / 0.9, (4.6 - u) / 0.7)).toFixed(3); if (u >= 4.6) storyNext(); return; } }
 if (STORY.shown < STORY.full.length) {
 const pas = (typeof AUD !== 'undefined' && AUD.voixOn) ? 1.05 : 1.6;
 STORY.shown = Math.min(STORY.full.length, STORY.shown + pas);
@@ -35435,7 +35639,7 @@ if (STORY.shown >= STORY.full.length) d.txt.classList.remove('run');
 if (STORY.tabCle) {
 const joue = typeof R3 !== 'undefined' && R3.prologueJoue && R3.prologueJoue(); d.tab.hidden = joue; if (!joue) storyTableau(now); return;
 }
-{ const pl = typeof R3 !== 'undefined' && !!R3.planRecit && R3.planRecit(); d.root.classList.toggle('plan', pl); d.root.classList.toggle('filme', typeof R3 !== 'undefined' && !!R3.planFilme && R3.planFilme()); if (pl) return; }
+{ const pl = typeof R3 !== 'undefined' && !!R3.planRecit && R3.planRecit(); const att = !pl && performance.now() / 1000 - STORY.t0 < 0.7; d.root.classList.toggle('plan', pl || att); d.root.classList.toggle('filme', typeof R3 !== 'undefined' && !!R3.planFilme && (R3.planFilme() || (att && d.root.classList.contains('filme')))); if (pl || att) return; }
 const cv = d.cv; const r = cv.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
 const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
 if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; STORY.bustOk = false; }
@@ -47728,9 +47932,9 @@ seul: '« Tu n\'as rien signé. Il a compté là-dessus. »',
 ] },
 ] };
 STORY_SCENES.q_front = STORY_SCENES.q_front || { chap: 'Chapitre X · Le cœur de la Fracture', lines: [
-{ who: 'narr', txt: 'La faille a pris Mo Xuan et les six sceaux. Un dragon de cendre ouvre les yeux, plus loin.' },
+{ ciel: 'fracture', who: 'narr', txt: 'La faille a pris Mo Xuan et les six sceaux. Un dragon de cendre ouvre les yeux, plus loin.' },
 { who: 'narr', txt: 'Le front tient encore. Hei Yue est à la brèche. L\'Alliance a perdu sa tête.' },
-{ who: 'heiyue', vid: 'front_heiyue', emotion: 'ferme', txt: '« Le ciel se fend. Dis comment on le tient. Ne me demande pas de m\'agenouiller. »' },
+{ ciel: 'fracture', who: 'heiyue', vid: 'front_heiyue', emotion: 'ferme', txt: '« Le ciel se fend. Dis comment on le tient. Ne me demande pas de m\'agenouiller. »' },
 ...ch9Echo('heiyue', 'ch9:voile', 'front_echo', {
 nommer: '« La Citadelle a entendu le nom. Le front n\'a pas de greffe. »',
 emporter: '« Tu es sorti sans bruit. Ici, le bruit est déjà là. »',
@@ -47771,7 +47975,7 @@ methodes: '« Tao a gardé la méthode. Les noms, eux, courent encore. »',
 maitre: '« La forge n\'a plus qu\'un maître. Hu Lie n\'achète plus. Fu non plus. »',
 ensevelir: '« Le chemin est sous le sable. Il reste les hommes, pas l\'adresse. »',
 }, 'bas'),
-{ who: 'narr', key: 'ch11:monde', txt: 'Quatre matins. Quatre deuils. Aucun n\'est le vrai.', choice: [
+{ ciel: 'fracture', who: 'narr', key: 'ch11:monde', txt: 'Quatre matins. Quatre deuils. Aucun n\'est le vrai.', choice: [
 { k: 'serment', txt: 'La Graine entre au rite. La Fracture se ferme en public', hint: 'Voie orthodoxe · un pilier que l\'on peut haïr', voie: 0, comp: 6, rep: { alliance: 160 }, lines: [
 { who: 'shen', vid: 'ch11_shen_serment', emotion: 'grave', txt: '« Le rite la porte. On pourra te convoquer. Te contredire. Te haïr. »' },
 { who: 'narr', txt: 'Hu Lie est nommé au rite. L\'or de la Maison Fu est lu à voix haute. Le tribunal les attend.' },
