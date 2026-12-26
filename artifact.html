@@ -2396,6 +2396,12 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
 @media (orientation: landscape) { #npc.filme .sheet { margin: auto 0 auto auto; width: 57%; } #npc.filme .ptech { grid-template-columns: minmax(0, 1fr); } }
 @media (orientation: landscape) and (max-height: 500px) { #npc.filme .ptech { gap: 5px; margin-top: 4px; } #npc.filme .ptech-c { padding: 4px 10px; row-gap: 0; } #npc.filme .ptech-ic { width: 44px; height: 44px; } #npc.filme .ptech-c span:not(.ptech-ic) { font-size: 13px; line-height: 1.25; } }
 @media (min-width: 1100px) and (min-height: 620px) { #npc.filme { --kz: var(--k, 1); } }
+/* [Claude] Simple parole (la fiche ne contient que du texte) : un cartouche bas à la taille de la phrase. Le grand panneau noir, vide aux trois quarts, cachait la scène. */
+#npc:not(:has(#npc-body > :not(p))) { background: rgba(6, 4, 3, .28); }
+#npc .sheet:not(:has(#npc-body > :not(p))) { height: fit-content; margin: auto auto max(12px, var(--sab)); max-width: min(calc(660px * var(--k, 1)), calc(100vw - var(--sal) - var(--sar) - 16px)); }
+#npc .sheet:not(:has(#npc-body > :not(p))) .p-body { padding-bottom: 18px; }
+#npc .sheet:not(:has(#npc-body > :not(p))) .p-body p { font-size: 16px; line-height: 1.45; }
+@media (orientation: landscape) { #npc.filme .sheet:not(:has(#npc-body > :not(p))) { margin: auto 0 14px auto; } }
 /* [Claude] Panneaux sur ordinateur : ils s'étiraient sur tout l'écran avec un texte resté à la taille du téléphone. Même échelle que le HUD (--k), largeur bornée. La carte garde tout l'écran. */
 @media (min-width: 1100px) and (min-height: 620px) {
   #panel:not([data-onglet="map"]) .sheet, #npc .sheet { zoom: var(--k, 1); max-height: calc(100dvh / var(--k, 1) - 24px); }
@@ -2471,7 +2477,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="4e08368ed3d6" aria-label="Identifiant de version">Version générée : 4e08368ed3d6</div>
+      <div class="meta" id="t-build" data-build="6a146cea67df" aria-label="Identifiant de version">Version générée : 6a146cea67df</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -3708,6 +3714,12 @@ bao: ['erudit', { female: false, hair: '#d8d2c6', beard: '#d8d2c6' }],
 xiaobo: ['paysan', { female: false, hat: null, beard: null, taille: 0.68 }],
 };
 const NOM_FEMININ = /\b(Dame|Mère|Maîtresse|Aînée|Patronne|Meunière|Villageoise|Veuve|Vieille|Tante|Sœur|Demoiselle|fille|cueilleuse|passeuse|gardienne|cultivatrice|chasseuse|marchande|tisserande|herboriste)\b/i;
+function femmeDuNom(nom) {
+const m = String(nom || '').trim().split(/[\s·]/)[0].toLowerCase();
+if (/^(dame|mère|maîtresse|aînée|cadette|patronne|tante|sœur|veuve|vieille|demoiselle|nonne|habituée|lettrée|plantonne|messagère|bergère|celle|inspectrice|instructrice)$/.test(m) || /(euse|ière|trice|ande|ante|esse|ienne)$/.test(m)) return true;
+if (/^(oncle|vieux|frère|moine|abbé|maître|aîné|cadet|contremaître|sergent|habitué|ancien|lettré|calfat)$/.test(m) || /(eur|ier|and|ant|ien)$/.test(m)) return false;
+return null;
+}
 function storyLook(id) {
 if (!id || STORY_SANS_CORPS.has(id)) return null;
 if (STORY_LOOKS[id]) return STORY_LOOKS[id];
@@ -4643,6 +4655,10 @@ etal: ['Brochettière Hao', 'Marchand de thé Cao', 'Vendeur de talismans', 'Soi
 garde: ['Garde Wei', 'Garde Dun', 'Sergent Luo', 'Patrouilleuse Ren'],
 disciple: ['Disciple Ke', 'Disciple Yun', 'Disciple raté', 'Disciple de l\'aube'],
 };
+function lignesFoule(role, nom) {
+const l = CROWD_LINES[role] || []; const k = role === 'etal' ? CROWD_NOMS.etal.indexOf(nom) : -1;
+return k >= 0 && l[k] ? [l[k]] : l;
+}
 const CROWD_ROBES = {
 passant: ['#8a6a4a', '#6a5040', '#a07850', '#5a6a58'],
 passante: ['#b0485a', '#8a4060', '#c46a4a', '#6a3a4a'],
@@ -17511,7 +17527,7 @@ const on = !!(S && S.settings && S.settings.fps) && G.running; el.hidden = !on;
 if (on) el.textContent = Math.round(FPS.val) + ' FPS · ' + (is3D() ? '3D ' + qualityLabel() : '2D');
 }
 const QUAL = {
-basse: { ratio: 0.85, shadows: false, bloom: false, grass: false, lamps: 1, glow: 0.18, label: 'basse' },
+basse: { ratio: 0.85, shadows: false, bloom: false, grass: false, bois: 0.34  , lamps: 1, glow: 0.18, label: 'basse' },
 moyenne: { ratio: 1.25, shadows: false, bloom: false, grass: true, lamps: 2, glow: 0.25, label: 'moyenne' },
 haute: { ratio: 2, shadows: true, shadowPx: 1024, shadowDemi: 26, shadowForce: 1, bloom: true, grass: true, dalles: true, lamps: 3, glow: 0.5, label: 'haute' },
 };
@@ -19736,7 +19752,25 @@ for (let k = 0; k < u.count; k++) { const x = u.getX(k), y = u.getY(k); if (x < 
 if (m.map.offset.x || m.map.offset.y || m.map.repeat.x !== 1 || m.map.repeat.y !== 1 || m.map.rotation || m.map.flipY) return '';
 return [m.side, m.alphaTest, m.vertexColors, m.color.getHex(), !!p.geo.attributes.color].join('|');
 }
+function reunirUnies(parts) {
+const L = parts.filter((p) => !p.toitHouse && !p.mat.map && !p.mat.alphaTest && p.geo.attributes.normal); if (L.length < 2) return parts;
+const pos = [], nor = [], cl = [], idx = [];
+for (const p of L) {
+const A = p.geo.attributes, b = pos.length / 3, I = p.geo.index, c = p.mat.color, C = p.mat.vertexColors && A.color;
+for (let k = 0; k < A.position.count; k++) {
+pos.push(A.position.getX(k), A.position.getY(k), A.position.getZ(k)); nor.push(A.normal.getX(k), A.normal.getY(k), A.normal.getZ(k));
+cl.push(c.r * (C ? C.getX(k) : 1), c.g * (C ? C.getY(k) : 1), c.b * (C ? C.getZ(k) : 1));
+}
+for (let k = 0; k < (I ? I.count : A.position.count); k++) idx.push(b + (I ? I.getX(k) : k));
+}
+const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(cl, 3));
+geo.setIndex(idx); geo.computeBoundingBox(); geo.computeBoundingSphere(); geo.userData.keep = true;
+const mat = new T.MeshToonMaterial({ color: 0xffffff, gradientMap: gradTex, vertexColors: true, side: L.some((p) => p.mat.side === T.DoubleSide) ? T.DoubleSide : T.FrontSide });
+occludeMat(mat, 'asie', 'dessus'); mat.userData.keep = true;
+return parts.filter((p) => !L.includes(p)).concat({ geo, mat });
+}
 function reunirParts(parts) {
+parts = reunirUnies(parts);
 const lots = new Map(); for (const p of parts) { const k = planchable(p); if (k) { if (!lots.has(k)) lots.set(k, []); lots.get(k).push(p); } }
 let out = parts;
 for (const L of lots.values()) {
@@ -22123,8 +22157,9 @@ return !(sc.riviere && planRiviereProche(sc.riviere.brut, x, y).d < sc.riviere.l
 }
 function updateGrassField(cx, cz) {
 const g = grassLive;
-if (g && g.bois && g.sc === curScene && qualityPreset().grass) { g.bois.maj(cx, cz); g.bois.heros.value.set(W(P.x), 0, W(P.y)); }
-if (!g || g.sc !== curScene || !qualityPreset().grass) return;
+const Q = qualityPreset(), bois = Q.grass ? 1 : Q.bois || 0;
+if (g && g.bois && g.sc === curScene && bois) { g.bois.maj(cx, cz, bois); g.bois.heros.value.set(W(P.x), 0, W(P.y)); }
+if (!g || g.sc !== curScene || !Q.grass) return;
 const bx = Math.floor(cx * M / 192), by = Math.floor(cz * M / 192), key = bx + ':' + by;
 if (key === g.key) return;
 const sc = g.sc; g.cultures = culturesParcelles(sc);
@@ -22660,20 +22695,20 @@ plate.userData.ownGeo = true; plate.userData.ownMat = true; world.add(plate);
 if (sc.type === 'boss') { const o = areneSol(T, themeArene(sc)); o.position.set(W(sc.w * 0.58), 0.02, W(sc.h / 2)); world.add(o); }
 if (sc.paliers) {
 const pierre = new T.MeshLambertMaterial({ color: col('#8a8272') }), marche = new T.MeshLambertMaterial({ color: col('#a49c8a') });
-for (const p of sc.paliers) {
-const b = new T.Mesh(new T.BoxGeometry(W(p.x1 - p.x0), p.h, W(p.y1 - p.y0)), pierre);
-b.position.set(W((p.x0 + p.x1) / 2), p.h / 2, W((p.y0 + p.y1) / 2)); b.receiveShadow = true; b.castShadow = true; b.userData.ownGeo = true; b.userData.ownMat = true; world.add(b);
-}
+const blocs = [], marches = [];
+for (const p of sc.paliers) blocs.push([W((p.x0 + p.x1) / 2), p.h / 2, W((p.y0 + p.y1) / 2), W(p.x1 - p.x0), p.h, W(p.y1 - p.y0)]);
 for (const r of sc.rampes || []) {
 const L = r.ax === 'x' ? r.x1 - r.x0 : r.y1 - r.y0, n = Math.max(2, Math.round(W(L) / 0.32));
 for (let i = 0; i < n; i++) {
 const t0 = i / n, t1 = (i + 1) / n, hh = Math.max(r.h0, r.h1) === r.h1 ? r.h0 + (r.h1 - r.h0) * t1 : r.h0 + (r.h1 - r.h0) * t0;
 if (hh <= 0.01) continue;
-const g = r.ax === 'x' ? new T.BoxGeometry(W(L) / n, hh, W(r.y1 - r.y0)) : new T.BoxGeometry(W(r.x1 - r.x0), hh, W(L) / n);
-const st = new T.Mesh(g, marche); st.userData.ownGeo = true; st.userData.ownMat = true; st.receiveShadow = true;
-st.position.set(r.ax === 'x' ? W(r.x0 + L * (t0 + t1) / 2) : W((r.x0 + r.x1) / 2), hh / 2, r.ax === 'x' ? W((r.y0 + r.y1) / 2) : W(r.y0 + L * (t0 + t1) / 2));
-world.add(st);
+marches.push(r.ax === 'x' ? [W(r.x0 + L * (t0 + t1) / 2), hh / 2, W((r.y0 + r.y1) / 2), W(L) / n, hh, W(r.y1 - r.y0)] : [W((r.x0 + r.x1) / 2), hh / 2, W(r.y0 + L * (t0 + t1) / 2), W(r.x1 - r.x0), hh, W(L) / n]);
 }
+}
+for (const [L, mat, ombre] of [[blocs, pierre, true], [marches, marche, false]]) {
+if (!L.length) continue;
+const im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, L.length), m4 = new T.Matrix4(); L.forEach((b, i) => im.setMatrixAt(i, m4.makeScale(b[3], b[4], b[5]).setPosition(b[0], b[1], b[2])));
+im.name = ombre ? 'terrasses' : 'marches'; im.castShadow = ombre; im.receiveShadow = true; im.userData.ownGeo = im.userData.ownMat = true; im.computeBoundingSphere(); world.add(im);
 }
 }
 const routes = roadRibbons(sc); if (routes) world.add(routes);
@@ -25293,7 +25328,7 @@ if (P.perfectFlash > 0) { bm.emissive.copy(col('#ffe08a')); bm.emissiveIntensity
 }
 v.shield.visible = P.shield > 0; if (v.shield.visible) v.shield.material.opacity = 0.16 + Math.sin(t * 8) * 0.06;
 const rk = S.rank;
-if (rk >= 2) {
+if (rk >= 2 && !PLAN.on) {
 const ac = pc(auraColor()); const pulse = 0.75 + Math.sin(t * 3) * 0.25;
 const cosm = typeof gardeAuraPortee === 'function' && gardeAuraPortee();
 if (cosm) {
@@ -25672,7 +25707,8 @@ if (NPC_SKIN[n.role]) fixed.skin = NPC_SKIN[n.role];
 if (n.look && n.look.skin) fixed.skin = n.look.skin;
 if (n.look && n.look.female != null) fixed.female = !!n.look.female;
 else if (!fixed.female && typeof NOM_FEMININ !== 'undefined' && NOM_FEMININ.test(n.name || '')) fixed.female = true;
-if (n.role === 'voix') fixed.beard = n.look && n.look.beard ? n.look.beard : null;
+{ const g = typeof femmeDuNom === 'function' ? femmeDuNom(n.name) : null; if (g != null) { fixed.female = g; if (g) fixed.beard = null; } }
+if (n.role === 'voix') fixed.beard = !fixed.female && n.look && n.look.beard ? n.look.beard : null;
 if (n.role === 'master' && !n.innkeeper) Object.assign(fixed, { hair: '#e8e2d6', beard: '#e8e2d6', hat: 'erudit' });
 if (n.role === 'factions') { delete fixed.robe; delete fixed.robe2; delete fixed.weapon; }
 if (n.role === 'forgeron') Object.assign(fixed, { weapon: 'hammer', apron: '#5a3a22', hat: null });
@@ -27551,7 +27587,7 @@ if (had !== sh) scn.traverse((o) => { if (o.material) { (Array.isArray(o.materia
 OMB.gen++;
 for (const o of BLOBS) if (o.userData.houppe) o.visible = !sh;
 arbreCle = '';
-for (const gm of grassMats) gm.visible = Q.grass;
+for (const gm of grassMats) gm.visible = Q.grass || !!(Q.bois && grassLive && grassLive.bois && grassLive.bois.mat === gm);
 const nVis = qualityMode() === 'auto' ? Math.max(Q.lamps, QUAL.moyenne.lamps) : Q.lamps;
 lamps.forEach((l, i) => { l.visible = i < nVis; l.userData.on = i < Q.lamps; }); hemiLamps();
 BLOOM.on = Q.bloom; if (!BLOOM.on) bloomFree();
@@ -27680,8 +27716,9 @@ g.root.position.set(W(g.n.x), hSol(g.n.x, g.n.y), W(g.n.y)); g.root.rotation.set
 if (g.face) { g.face.visible = g.root.visible && !!g.tete; if (g.tete) { g.root.updateMatrixWorld(true); g.tete.getWorldPosition(g.face.position); g.face.position.x += Math.cos(ry) * 0.075; g.face.position.z -= Math.sin(ry) * 0.075; g.face.position.y += 0.085; g.face.rotation.set(0, ry, 0); } }
 }
 }
+function ficheParole() { const b = document.getElementById('npc-body'), l = b ? b.children : []; for (let i = 0; i < l.length; i++) if (l[i].tagName !== 'P') return false; return l.length > 0; }
 function planFiche() {
-const n = typeof UI !== 'undefined' && UI.npcOuvert && UI.npc; if (!n || !(VW < VH ? VH >= 700 : VW >= 800 && VW > VH * 1.2)) return null;
+const n = typeof UI !== 'undefined' && UI.npcOuvert && UI.npc; if (!n || !((VW < VH ? VH >= 700 : VW >= 800 && VW > VH * 1.2) || ficheParole())) return null;
 return (R3.statics || []).some((o) => o.n === n && o.md) && Math.hypot(n.x - P.x, n.y - P.y) < 9 * M ? { who: 'pnj:' + n.name, pnj: n } : null;
 }
 function planChoisir(L) {
@@ -29415,8 +29452,8 @@ L.push(x / o.M, y / o.M, e, r(3), r(4), r(5));
 memo.set(k, L); return L;
 };
 let clef = '', vise = '', file = [];
-return { im, mat, heros, memo, oublier() { memo.clear(); clef = vise = ''; }, maj(cx, cz) {
-const bx = Math.floor(cx * o.M / BLOC), by = Math.floor(cz * o.M / BLOC), c = bx + ':' + by; if (c === clef && vise === c) return false;
+return { im, mat, heros, memo, oublier() { memo.clear(); clef = vise = ''; }, maj(cx, cz, part = 1) {
+const bx = Math.floor(cx * o.M / BLOC), by = Math.floor(cz * o.M / BLOC), c = bx + ':' + by + ':' + part; if (c === clef && vise === c) return false;
 if (memo.size > 6000 && vise !== c) memo.clear();
 const X = (bx + 0.5) * BLOC / o.M, Z = (by + 0.5) * BLOC / o.M - AVANT, pas = MAILLE / o.M, r = Math.ceil(RAYON / pas), g0 = Math.floor(X / pas), g1 = Math.floor(Z / pas); let n = 0;
 if (vise !== c) { vise = c; file = []; for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if ((Math.abs(i) - 1) ** 2 + (Math.abs(j) - 1) ** 2 <= (RAYON / pas) ** 2 && !memo.has((g0 + i) * 65536 + g1 + j)) file.push([g0 + i, g1 + j]); }
@@ -29425,7 +29462,7 @@ if (file.length) return false; clef = c;
 for (let d = 0; d <= r && n < N; d++) for (let i = -d; i <= d && n < N; i++) for (let j = -d; j <= d; j += Math.abs(i) === d ? 1 : 2 * d || 1) {
 const L = maille(g0 + i, g1 + j);
 for (let q = 0; q < L.length && n < N; q += 6) {
-const x = L[q], z = L[q + 1], dd = Math.hypot(x - X, z - Z); if (dd > RAYON) continue;
+const x = L[q], z = L[q + 1], dd = Math.hypot(x - X, z - Z); if (dd > RAYON || L[q + 5] > part) continue;
 const e = R.l[L[q + 2]], t = (0.75 + L[q + 3] * 0.55) * Math.min(1, (RAYON - dd) / 4 + 0.15), h = e[2] * t, l = e[3] * (0.8 + L[q + 4] * 0.4) * Math.min(1, t + 0.2);
 im.setMatrixAt(n, M4.compose(V.set(x, -0.015, z), Q.setFromAxisAngle(H, L[q + 5] * 6.283), S.set(l, h, l))); im.setColorAt(n, K.copy(o.bas).lerp(o.haut, 0.35 + L[q + 4] * 0.65).multiplyScalar(0.88 + L[q + 3] * 0.3).multiply(ton));
 cas.setX(n, e[0]); const f = teinte[L[q + 2]]; fl.setXYZ(n, f.r, f.g, f.b); n++;
@@ -31787,7 +31824,9 @@ $('#npc-g').textContent = (n.look && n.look.glyph) || st.glyph || '人';
 $('#npc-n').textContent = n.name;
 const reconnu = n.role === 'voix' && typeof voixReconnu === 'function' && voixReconnu(n);
 const lignes = n.name === 'Marchande Fei' && typeof feiAccueil === 'function' ? [feiAccueil(S.rank)] : (reconnu ? [reconnu] : (n.lignes || NPC_LINES[n.role] || ['…']));
-$('#npc-l').textContent = pick(lignes);
+const dit = pick(lignes); $('#npc-l').textContent = dit;
+{ const autres = (n.lignes || []).filter((l) => l !== dit); n.tour = (n.tour | 0) + 1; UI.npcSuite = n.crowd && autres.length ? [autres[n.tour % autres.length]] : autres; }
+if (typeof P !== 'undefined' && P && P.monte) { P.monte = false; if (typeof sfx === 'function') sfx('demonte'); }
 const neuf = UI.npc !== n || $('#npc').hidden;
 const ferme = $('#npc').hidden;
 UI.npc = n; renderNpc(); $('#npc').hidden = false;
@@ -31818,7 +31857,7 @@ return;
 }
 const reconnu = typeof voixReconnu === 'function' && voixReconnu(n);
 if (reconnu) b.append(el('p', null, reconnu));
-else if (n.lignes && n.lignes.length) for (const l of n.lignes) b.append(el('p', null, l));
+else if (n.lignes && n.lignes.length && !(UI.npcSuite && !UI.npcSuite.length)) for (const l of UI.npcSuite || n.lignes) b.append(el('p', null, l));
 else b.append(el('p', null, 'Rien à acheter ici. Écoute, ou passe.'));
 }
 const PREMIERES_VOIES = {
@@ -35604,10 +35643,10 @@ const role = roles[Math.floor(rng() * roles.length)];
 const pool = CROWD_NOMS[role] || ['Passant'];
 const i = used[role] || 0; used[role] = i + 1;
 const person = npc(role, pool[i % pool.length], x, y);
-const femme = role === 'passante' || (role === 'etal' && i % 2 === 1);
+const genre = typeof femmeDuNom === 'function' ? femmeDuNom(pool[i % pool.length]) : null, femme = genre != null ? genre : role === 'passante' || (role === 'etal' && i % 2 === 1);
 const graine = (pool[i % pool.length]) + '@' + Math.round(x) + ',' + Math.round(y);
 person.look = typeof lookFoule === 'function' ? lookFoule(role, graine, femme) : { robe: (CROWD_ROBES[role] || ['#8a6a4a'])[i % (CROWD_ROBES[role] || ['#8a6a4a']).length], robe2: '#d8c8a0', hair: '#1e1612', skin: '#e8c4a0', female: femme };
-if (typeof CROWD_REGION !== 'undefined' && CROWD_REGION[sc.id]) person.lignes = CROWD_REGION[sc.id].concat(CROWD_LINES[role] || []);
+if (typeof CROWD_REGION !== 'undefined' && CROWD_REGION[sc.id]) person.lignes = CROWD_REGION[sc.id].concat(typeof lignesFoule === 'function' ? lignesFoule(role, person.name) : CROWD_LINES[role] || []);
 sc.npcs.push(Object.assign(person, { crowd: true })); placed++;
 }
 }
@@ -39067,10 +39106,10 @@ bourgBornes(sc, x0 + nx, y0 + ny, x1 + nx, y1 + ny); bourgBornes(sc, x0 - nx, y0
 }
 function bourgPersonne(sc, role, i, x, y, poste) {
 const pool = CROWD_NOMS[role] || ['Passant'];
-const femme = role === 'passante' || (role === 'etal' && i % 2 === 1);
+const genre = typeof femmeDuNom === 'function' ? femmeDuNom(pool[i % pool.length]) : null, femme = genre != null ? genre : role === 'passante' || (role === 'etal' && i % 2 === 1);
 const p = npc(role, pool[i % pool.length], x, y);
 p.look = typeof lookFoule === 'function' ? lookFoule(role, (pool[i % pool.length]) + '@' + Math.round(x) + ',' + Math.round(y), femme) : { robe: (CROWD_ROBES[role] || ['#8a6a4a'])[i % (CROWD_ROBES[role] || ['#8a6a4a']).length], robe2: '#d8c8a0', hair: '#1e1612', skin: '#e8c4a0', female: femme };
-if (typeof CROWD_REGION !== 'undefined' && CROWD_REGION[sc.id]) p.lignes = CROWD_REGION[sc.id].concat(CROWD_LINES[role] || []);
+if (typeof CROWD_REGION !== 'undefined' && CROWD_REGION[sc.id]) p.lignes = CROWD_REGION[sc.id].concat(typeof lignesFoule === 'function' ? lignesFoule(role, p.name) : CROWD_LINES[role] || []);
 sc.npcs.push(Object.assign(p, { crowd: true, bourg: true, poste: poste || null }));
 }
 function bourgChemins(sc, R, portes) {
@@ -57894,7 +57933,8 @@ n.ambulant = true;
 n.bourg = false; n.poste = null; n.crowd = true;
 n.lignes = meta.lignes.slice();
 n.voyageur = { pts: route.pts, cum, L: route.L, s: s0, dir: 1, k: 0, pause: 0, nom: 'route ambulant', ambulant: true };
-n.look = n.look || {}; n.look.glyph = '貨';
+n.look = Object.assign({}, n.look); n.look.glyph = '貨';
+{ const f = typeof femmeDuNom === 'function' ? femmeDuNom(n.name) : null; if (f != null) n.look.female = f; }
 sc.ambulant = { name: n.name, L: Math.round(route.L), frontiere: route.f };
 ambEnsure();
 }
