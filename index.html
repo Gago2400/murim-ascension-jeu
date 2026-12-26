@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="27da2ae71891">
+<meta name="murim-build" content="c423a39a7c69">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2519,7 +2519,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="27da2ae71891" aria-label="Identifiant de version">Version générée : 27da2ae71891</div>
+      <div class="meta" id="t-build" data-build="c423a39a7c69" aria-label="Identifiant de version">Version générée : c423a39a7c69</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -31547,7 +31547,7 @@ window.addEventListener('keydown',(e)=>{
 if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
 initAudio();
 const c=e.code,k=e.key.toLowerCase();
-if(k==='escape'){if(!$('#npc').hidden)closeNpc();else if(!$('#panel').hidden)closePanel();else if(G.running)openPanel(UI.tab);e.preventDefault();return;}
+if(k==='escape'){if(ouvBloque())ouvTerminer(true);else if(!$('#npc').hidden)closeNpc();else if(!$('#panel').hidden)closePanel();else if(G.running)openPanel(UI.tab);e.preventDefault();return;}
 if(!G.running)return;
 if(!$('#panel').hidden||!$('#npc').hidden){
 if(k==='i'&&!$('#panel').hidden)closePanel();
@@ -31654,7 +31654,8 @@ b.classList.toggle('sec',rd.stam<cost);
 const lab='Esquive, endurance '+Math.round(ratio*100)+' %';
 if(b.getAttribute('aria-label')!==lab)b.setAttribute('aria-label',lab);
 }
-function interactOccupe(){return!!(UI.npcOuvert||(typeof STORY!=='undefined'&&STORY.cur));}
+function ouvBloque(){return typeof ouvEnJeu==='function'&&ouvEnJeu();}
+function interactOccupe(){return!!(UI.npcOuvert||ouvBloque()||(typeof STORY!=='undefined'&&STORY.cur));}
 function npcPorteeTick(){
 if(!UI.npcOuvert||!UI.npc||!P||P.dead)return;
 const n=UI.npc;
@@ -31993,6 +31994,7 @@ if(kind!=='npc')uiFermerCalque('npc');
 return true;
 }
 function openPanel(tab){
+if(ouvBloque())return;
 if(!G.running||P.dead)return;
 if(!uiSeul('panel'))return;
 const ferme=$('#panel').hidden;
@@ -60115,13 +60117,14 @@ startGame(s);
 saveState();
 }
 const STEP=1 / 60;let lastTs=performance.now(),acc=0;
-function ageEffects(dt){
+function ageEffects(dt,seulsFx){
 let fj=0;
 for(let i=0;i<G.fx.length;i++){
 const f=G.fx[i];f.t+=dt;
 if(f.t<f.dur)G.fx[fj++]=f;
 }
 G.fx.length=fj;
+if(seulsFx)return;
 for(const z of G.zones){
 if(z.kind!=='dot'||z.dead)continue;
 z.pAcc=(z.pAcc||0)+dt*180;const n=Math.min(6,Math.floor(z.pAcc));z.pAcc-=n;
@@ -60214,7 +60217,10 @@ acc+=dt*scale;let steps=0;
 while(acc>=STEP&&steps<6){update(STEP);acc-=STEP;steps++;if(steps===1)clearEdges();}
 if(acc>STEP*6)acc=0;
 S.stats.time+=dt;
-}else{clearEdges();}
+}else{
+clearEdges();
+if(!hidden&&((typeof STORY!=='undefined'&&STORY.cur)||UI.npcOuvert))ageEffects(dt,true);
+}
 updateCamera(dt);
 if(typeof netTick==='function')netTick(dt);
 renderFrame(dt);
