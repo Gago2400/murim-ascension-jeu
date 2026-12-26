@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="d55eea75a37b">
+<meta name="murim-build" content="eb38e34895bb">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2493,7 +2493,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="d55eea75a37b" aria-label="Identifiant de version">Version générée : d55eea75a37b</div>
+      <div class="meta" id="t-build" data-build="eb38e34895bb" aria-label="Identifiant de version">Version générée : eb38e34895bb</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -12085,6 +12085,7 @@ return;
 if (inNow) hurtPlayer(z.dmg, { lvl: z.lvl, elem: z.elem, src: z.owner, stun: z.stun, burn: z.burn, slow: z.slow, knock: z.knock, drainSrc: z.drain });
 }
 function impactFx(z) {
+const fxAvant = G.fx.length;
 const c = z.color === 'gold' ? '#ffd56a' : '#ff6a4a';
 if (z.shape === 'circle' || z.shape === 'ring') {
 if (z.noHit) return;
@@ -12101,6 +12102,7 @@ if (z.onImpact && (tc === 'charge' || tc === 'dash')) G.fx[G.fx.length - 1].ruee
 G.fx.push({ type: 'flash', color: '#ff5a1a', t: 0, dur: 0.8 }); addShake(18);
 }
 if (z.elem && z.shape !== 'despair' && typeof elemBurst === 'function') elemBurst(z.x, z.y, z.elem);
+if (typeof teleScene === 'function') teleScene(z, fxAvant);
 }
 function updateZones(dt) {
 for (const z of G.zones) {
@@ -14459,6 +14461,74 @@ return o;
 }
 return { construire, modele };
 }
+const COIFFE_PIECES = {
+erudit: [['calotte', 'drap'], ['ailes', 'drap'], ['galon', 'bord'], ['joyau', 'or']],
+coiffe: [['couronne', 'drap'], ['filets', 'or']],
+casque: [['bol', 'metal'], ['cotes', 'metal2'], ['bandeau', 'rouge'], ['plumet', 'rouge']],
+};
+function coiffeAtelier(T) {
+const P = [], U = [], I = [];
+const o = {
+anneaux(L, n, ferme) {
+const v0 = P.length / 3, m = n + 1;
+L.forEach(([y, rx, rz, cz = 0, e = 2, b = 0], k) => { for (let i = 0; i <= n; i++) {
+const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), g = 1 + b * Math.abs(Math.sin(a * 4));
+P.push(Math.sign(c) * Math.abs(c) ** (2 / e) * rx * g, y, Math.sign(s) * Math.abs(s) ** (2 / e) * rz * g + cz); U.push(i / n * 3, k / L.length);
+} });
+for (let k = 0; k + 1 < L.length; k++) for (let i = 0; i < n; i++) { const a = v0 + k * m + i, b = a + m; I.push(a, b, a + 1, a + 1, b, b + 1); }
+if (ferme) { const t = L[L.length - 1], c = P.length / 3; P.push(0, t[0], t[3] || 0); U.push(0.5, 1); const r = v0 + (L.length - 1) * m; for (let i = 0; i < n; i++) I.push(r + i, c, r + i + 1); }
+return o;
+},
+ruban(pts, w, larg) {
+for (const f of [0, 1]) { const v0 = P.length / 3;
+pts.forEach(([x, y, z], k) => { const l = larg(k / (pts.length - 1)); P.push(x - w[0] * l, y - w[1] * l, z - w[2] * l, x + w[0] * l, y + w[1] * l, z + w[2] * l); U.push(0, k / 4, 0.4, k / 4); });
+for (let k = 0; k + 1 < pts.length; k++) { const a = v0 + k * 2; if (f) I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); else I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+return o;
+},
+boule(x, y, z, rx, ry, rz) { const L = []; for (let k = 0; k <= 5; k++) { const a = (k / 5 - 0.5) * Math.PI; L.push([y + Math.sin(a) * ry, Math.max(1e-4, Math.cos(a) * rx), Math.max(1e-4, Math.cos(a) * rz), z]); } const v = P.length; o.anneaux(L, 8); for (let i = v; i < P.length; i += 3) P[i] += x; return o; },
+fin() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g; },
+};
+return o;
+}
+function coiffeGeo(T, nom, piece) {
+const A = coiffeAtelier(T), k = nom + ':' + piece;
+if (k === 'erudit:calotte') {
+A.anneaux([[0.150, 0.092, 0.112, -0.008, 2.3], [0.185, 0.094, 0.112, -0.010, 2.5], [0.215, 0.088, 0.103, -0.012, 2.6], [0.232, 0.072, 0.084, -0.016, 2.5], [0.238, 0.040, 0.050, -0.020, 2.2]], 24, true);
+A.anneaux([[0.205, 0.062, 0.044, -0.052, 3.2], [0.255, 0.063, 0.044, -0.060, 3.4], [0.292, 0.060, 0.041, -0.068, 3.4], [0.304, 0.052, 0.034, -0.071, 3], [0.307, 0.028, 0.018, -0.072, 2.4]], 20, true);
+} else if (k === 'erudit:ailes') {
+for (const s of [-1, 1]) { const pts = []; for (let i = 0; i <= 9; i++) { const u = i / 9; pts.push([s * (0.052 + 0.205 * u), 0.196 + 0.030 * Math.sin(u * 2.5) - 0.034 * u * u, -0.100 - 0.022 * Math.sin(u * 2.2)]); } A.ruban(pts, [0, 1, 0.12], (u) => 0.011 + 0.017 * Math.sin(Math.min(1, u * 1.15) * Math.PI * 0.62) * (u > 0.93 ? 0.6 : 1)); }
+} else if (k === 'erudit:galon') {
+A.anneaux([[0.146, 0.0935, 0.1135, -0.008, 2.3], [0.148, 0.0965, 0.1165, -0.008, 2.3], [0.164, 0.0970, 0.1165, -0.009, 2.35], [0.166, 0.0935, 0.1130, -0.009, 2.35]], 24);
+A.anneaux([[0.284, 0.0610, 0.0420, -0.066, 3.4], [0.286, 0.0635, 0.0440, -0.066, 3.4], [0.293, 0.0630, 0.0435, -0.068, 3.4], [0.295, 0.0595, 0.0405, -0.068, 3.4]], 20);
+} else if (k === 'erudit:joyau') A.boule(0, 0.158, 0.110, 0.0115, 0.0125, 0.006);
+else if (k === 'coiffe:couronne') {
+A.anneaux([[0.196, 0.034, 0.034, -0.02], [0.214, 0.040, 0.040, -0.02, 2, 0.05], [0.246, 0.047, 0.044, -0.022, 2, 0.08], [0.266, 0.045, 0.042, -0.024, 2, 0.08], [0.276, 0.030, 0.028, -0.025]], 24, true);
+} else if (k === 'coiffe:filets') {
+A.anneaux([[0.196, 0.0365, 0.0365, -0.02], [0.198, 0.0415, 0.0415, -0.02], [0.206, 0.0420, 0.0420, -0.02], [0.208, 0.0370, 0.0370, -0.02]], 20);
+for (const s of [-1, 1]) { A.boule(s * 0.098, 0.236, -0.022, 0.0105, 0.0085, 0.0085); A.boule(s * 0.070, 0.236, -0.022, 0.030, 0.0038, 0.0038); }
+A.boule(0, 0.228, 0.022, 0.0085, 0.012, 0.005);
+} else if (k === 'casque:bol') {
+A.anneaux([[0.150, 0.106, 0.124, -0.010], [0.180, 0.106, 0.123, -0.010, 2, 0.02], [0.222, 0.094, 0.109, -0.011, 2, 0.03], [0.256, 0.066, 0.076, -0.012, 2, 0.03], [0.280, 0.026, 0.030, -0.013], [0.306, 0.010, 0.010, -0.013]], 32, true);
+const nuque = (y, h, r) => { for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + ((i + 0.5) / 9 - 0.5) * 3.7, c = Math.cos(a), s = Math.sin(a), n = Math.hypot(0.88 * s, c); A.ruban([[c * r * 0.88, y, s * r - 0.01], [c * (r + 0.014) * 0.88, y - h, s * (r + 0.014) - 0.01]], [-0.88 * s / n, 0, c / n], () => r * 0.198); } };
+nuque(0.158, 0.048, 0.122); nuque(0.116, 0.052, 0.130);
+} else if (k === 'casque:cotes') {
+for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8, pts = [[0.176, 0.1085, 0.1255], [0.222, 0.0985, 0.1140], [0.256, 0.0700, 0.0805], [0.281, 0.0290, 0.0330]].map(([y, rx, rz]) => [Math.cos(a) * rx, y, Math.sin(a) * rz - 0.011]); A.ruban(pts, [-Math.sin(a), 0, Math.cos(a)], (u) => 0.0050 - 0.0025 * u); }
+A.boule(0, 0.282, -0.013, 0.019, 0.008, 0.019);
+} else if (k === 'casque:bandeau') A.anneaux([[0.150, 0.1065, 0.1245, -0.010], [0.152, 0.1105, 0.1285, -0.010], [0.172, 0.1105, 0.1280, -0.010], [0.174, 0.1065, 0.1240, -0.010]], 32);
+else if (k === 'casque:plumet') for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.010 + (i % 3) * 0.010, pts = []; for (let q = 0; q <= 5; q++) { const u = q / 5; pts.push([Math.cos(a) * r * (0.3 + 1.9 * u), 0.302 + 0.085 * Math.sin(u * 2.1) - 0.03 * u * u, -0.013 + Math.sin(a) * r * (0.3 + 1.9 * u) - 0.050 * u * u]); } A.ruban(pts, [Math.cos(a + 1.57), 0, Math.sin(a + 1.57)], (u) => 0.0085 * (1 - 0.75 * u)); }
+return A.fin();
+}
+function coiffePoser(api, g, nom, ton, ry) {
+const L = COIFFE_PIECES[nom]; if (!L) return false;
+for (const [piece, role] of L) { const k = 'coiffe:' + nom + ':' + piece; if (!api.GEO[k]) { api.GEO[k] = coiffeGeo(api.T, nom, piece); api.GEO[k].userData.keep = true; } api.mesh(g, k, ton(role), 0, 0, 0, 1, 1, 1, 0, ry || 0, 0); }
+return true;
+}
+function coiffeTon(role, o, hatC, tm) {
+if (role === 'or') return tm('#e8c04a', 'metal');
+if (role === 'rouge') return tm('#a8262a', 'cloth');
+if (role === 'metal' || role === 'metal2') { const c = o.plate || hatC || '#4a4648'; return tm(shade(c, role === 'metal' ? 0.2 : 0.42), 'metal'); }
+const c = hatC || '#2c2a36'; return tm(role === 'bord' ? '#8a6c3c' : c, 'cloth');
+}
 const DONJON_THEMES = {
 grotte: { roche: 1, mur: '#66706c', sol: '#74786e', trim: '#6e7c74', accent: '#5fe0b4', feu: '#ffb060', veine: null, cristal: '#6ff0c8', brume: '#0c1a1a', ciel: '#a8d8cc', bas: '#26302c' },
 ruines: { mur: '#b0946a', sol: '#a68c66', trim: '#d8bc88', accent: '#4c7a3c', feu: '#ffc070', lianes: 1, casse: 1, rais: '#ffe2a0', brume: '#2c2418', ciel: '#ffe8c0', bas: '#54442c' },
@@ -14718,6 +14788,28 @@ peaufer(e, o, k) { const q = pl(0, 0.3, k); for (let i = 0; i < 12; i++) { const
 conquerant(e, o, k, t, pas) { for (let i = 0; i < 12; i += pas) { const a = i / 12 * TAU2, g = 1.9 * Math.sin(Math.PI * Math.min(1, 0.1 + k * 0.95)) * (i % 2 ? 0.7 : 1); e.pose('flamme', o.X + Math.cos(a) * 1.15, o.h - 0.03, o.Z + Math.sin(a) * 1.15, [a, -0.15, 0], [g * 0.8, g, g * 0.8], o.c1, o.c2, 1, k * 0.7, i); } e.pose('spirale', o.X, o.h, o.Z, [t * 6, 0, 0], [1.2, 3, 1.2], o.c1, o.c2, 0.9, k, 3); e.pose('dome', o.X, o.h, o.Z, [0, 0, 0], 2.4 * vif(k * 2), o.c1, o.c2, 0.8, k, 4); },
 ult(e, o, k, t) { const u = pl(0, 0.3, k); lotus(e, o.X, o.h + 0.05, o.Z, 4.6, 12, u, o.c1, o.c2, 1, pl(0.6, 1, k) * 0.95, k * 0.5); lotus(e, o.X, o.h + 0.08, o.Z, 3, 10, u * 0.72, o.c1, o.blanc, 1, pl(0.65, 1, k) * 0.95, 0.3 - k * 0.5); e.pose('dome', o.X, o.h, o.Z, [0, 0, 0], 5.4 * vif(k * 1.5), o.c1, o.c2, 0.85, k, 2); e.pose('spirale', o.X, o.h, o.Z, [t * 5, 0, 0], [1.8, 5, 1.8], o.c1, o.blanc, 0.9, k, 3); },
 };
+const gerbe = (e, o, x, z, g, u, i, a, t) => {
+const b = Math.sin(Math.PI * Math.min(1, 0.12 + u * 0.95)), E = o.f.elem;
+if (E === 'feu') e.pose('flamme', x, o.h - 0.05, z, [a, -0.35, 0], [g * 0.9 * b, g * 1.25 * b, g * 0.9 * b], o.c1, o.c2, 1, u * 0.75, i);
+else if (E === 'eau') e.pose('flamme', x, o.h - 0.05, z, [a, -0.6, 0], [g * 0.8 * b, g * 1.1 * b, g * 0.8 * b], o.c1, o.c2, 0.9, u * 0.6, i);
+else if (E === 'foudre') { const n = Math.floor(t * 12 + i * 0.7); if (u < 0.65) e.pose('eclair', x, o.h, z, [n * 1.7, 0, 0], [g * 1.6, 3.2 + g, g * 1.6], o.c1, o.blanc, 1 - u, 0.42, i); }
+else if (E === 'metal') { const c = Math.min(1, u / 0.12 + 0.3); e.pose('epee', x, o.h - 0.25 + (1 - c) * 3, z, [a, 0.12, 0], [g * 1.7, g * 1.5, g * 1.7], o.c1, o.c2, 1, pl(0.55, 1, u) * 0.95, i); }
+else { const q = pl(0, 0.16, u) * (1 - pl(0.7, 1, u)), m = E ? 1 : 0.55; if (q > 0.01) e.pose('roc', x, o.h - 0.05, z, [a, -0.35, 0], [g * 0.8 * m, g * 1.15 * q * m, g * 0.8 * m], E ? o.c1 : o.roche, E ? o.c2 : o.c2, 1, 0, i); if (E === 'bois' && q > 0.01) e.pose('petale', x, o.h + g * 0.5 * q, z, [a + 1, 0.4, 0], g * 0.8 * q, o.c1, o.c2, 1, 0, i); }
+};
+S.e_cercle = (e, o, k, t, pas) => {
+const R = Math.max(0.6, o.f.r), q = vif(k * 2), g = Math.min(1.9, 0.55 + R * 0.28); e.pose('dome', o.X, o.h, o.Z, [0, 0, 0], [R * q, Math.min(2.6, R * 0.75) * q, R * q], o.c1, o.c2, 0.8, k, 1);
+const n = Math.min(14, Math.round(4 + R * 2.2)); for (let i = 0; i < n; i += pas) { const a = i / n * TAU2 + 0.3, r = R * (i % 2 ? 0.82 : 0.46); gerbe(e, o, o.X + Math.cos(a) * r, o.Z + Math.sin(a) * r, g * (i % 2 ? 0.8 : 1), Math.max(0, k - (i % 2) * 0.05), i, a, t); }
+};
+S.e_anneau = (e, o, k, t, pas) => { const R = o.f.r, m = (R + o.f.r2) / 2, n = Math.min(26, Math.round(m * 4.2)); for (let i = 0; i < n; i += pas) { const a = i / n * TAU2; gerbe(e, o, o.X + Math.cos(a) * m, o.Z + Math.sin(a) * m, Math.min(1.7, 0.7 + (R - o.f.r2) * 0.3), Math.max(0, k - (i % 3) * 0.03), i, a, t); } };
+S.e_cone = (e, o, k, t, pas) => {
+const R = o.f.r, l = Math.min(1, Math.sin(Math.min(1.57, o.f.half)) * 1.05); e.pose('lame', o.X, o.h + 0.95, o.Z, [o.ang, 0, 0.1], [R * (0.75 + 0.25 * vif(k * 2)), R * 0.6, R * l], o.c1, o.c2, 1, k, 1);
+if (o.f.elem) for (let i = 0; i < 9; i += pas) { const d = R * (0.35 + 0.22 * Math.floor(i / 3)), a = o.ang + (i % 3 - 1) * o.f.half * 0.62; gerbe(e, o, o.X + Math.cos(a) * d, o.Z + Math.sin(a) * d, Math.min(1.4, 0.5 + R * 0.14), Math.max(0, k - Math.floor(i / 3) * 0.08), i, a, t); }
+};
+S.e_ligne = (e, o, k, t, pas) => {
+const L = o.f.L, w = Math.max(0.35, o.f.w * 0.5), al = 1 - pl(0.45, 1, k); e.pose('tube', o.X, o.h + 0.8, o.Z, [o.ang, 0, 0], [L, w * 0.8 * al, w * 0.8 * al], o.c1, o.c2, 0.85 * al, Math.min(1, k * 5), 1);
+const n = Math.min(12, Math.round(L * 1.2)); for (let i = 0; i < n; i += pas) { const p = o.v((i + 0.6) / n * L, (i % 2 ? 1 : -1) * w * 0.55); gerbe(e, o, p[0], p[1], Math.min(1.5, 0.5 + w * 0.7), Math.max(0, k - i / n * 0.18), i, o.ang, t); }
+};
+S.e_ruine = (e, o, k, t, pas) => { const q = vif(k * 1.4); e.pose('dome', o.X, o.h, o.Z, [0, 0, 0], [16 * q, 7 * q, 16 * q], o.c1, o.c2, 1, k, 1); for (let i = 0; i < 36; i += pas) { const a = i * 2.4, r = 2 + (i * 0.618 % 1) * 13 * q; gerbe(e, Object.assign({}, o, { f: { elem: 'feu' } }), o.X + Math.cos(a) * r, o.Z + Math.sin(a) * r, 2.4, Math.max(0, k - (i % 5) * 0.04), i, a, t); } };
 S.serment_juste = S.bouclier; S.sceau_azur = S.croissant; S.pas_brume = S.pas_lotus = S.pasombre; S.clou_devorant = S.spectrale;
 S.griffe_brulante = S.explosion; S.paume_nuage = S.tigre;
 return S;
@@ -18497,7 +18589,7 @@ const lieuSol = { ruines: [1.04, 0.98, 0.88], tour: [0.84, 0.82, 0.92], forge: [
 sh.uniforms.uLieu = { value: new T.Vector3(...(lieuSol[sc.dungeon || sc.id] || [0.98, 0.96, 0.92])) };
 sh.uniforms.uBiomeTint = uBiomeTint;
 sh.uniforms.uMer = { value: sc.seaY ? 1 : 0 }; sh.uniforms.uTerre = { value: sc.type === 'region' && SOLS_LIEUX[sc.id] ? SOLS_LIEUX[sc.id] : sc.type !== 'interior' && TERRES[sc.id || ''] ? TERRES[sc.id].mode : sc.type === 'boss' && sc.region && TERRES[sc.region.id] ? TERRES[sc.region.id].mode : 0 }; sh.uniforms.uTerreT = EAU_T;
-sh.uniforms.tBruit = { value: bruitTerres(T) };
+sh.uniforms.tBruit = { value: bruitTerres(T) }; sh.uniforms.uLueur = { value: new T.Vector4(...lueurDe(sc)) };
 { const pr = presDe(sc) || {}; sh.uniforms.uPre = { value: new T.Vector4(...(pr.pre || [0, 0, 0, 0])) }; sh.uniforms.uFeuilles = { value: new T.Vector4(...(pr.feuilles || [0, 0, 0, 0])) }; sh.uniforms.uRocVase = { value: new T.Vector2(pr.roc || 0, pr.vase || 0) }; }
 sh.uniforms.uSnow = { value: sc.id === 'montagnes' ? 0.22 : 1 };
 const gHex = (sc.pal && sc.pal.g) || '#3d5a34';
@@ -18506,7 +18598,7 @@ const linC = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const gL = 0.299 * linC(((gN >> 16) & 255) / 255) + 0.587 * linC(((gN >> 8) & 255) / 255) + 0.114 * linC((gN & 255) / 255);
 sh.uniforms.uGrassGain = { value: Math.min(1.2, Math.max(0.5, 0.72 + gL * 0.9)) };
 sh.vertexShader = 'varying vec2 vGW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGW = (modelMatrix * vec4(position, 1.0)).xz;');
-sh.fragmentShader = 'varying vec2 vGW; uniform sampler2D tGrass, tDirt, tSeche, tStone, tWood; uniform float uMode; uniform vec3 uBiomeTint, uLieu; uniform float uMer, uGrassGain, uSnow, uNuit;\n' + TERRE_GLSL + PRES_GLSL + sh.fragmentShader.replace('#include <colorspace_fragment>',
+sh.fragmentShader = 'varying vec2 vGW; uniform sampler2D tGrass, tDirt, tSeche, tStone, tWood; uniform float uMode; uniform vec3 uBiomeTint, uLieu; uniform float uMer, uGrassGain, uSnow, uNuit;\n' + TERRE_GLSL + LUEUR_GLSL + PRES_GLSL + sh.fragmentShader.replace('#include <colorspace_fragment>',
 '#include <colorspace_fragment>\n { vec3 base = diffuseColor.rgb;\n'
 + ' vec2 g1 = vGW * 0.16; vec2 i1 = floor(g1); vec2 f1 = fract(g1); f1 = f1 * f1 * (3.0 - 2.0 * f1);\n'
 + ' float a00 = fract(sin(dot(i1, vec2(127.1, 311.7))) * 43758.5);\n'
@@ -18579,11 +18671,12 @@ sh.fragmentShader = 'varying vec2 vGW; uniform sampler2D tGrass, tDirt, tSeche, 
 + ' }\n'
 + ' if (uMode > 0.5) { float hh = dot(photo, vec3(0.299, 0.587, 0.114)); photo *= clamp(1.0 + (dFdx(hh) - dFdy(hh)) * 4.0, 0.9, 1.1); }\n'
 + ' if (uTerre > 3.5) photo = solCitadelle(photo, vGW); else if (uTerre > 2.5) photo = solDomaine(vGW); else if (uTerre > 1.5) { float ch = smoothstep(0.03, 0.14, base.r - base.g); photo = solAbysses(vGW); photo = mix(photo, vec3(0.34, 0.20, 0.27) * (0.8 + 0.4 * tn(vGW * 3.0)), ch * 0.8); } else if (uTerre > 0.5) photo = solDesert(vGW);\n'
++ ' if (uLueur.x > 0.0) photo *= mix(lueurSol(vGW), vec3(1.0), uNuit);\n'
 + ' photo *= mix(vec3(1.0), vec3(0.3, 0.34, 0.46), uNuit);\n'
 + '#ifdef TONE_MAPPING\n photo = sqrt(murimGrade(photo * photo));\n#endif\n'
 + ' if (uMer > 0.5 || uTerre > 2.5 || water < 0.5) gl_FragColor = vec4(photo, 1.0); }');
 };
-m.customProgramCacheKey = () => 'sol-cc0k-herbe3-nuit-etalon-terres-pres-lieux';
+m.customProgramCacheKey = () => 'sol-cc0k-herbe3-nuit-etalon-terres-pres-lieux-lueur';
 groundMats.push(m);
 return m;
 }
@@ -22151,7 +22244,7 @@ const mont = sc.id === 'montagnes';
 grassLive = { sc, im, mobile, capacity, key: '', refreshes: 0, dynamic: false, cultures: culturesParcelles(sc),
 low: BOIS_BRIN[sc.id] ? col(BOIS_BRIN[sc.id][0]).clone() : teinteBrin(sc, shade(sc.pal.g2, mont ? -0.2 : -0.14), 0.62), high: BOIS_BRIN[sc.id] ? col(BOIS_BRIN[sc.id][1]).clone() : teinteBrin(sc, shade(sc.pal.g2, mont ? -0.04 : 0.06), 0.95) };
 const g = grassLive;
-g.bois = sousBois(T, sc, { M, mobile, bas: g.low, haut: g.high, sel: hashStr(sc.id + ':sous-bois') & 0xffff, libre: (x, y) => x > 0 && y > 0 && x < sc.w && y < sc.h && herbeLibre(g, sc, x, y, 42) });
+g.bois = sousBois(T, sc, { temps: EAU_T, M, mobile, bas: g.low, haut: g.high, sel: hashStr(sc.id + ':sous-bois') & 0xffff, libre: (x, y) => x > 0 && y > 0 && x < sc.w && y < sc.h && herbeLibre(g, sc, x, y, 42) });
 if (g.bois) { grassMats.push(g.bois.mat); root.add(g.bois.im); }
 }
 function herbeObstacle(sc, x, y) {
@@ -24335,22 +24428,9 @@ else if (o.hat === 'crown' || o.hat === 'couronne') {
 const cm = o.hatGlow ? glowMat(hatC || '#e8c04a', o.hatGlow, 'metal') : tm(hatC || '#e8c04a', 'metal');
 mesh(hw, 'cyl6', cm, 0, 0.24, 0, 0.09, 0.08, 0.09);
 for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; mesh(hw, 'cone', cm, Math.cos(a) * 0.08, 0.31, Math.sin(a) * 0.08, 0.018, 0.06, 0.018); }
-} else if (o.hat === 'coiffe') {
-mesh(hw, 'cyl', tm(hatC || '#1a1416', 'cloth'), 0, 0.23, -0.02, 0.055, 0.07, 0.07);
-mesh(hw, 'cyl', o.hatGlow ? glowMat('#e8c04a', o.hatGlow) : tm('#e8c04a', 'metal'), 0, 0.24, -0.02, 0.008, 0.2, 0.008, 0, 0, Math.PI / 2);
-} else if (o.hat === 'bandeau') mesh(hw, 'torusY', o.hatGlow ? glowMat(hatC || '#b8282a', o.hatGlow, 'cloth') : tm(hatC || '#b8282a', 'cloth'), 0, 0.12, 0, 0.112, 0.6, 0.118);
-else if (o.hat === 'casque') {
-const hm = tm(o.plate || hatC || '#1c1614', 'metal'), rd = tm('#9a2428', 'cloth');
-mesh(hw, 'hemi', hm, 0, 0.2, 0, 0.15, 0.12, 0.15);
-mesh(hw, 'cyl18', rd, 0, 0.23, 0, 0.15, 0.016, 0.15);
-mesh(hw, 'box', hm, 0, 0.205, 0.12, 0.09, 0.012, 0.016);
-mesh(hw, 'cone', hm, 0, 0.32, 0, 0.028, 0.1, 0.028);
-mesh(hw, 'box', rd, 0, 0.38, -0.01, 0.012, 0.08, 0.04);
-}       else if (o.hat === 'erudit') {
-const em = tm(hatC || '#151317', 'cloth');
-mesh(hw, 'box', em, 0, 0.21, 0, 0.17, 0.09, 0.17); mesh(hw, 'cyl', em, 0, 0.28, -0.02, 0.06, 0.08, 0.06);
-if (o.pnj) mesh(hw, 'box', em, 0, 0.25, -0.02, 0.46, 0.03, 0.07);
-}       else if (o.hat === 'horns') { const hc = tm('#2a1a1a', 'hide'); mesh(hw, 'cone', hc, -0.08, 0.28, 0.02, 0.04, 0.24, 0.04, 0, 0, 0.35); mesh(hw, 'cone', hc, 0.08, 0.28, 0.02, 0.04, 0.24, 0.04, 0, 0, -0.35); }
+} else if (COIFFE_PIECES[o.hat]) coiffePoser({ T, GEO, mesh }, hw, o.hat, (r) => coiffeTon(r, o, hatC, tm));
+else if (o.hat === 'bandeau') mesh(hw, 'torusY', o.hatGlow ? glowMat(hatC || '#b8282a', o.hatGlow, 'cloth') : tm(hatC || '#b8282a', 'cloth'), 0, 0.12, 0, 0.112, 0.6, 0.118);
+else if (o.hat === 'horns') { const hc = tm('#2a1a1a', 'hide'); mesh(hw, 'cone', hc, -0.08, 0.28, 0.02, 0.04, 0.24, 0.04, 0, 0, 0.35); mesh(hw, 'cone', hc, 0.08, 0.28, 0.02, 0.04, 0.24, 0.04, 0, 0, -0.35); }
 if (!fig) addVisage(hw, o, tm, true);
 }
 if (!o.hat && !o.bald && !tenue) {
@@ -24756,6 +24836,10 @@ os.updateMatrixWorld(true);
 };
 m.repos.forEach((c, i) => {
 const sg = i === 0 ? -1 : 1;
+if (i === 1 && !d.heros && (d.armeType === 'spear' || d.armeType === 'staff')) {
+viser(c.up, c.lo, PR_T.set(0, -0.94, 0).addScaledVector(PR_R, 0.24).addScaledVector(PR_F, 0.12 + souffle * 0.3).normalize());
+viser(c.lo, c.ha, PR_T.set(0, 0.3, 0).addScaledVector(PR_R, 0.12).addScaledVector(PR_F, 0.92).normalize()); return;
+}
 viser(c.up, c.lo, PR_T.set(0, -0.95, 0).addScaledVector(PR_R, sg * 0.13).addScaledVector(PR_F, 0.08 + souffle).normalize());
 viser(c.lo, c.ha, PR_T.set(0, -0.96, 0).addScaledVector(PR_R, sg * -0.05).addScaledVector(PR_F, 0.16).normalize());
 });
@@ -25160,6 +25244,18 @@ if (Math.abs(m._rg) < 1e-3) return;
 const a = -m._rg;
 osApresMixeur(o.hd, (os) => { os.parent.getWorldQuaternion(RG_P); RG_I.copy(RG_P).invert(); RG_Q.setFromAxisAngle(RG_Y, a); os.quaternion.premultiply(RG_I.multiply(RG_Q).multiply(RG_P)); }, m.osJeton);
 }
+const GP_V = new T.Vector3(), GP_R = new T.Vector3();
+function gesteParole(m, root, depuis, graine, av = 0.08) {
+const t = depuis;
+const o = osGeste(m); if (!o || !o.ul) return; if (o.ll === undefined) { o.ll = modelBone(m, /^lowerarm_l$/i); o.hl = modelBone(m, /^hand_l$/i); } if (!o.ll || !o.hl) return;
+const fixe = typeof reducePref === 'function' && reducePref(), vie = clamp(depuis / 0.45, 0, 1) * (depuis < 3.5 ? 1 : 0.45 + 0.55 * Math.exp(3.5 - depuis)), s = Math.sin(t * 1.25 + graine) * 0.5 + 0.5;
+const g = fixe ? 0.35 : vie * (0.35 + 0.65 * s * s), coup = fixe ? 0 : Math.sin(t * 5.1 + graine) * 0.16 * g, ry = root.rotation.y, fx = Math.cos(ry), fz = -Math.sin(ry); GP_R.set(fz, 0, -fx);
+root.updateMatrixWorld(true); o.ul.getWorldPosition(PR_A); o.ll.getWorldPosition(PR_B); GP_V.copy(PR_B).sub(PR_A).normalize().multiplyScalar(1 - g);
+GP_V.x += (fx * av + GP_R.x * 0.2) * g; GP_V.z += (fz * av + GP_R.z * 0.2) * g; GP_V.y -= 0.88 * g; viserOs(o.ul, o.ll, GP_V.normalize());
+o.ll.getWorldPosition(PR_A); o.hl.getWorldPosition(PR_B); GP_V.copy(PR_B).sub(PR_A).normalize().multiplyScalar(1 - g);
+GP_V.x += (fx * av + GP_R.x * (0.46 + coup)) * g; GP_V.z += (fz * av + GP_R.z * (0.46 + coup)) * g; GP_V.y += (0.8 + coup) * g; viserOs(o.ll, o.hl, GP_V.normalize());
+if (o.hd && !fixe) { const a = Math.sin(t * 2.6 + graine * 2) * 0.05 * vie; osApresMixeur(o.hd, (os) => { os.parent.getWorldQuaternion(RG_P); RG_I.copy(RG_P).invert(); RG_Q.setFromAxisAngle(GP_R, a); os.quaternion.premultiply(RG_I.multiply(RG_Q).multiply(RG_P)); }, m.osJeton); }
+}
 function regardCible() {
 const n = typeof dialogueFourreau === 'function' && dialogueFourreau() && typeof storyNpc === 'function' ? storyNpc() : null;
 if (n && n.x != null) return n;
@@ -25413,7 +25509,7 @@ if (window.__m) sondeCavalier(v, selle);
 else if (P.med || emo === 'medite') { gaineArme(v.d, false, v.root); poseBrasHero(v.m, 'med', v.root.rotation.y, t); }
 else gaineArme(v.d, false, v.root);
 if (brk && !selle && !emo) poseBrasHero(v.m, 'break', v.root.rotation.y, t);
-if (!selle && !emo) { const c = regardCible(); regarder(v.m, v.root, c ? W(c.x) : null, c ? W(c.y) : null, tourDt); }
+if (!selle && !emo) { const c = regardCible(); regarder(v.m, v.root, c ? W(c.x) : null, c ? W(c.y) : null, tourDt); if (PLAN.on && PLAN.moi && !sw && !P.med) gesteParole(v.m, v.root, performance.now() / 1000 - PLAN.t0, 1.7, 0.42); }
 if (!selle && !emo && !sw && !roll && !hit && !P.med) elanBuste(v, sol, tourDt);
 if (emo === 'incline' && !selle) v.root.rotateX(0.62);
 if (sw && !brk && P.atk.ph === 'swing') {
@@ -26152,7 +26248,7 @@ if (n.geste === 'esquive') sautEsquive(root, md.m, 0.55);
 else if (n.geste === 'coup') reculCoup(root, md.m, 0.9, -root.rotation.y);
 else {
 const px = W(P.x), pz = W(P.y), pres = Math.hypot(px - root.position.x, pz - root.position.z) < 6;
-regarder(md.m, root, pres ? px : null, pres ? pz : null, pasAnim(t, o._rdt == null ? t : o._rdt), 0.8); o._rdt = t;
+regarder(md.m, root, pres ? px : null, pres ? pz : null, pasAnim(t, o._rdt == null ? t : o._rdt), 0.8); if (parle && PLAN.parle) gesteParole(md.m, root, performance.now() / 1000 - PLAN.t0, n.anim || 0); o._rdt = t;
 }
 }
 showModelInk(md.m, !o.thin); showInk(md.ink, !o.thin);
@@ -26349,7 +26445,6 @@ rib.n = 0; rib.head = 0; rib.hot = false;
 return rib;
 }
 const ribHero = makeTrail(), ribFoe = makeTrail();
-const ribArc = [makeRibbon(20), makeRibbon(20), makeRibbon(20), makeRibbon(20)];
 function lameCouleur() {
 const fx = G.fx;
 for (let i = fx.length - 1; i >= 0; i--) {
@@ -26363,33 +26458,6 @@ if (typeof CATS !== 'undefined' && CATS[T.cat]) return CATS[T.cat].color;
 }
 if (P.st && P.st.weaponElem && typeof ELEMS !== 'undefined' && ELEMS[P.st.weaponElem]) return ELEMS[P.st.weaponElem].color;
 return '#f3efe4';
-}
-function showArc(rib, x, z, ang, radius, half, color, alpha, h0, k, sens) {
-const n = Math.min(rib.segs, fxRich() ? 20 : 10) + 1;
-if (alpha < 0.03 || radius < 0.05) { rib.mesh.visible = false; return; }
-rib.mesh.visible = true;
-const c = pc(color), pos = rib.pos, col = rib.colA;
-const sg = sens < 0 ? -1 : 1;
-const penche = sens ? Math.min(0.5, radius * 0.2) : 0;
-const large = Math.min(0.95, Math.max(0.34, radius * 0.3)) * (1 - 0.35 * (k || 0));
-const queue = (k || 0) * 0.85;
-for (let i = 0; i < n; i++) {
-const u = i / (n - 1), ud = sg > 0 ? u : 1 - u;
-const a = ang - half + u * half * 2;
-const ca = Math.cos(a), sa = Math.sin(a);
-const fuseau = Math.pow(Math.sin(u * Math.PI), 0.7);
-const w = large * fuseau;
-const y = h0 + penche * (0.5 - ud) * 2 * 0.5 + fuseau * 0.12;
-const va = alpha * clamp((ud - queue) / 0.3 + 0.12, 0, 1) * (0.55 + 0.45 * fuseau);
-const o = i * 2;
-pos[o * 3] = x + ca * radius; pos[o * 3 + 1] = y; pos[o * 3 + 2] = z + sa * radius;
-pos[o * 3 + 3] = x + ca * (radius - w); pos[o * 3 + 4] = y - w * 0.1; pos[o * 3 + 5] = z + sa * (radius - w);
-col[o * 4] = c.r; col[o * 4 + 1] = c.g; col[o * 4 + 2] = c.b; col[o * 4 + 3] = va;
-col[o * 4 + 4] = c.r; col[o * 4 + 5] = c.g; col[o * 4 + 6] = c.b; col[o * 4 + 7] = va;
-}
-rib.g.setDrawRange(0, (n - 1) * 6);
-rib.g.attributes.position.needsUpdate = true;
-rib.g.attributes.aCol.needsUpdate = true;
 }
 function bladeTip(blade, out) {
 let y = blade.userData.tipY;
@@ -26576,7 +26644,7 @@ const FORGE = effetAtelier(T, dyn);
 function techScene3D(f, k, rich) {
 const sc = EFFET_SCENES[f.k]; if (!sc) return;
 const X = W(f.x), Z = W(f.y), ca = Math.cos(f.ang), sa = Math.sin(f.ang);
-sc(FORGE, { X, Z, TX: W(f.tx), TZ: W(f.ty), h: hSol(f.x, f.y), ang: f.ang, ca, sa, L: f.L || 5, v: (d, lat) => [X + ca * d - sa * lat, Z + sa * d + ca * lat],
+sc(FORGE, { f, X, Z, TX: W(f.tx), TZ: W(f.ty), h: hSol(f.x, f.y), ang: f.ang, ca, sa, L: f.L || 5, v: (d, lat) => [X + ca * d - sa * lat, Z + sa * d + ca * lat],
 c1: col(f.c1), c2: col(f.c2), blanc: col('#ffffff'), noir: col('#1a0f2e'), roche: col('#7a6a58'), vert: col('#8fe0a0') }, k, G.t, rich ? 1 : 2);
 }
 const ribElan = [makeRibbon(8), makeRibbon(8)];
@@ -26608,19 +26676,17 @@ glows.add(W(x) + Math.cos(a) * rad, sol + (0.12 + Math.sin(kd * Math.PI) * (0.16
 function updateFx3D(dt) {
 updateTrails(dt);
 const rich = fxRich();
-let arcI = 0, elanI = 0;
+let elanI = 0;
 for (const f of G.fx) {
 const k = clamp(f.t / f.dur, 0, 1);
 switch (f.type) {
 case 'tscene': techScene3D(f, k, rich); break;
 case 'slash': {
 if (f.doux) break;
-if (arcI < ribArc.length) {
-const e = 1 - (1 - k) * (1 - k);
-const rr = W(f.r) * (0.62 + 0.38 * e);
-const half = f.half * (0.7 + 0.3 * e);
-const aSlash = Math.pow(1 - k, 0.6) * (rich ? 1 : 0.62);
-showArc(ribArc[arcI++], W(f.x), W(f.y), f.ang || 0, rr, half, f.color, aSlash, 0.95, k, f.sens || 0);
+{
+const e = 1 - (1 - k) * (1 - k), R = W(f.r) * (0.72 + 0.34 * e), l = Math.min(1.05, Math.sin(Math.min(1.57, f.half)) * 1.05), h = hSol(f.x, f.y) + 0.95, u = col(f.color), v = u.clone().lerp(col('#ffffff'), 0.38), a = f.ang || 0, s = f.sens || 0, bal = (s || 1) * (0.55 - e * 0.75);
+FORGE.pose('lame', W(f.x), h, W(f.y), [a - bal, 0, s * 0.42], [R, R * 0.7, R * l], u, v, 1, 0.12 + k * 0.88, 1);
+if (f.power) FORGE.pose('lame', W(f.x), h + 0.1, W(f.y), [a, 0, 1.1], [R * 0.95, R * 0.7, R * 0.85], u, v, 0.8, 0.12 + k * 0.88, 2);
 }
 if (k < 0.45 && rich) {
 const c = pc('#e6d7c2');
@@ -26744,7 +26810,6 @@ break;
 }
 }
 }
-for (let i = arcI; i < ribArc.length; i++) ribArc[i].mesh.visible = false;
 for (let i = elanI; i < ribElan.length; i++) ribElan[i].mesh.visible = false;
 for (const z of rueesFx) {
 const dx = z.x1 - z.x0, dy = z.y1 - z.y0, L = Math.hypot(dx, dy);
@@ -26773,6 +26838,11 @@ if (p.owner === 'p' && p.opts && p.opts.techId && (p.kind === 'qi' || p.kind ===
 const a = Math.atan2(p.vy, p.vx), b = col('#ffffff'), g = p.kind === 'qi' ? 1.15 : 0;
 if (g) { FORGE.pose('paume', W(p.x), hSol(p.x, p.y) + 1.1, W(p.y), [a, 0, 0], g, c.c, b, 0.95, 0.2, 1); for (let i = 0; i < 3; i++) FORGE.pose('trait', W(p.x) - Math.cos(a) * 2.3, hSol(p.x, p.y) + 0.85 + i * 0.25, W(p.y) - Math.sin(a) * 2.3, [a, 0, 0], [2.3, 0.3, 0.3], c.c, b, 0.7, 0.42, i); }
 glows.add(W(p.x), 1.0, W(p.y), W(p.r) * 3, c, 0.35); continue;
+}
+if (p.owner === 'e') {
+const a = Math.atan2(p.vy, p.vx), g = Math.max(0.3, W(p.r)), h = hSol(p.x, p.y) + 1, tn = typeof ELEM_TONS !== 'undefined' && (ELEM_TONS[p.elem] || ELEM_TONS['']) || ['#8a1a24', '#ff9a78'], u = col(tn[0]), v = col(tn[1]);
+if (p.elem === 'feu' || p.elem === 'eau') FORGE.pose('flamme', W(p.x) + Math.cos(a) * g, h, W(p.y) + Math.sin(a) * g, [a, Math.PI / 2, 0], [g * 2.6, g * 4.6, g * 2.6], u, v, 1, 0.1, p.r); else FORGE.pose('trait', W(p.x) - Math.cos(a) * g * 4, h, W(p.y) - Math.sin(a) * g * 4, [a, 0, 0], [g * 5, g * 0.9, g * 0.9], u, v, 1, 0.42, 1);
+FORGE.pose('sphere', W(p.x), h, W(p.y), [G.t * 6, 0, 0], g * 0.8, u, v, 1, 0, 2); glows.add(W(p.x), 1.0, W(p.y), g * 2.6, c, 0.5); continue;
 }
 glows.add(W(p.x), 1.0, W(p.y), W(p.r) * 4.5, c, 0.95);
 glows.add(W(p.x), 1.0, W(p.y), W(p.r) * 2.2, pc('#ffffff'), 0.9);
@@ -26807,6 +26877,10 @@ decal(fxDecalP, MODE.ringfx, z.x, z.y, 0.06, R, '#ffc24a', 0.5 + rel * 0.45, { r
 } else if (z.kind === 'dot') {
 const p = 0.5 + Math.sin(G.t * 6) * 0.15;
 decal(teleP, MODE.disk, z.x, z.y, 0.04, W(z.r) + 0.1, z.burn ? '#ff641e' : '#78dc3c', 0.22 * p + 0.1, { r: W(z.r) });
+{
+const R = W(z.r), n = Math.min(7, 3 + Math.round(R)), fin = clamp((z.dur - z.t) / 0.5, 0, 1) * clamp(z.t / 0.3, 0, 1), u = col(z.burn ? '#d8300c' : '#3a7a1c'), v = col(z.burn ? '#ffb83a' : '#c8f078'), y = hSol(z.x, z.y);
+for (let i = 0; i < n; i += fxRich() ? 1 : 2) { const a = i * 2.4 + z.x, r = R * Math.sqrt((i + 0.5) / n) * 0.85, x = W(z.x) + Math.cos(a) * r, q = W(z.y) + Math.sin(a) * r; if (z.burn) FORGE.pose('flamme', x, y - 0.05, q, [a, 0, 0], [0.85 * fin, (1 + (i % 3) * 0.2) * fin, 0.85 * fin], u, v, 1, 0.25, i); else { const b = (G.t * 0.7 + i * 0.37) % 1; FORGE.pose('sphere', x, y + b * 0.7, q, [0, 0, 0], (0.1 + b * 0.16) * fin, u, v, 1 - b, b * 0.7, i); } }
+}
 } else if (z.kind === 'pzone') {
 decal(fxDecalP, MODE.disk, z.x, z.y, 0.05, W(z.r) + 0.1, z.color, 0.14 + Math.sin(G.t * 12) * 0.04, { r: W(z.r) });
 decal(fxDecalP, MODE.ringfx, z.x, z.y, 0.06, W(z.r) + 0.2, z.color, 0.6, { r: W(z.r), w: 0.08 });
@@ -27640,7 +27714,8 @@ const PROLO_PLANS = {
 lanternes: { a: [3.4, 1.5, 6.2], b: [1.6, 1.9, 4.6], v: [-0.4, 2.0, -3], fov: 40 },
 inconnue: { a: [2.4, 1.3, 4.9], b: [1.7, 1.15, 4.1], v: [0.7, 0.95, 0], fov: 38 },
 masque: { a: [-1.5, 1.15, 3.0], b: [-1.1, 1.3, 2.5], v: [2.0, 1.35, -0.6], fov: 38 },
-aube: { a: [2.2, 0.8, 3.4], b: [3.4, 1.5, 5.2], v: [0, 1.25, 0], fov: 38 },
+aube: { a: [2.2, 0.8, 3.4], b: [3.6, 1.35, 5.6], v: [0.7, 1.25, 0], fov: 40 },
+fendu: { a: [4.3, 0.95, 2.1], b: [4.6, 0.9, 1.6], v: [6.4, 0.85, -0.3], fov: 34 },
 };
 function nuitDeRecit() { return PROLO.on || R3.fouleVide > 20; }
 function prologueVide(o) {
@@ -27655,7 +27730,7 @@ blobShadow(root, 0.42, 0.42); root.visible = false; return { root, md, mats };
 };
 const g = { inconnue: acteur({ female: true, robe: '#1c2a2a', robe2: '#0e1616', hair: '#0c0a0c', sash: '#4a9a7c', weapon: null }, 'prologue:yan'), masque: acteur({ female: false, robe: '#1a1620', robe2: '#0c0a10', hair: '#0a0808', hat: 'hood', sash: '#6a1a1a', weapon: null }, 'prologue:masque') };
 for (const [n, c] of [['inconnue', '#7ce8b8'], ['masque', '#b4b4bc']]) { const m = mesh(dyn, 'sph2', sharedToon(c), 0, 0, 0, 0.062, 0.118, 0.088, 0, 0, 0, false); m.visible = false; g[n].face = m; if (g[n].md) g[n].tete = modelBone(g[n].md.m, /head/i); }
-const cl = mesh(dyn, 'cone', sharedToon('#141018'), 0, 0, 0, 0.022, 0.34, 0.022, 0, 0, Math.PI / 2, false); cl.visible = false; g.clou = cl; g.lune = mesh(dyn, 'sph2', new T.MeshBasicMaterial({ color: col('#fff0cc'), fog: false, toneMapped: false }), 0, 0, 0, 1, 1, 1, 0, 0, 0, false); g.monde = world;
+const cl = mesh(dyn, 'cone', sharedToon('#141018'), 0, 0, 0, 0.022, 0.34, 0.022, 0, 0, Math.PI / 2, false); cl.visible = false; g.clou = cl; g.fente = mesh(dyn, 'box', sharedToon('#0a0608'), 0, 0, 0, 0.02, 0.2, 0.012, 0.35, 0, 0, false); g.fente.visible = false; if (g.masque.md) g.masque.main = modelBone(g.masque.md.m, /hand_?r/i); g.lune = mesh(dyn, 'sph2', new T.MeshBasicMaterial({ color: col('#fff0cc'), fog: false, toneMapped: false }), 0, 0, 0, 1, 1, 1, 0, 0, 0, false); g.monde = world;
 { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), q = x.createRadialGradient(128, 128, 0, 128, 128, 128);
 for (const [o, k] of [[0, 'rgba(255,250,232,1)'], [0.1, 'rgba(255,232,170,.9)'], [0.35, 'rgba(255,190,90,.34)'], [1, 'rgba(255,160,60,0)']]) q.addColorStop(o, k); x.fillStyle = q; x.fillRect(0, 0, 256, 256);
 x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 18; i++) { const a = i * 0.349 + (i % 3) * 0.07, l = 70 + (i * 37 % 56), w = 0.02 + (i % 4) * 0.012, d = x.createRadialGradient(128, 128, 8, 128, 128, l); d.addColorStop(0, 'rgba(255,226,160,.55)'); d.addColorStop(1, 'rgba(255,200,110,0)'); x.fillStyle = d; x.beginPath(); x.moveTo(128, 128); x.arc(128, 128, l, a - w, a + w); x.fill(); }
@@ -27667,26 +27742,42 @@ if (!PROLO.on) return; PROLO.on = false; R3.nuitForce = null; cam.clearViewOffse
 for (const o of PROLO.caches) o.visible = true; PROLO.caches.clear(); prologueSortie();
 }
 function prologueSortie() {
-if (PROLO.gens) { for (const n of ['inconnue', 'masque']) { const a = PROLO.gens[n]; oublierOmbres(a.root); dyn.remove(a.root); dyn.remove(a.face); a.mats.forEach(libererMat); if (a.md) disposeModel(a.md.m); } dyn.remove(PROLO.gens.clou); dyn.remove(PROLO.gens.lune); { const e = PROLO.gens.eclat; dyn.remove(e); e.geometry.dispose(); e.material.map.dispose(); e.material.dispose(); } PROLO.gens.lune.material.dispose(); sceneLights = sceneLights.filter((l) => l !== PROLO.gens.lampe); PROLO.gens = null; }
+if (PROLO.gens) { for (const n of ['inconnue', 'masque']) { const a = PROLO.gens[n]; oublierOmbres(a.root); dyn.remove(a.root); dyn.remove(a.face); a.mats.forEach(libererMat); if (a.md) disposeModel(a.md.m); } dyn.remove(PROLO.gens.clou); dyn.remove(PROLO.gens.fente); dyn.remove(PROLO.gens.lune); { const e = PROLO.gens.eclat; dyn.remove(e); e.geometry.dispose(); e.material.map.dispose(); e.material.dispose(); } PROLO.gens.lune.material.dispose(); sceneLights = sceneLights.filter((l) => l !== PROLO.gens.lampe); PROLO.gens = null; }
 }
 function prologueJoue() {
-const st = typeof STORY !== 'undefined' && STORY.cur && STORY.cur.id === 'prologue' ? STORY : null, art = st && st.art;
+const st = typeof STORY !== 'undefined' && STORY.cur && STORY.cur.id === 'prologue' ? STORY : null, ligne = st && st.art === 'aube' ? storyLine() : null, art = ligne && ligne.who === 'masque' ? 'fendu' : st && st.art;
 if (!st || !curScene || curScene.type !== 'region' || !PROLO_PLANS[art] || !MDL.lib.joueur) { prologueFin(); return false; }
 const t = performance.now() / 1000, hx = W(P.x), hz = W(P.y);
 if (!PROLO.on) { PROLO.on = true; PROLO.art = ''; }
 if (!PROLO.gens || PROLO.gens.monde !== world) { prologueSortie(); PROLO.caches.clear(); PROLO.gens = prologueGens(); }
 if (PROLO.art !== art) { PROLO.art = art; PROLO.t0 = t; }
 const G2 = PROLO.gens, u = t - PROLO.t0, pl = PROLO_PLANS[art], q = 1 - Math.exp(-u * 0.35), por = VW < VH, fixe = typeof reducePref === 'function' && reducePref();
-R3.nuitForce = 0.95;
-const poser = (a, x, z, ry, cle, vu) => {
-a.root.visible = vu; a.face.visible = vu && !!a.tete; if (!vu) return; a.root.position.set(hx + x, hSol(P.x, P.y), hz + z); a.root.rotation.set(0, ry, 0); if (a.md) poseHumanModel(a.md, cle, cle === 'walk' ? 0.8 : 0.5, false, t, 0.3);
+R3.nuitForce = 0.84;
+const sol = hSol(P.x, P.y), poser = (a, x, z, ry, cle, vu, haut = 0, geste = null) => {
+a.root.visible = vu; a.face.visible = vu && !!a.tete; if (!vu) return; a.root.position.set(hx + x, sol + haut, hz + z); a.root.rotation.set(0, ry, 0);
+if (a.md) { const c = geste != null && a.md.m.acts.attack ? 'attack' : cle === 'run' && !a.md.m.acts.run ? 'walk' : cle; if (geste != null && c === 'attack') a.md.m.fige = geste * a.md.m.acts.attack.getClip().duration; poseHumanModel(a.md, c, c === 'walk' ? 0.8 : c === 'run' ? 1 : 0.5, false, t, c === 'death' ? 0.12 : 0.25); }
 if (a.tete) { a.root.updateMatrixWorld(true); a.tete.getWorldPosition(a.face.position); a.face.position.x += Math.cos(ry) * 0.075; a.face.position.z -= Math.sin(ry) * 0.075; a.face.position.y += 0.085; a.face.rotation.set(0, ry, 0); }
 };
-const pas = Math.min(1, u / 2.6);
-poser(G2.inconnue, 1.55, 0, Math.PI, 'sit', art === 'inconnue');
-poser(G2.masque, art === 'aube' ? 1.1 + Math.min(1, Math.max(0, u - 0.5) * 1.6) * 5.5 : 3.6 - pas * 1.7, -0.3, Math.PI, art === 'masque' && pas < 1 ? 'walk' : art === 'aube' && u > 0.5 ? 'death' : 'idle', art === 'masque' || art === 'aube');
-G2.clou.visible = art === 'masque' && pas > 0.6; G2.clou.position.set(G2.masque.root.position.x - 0.5, 1.25, hz - 0.05);
-{ const L = G2.lampe, x = art === 'masque' ? 1.1 : art === 'inconnue' ? 0.9 : 0.4; L.X = hx + x; L.Z = hz + (art === 'aube' ? 0.8 : 2.0); L.Y = art === 'aube' ? 1.5 : 2.3; }
+const pas = clamp((u - 0.9) / 1.7, 0, 1), chute = clamp(u / 0.42, 0, 1), arrive = clamp(u / 1.5, 0, 1), rich = fxRich(), or = col('#ffb84a'), clair = col('#fff2cc'), cendre = col('#3a3640'), gris = col('#a8a4b0');
+const venue = STORY.i > 1 ? 1 : arrive; poser(G2.inconnue, 1.55 + (1 - venue) * 5, (1 - venue) * -0.8, Math.PI, venue < 1 ? 'run' : 'sit', art === 'inconnue');
+if (art === 'inconnue') for (let i = 0; i < 6; i++) if (venue > 1 - i * 0.16) FORGE.pose('sphere', hx + 1.7 + i * 0.72, sol + 0.015, hz + 0.1 - i * 0.11, [i, 0, 0], [0.13 - i * 0.012, 0.006, 0.09], col('#3c0508'), col('#6a0a10'), 0.9, 0, i);
+const vol = clamp((u - 0.45) / 0.95, 0, 1);
+if (art === 'masque') {
+poser(G2.masque, 3.6 - pas * 1.7, -0.3, Math.PI, chute < 1 ? 'idle' : u < 0.9 ? 'sit' : pas < 1 ? 'walk' : 'idle', true, 5.5 * (1 - chute * chute), pas >= 1 ? 0.3 * clamp((u - 2.6) / 0.5, 0, 1) : null);
+const k = clamp((u - 0.42) / 0.9, 0, 1), mx = G2.masque.root.position.x;
+if (chute >= 1 && k < 1) { FORGE.pose('dome', hx + 3.6, sol, hz - 0.3, [0, 0, 0], [2.4 * Math.sqrt(k), 0.7 * Math.sqrt(k), 2.4 * Math.sqrt(k)], cendre, gris, 0.8, k, 1); poussiereAppui((hx + 3.6) * M, (hz - 0.3) * M, 0, 6.3, k, 12, 2.2, sol); }
+if (chute >= 1) for (let i = 0; i < 3; i++) FORGE.pose('spirale', mx, sol + 0.05 + i * 0.12, hz - 0.3, [t * (1.2 + i * 0.4) + i * 2.1, 0, 0], [0.75 + i * 0.2, 0.8, 0.75 + i * 0.2], cendre, gris, 0.4, 0.35, i);
+} else poser(G2.masque, art === 'fendu' ? 6.4 : u < 0.45 ? 1.9 - 0.85 * clamp(u / 0.32, 0, 1) : 1.05 - 2.4 * vol, art === 'aube' ? -0.3 - 7.5 * (1 - (1 - vol) * (1 - vol)) : -0.3, art === 'aube' ? Math.PI + 1.3 * vol : Math.PI, art === 'fendu' ? 'sit' : u > 0.45 ? 'death' : 'idle', art === 'aube' || art === 'fendu', art === 'aube' ? Math.sin(Math.PI * vol) * 1.9 : 0, art === 'aube' && u <= 0.45 ? 0.3 + 0.35 * clamp(u / 0.32, 0, 1) : null);
+G2.clou.visible = (art === 'masque' && pas >= 1) || (art === 'aube' && u < 0.45); G2.clou.position.set(G2.masque.root.position.x - 0.5, sol + 1.25, hz - 0.05);
+if (G2.clou.visible) { if (G2.masque.main) { G2.masque.main.getWorldPosition(G2.clou.position); G2.clou.position.x -= 0.14; } glows.add(G2.clou.position.x - 0.12, G2.clou.position.y, G2.clou.position.z, 0.5 + 0.12 * Math.sin(t * 7), pc('#ff3a2a').c, 0.7); }
+G2.fente.visible = art === 'fendu' && G2.masque.face.visible; if (G2.fente.visible) { G2.fente.position.copy(G2.masque.face.position); G2.fente.position.x -= 0.06; }
+if (art === 'fendu') { for (let i = 0; i < 14; i++) { const d = (u * 0.22 + i * 0.071) % 1; glows.add(hx + 6.4 + Math.cos(i * 2.4) * (0.4 + d), sol + 0.3 + d * 2.2, hz - 0.3 + Math.sin(i * 2.4) * (0.4 + d), 0.09, pc('#ffcf7a').c, (1 - d) * 0.8); } }
+{ const L = G2.lampe, x = art === 'masque' ? 1.1 : art === 'inconnue' ? 0.9 : art === 'fendu' ? 5.2 : 0.4; L.X = hx + x; L.Z = hz + (art === 'aube' ? 0.8 : art === 'fendu' ? 1.2 : 2.0); L.Y = art === 'aube' ? 1.5 : 2.3; }
+if (art === 'aube' && u > 0.38) {
+const k = clamp((u - 0.38) / 1.5, 0, 1), R = 7 * (1 - (1 - k) * (1 - k)); if (k < 1) FORGE.pose('dome', hx, sol, hz, [0, 0, 0], [R, R * 0.6, R], or, clair, 0.9, k, 1);
+for (let i = 0; i < 3; i++) { const q = clamp((u - 0.38 - i * 0.12) / 0.8, 0, 1); if (q > 0 && q < 1) FORGE.pose('lame', hx, sol + 1.1, hz, [i * 2.1 - 0.4, 0, (i - 1) * 0.5], [0.8 + 2 * q, 2, 0.8 + 1.7 * q], or, clair, 0.7, 0.15 + q * 0.85, i); }
+for (let i = 0; i < 14; i += rich ? 1 : 2) { const an = i * 2.4, q = clamp((u - 0.4) / 0.9, 0, 1); if (q < 1) FORGE.pose('trait', hx + Math.cos(an) * (0.6 + q * 5), sol + 1.2 + ((i % 5) - 1.5) * 0.35 * (1 + q), hz + Math.sin(an) * (0.6 + q * 5), [an, 0, 0], [1.6 * (1 - q) + 0.3, 0.16, 0.16], or, clair, 1 - q, 0.4, i); }
+}
 if (art === 'aube') {
 const f = Math.max(0, Math.min(1, (u - 0.35) * 3)) * (0.75 + 0.25 * Math.sin(t * 9)) * (0.45 + 0.55 * Math.exp(-Math.max(0, u - 1.2) * 0.5));
 G2.eclat.position.set(hx + 0.12, 1.3, hz + 0.25); G2.eclat.scale.setScalar(1.5 + 7.5 * f); G2.eclat.material.opacity = Math.min(1, f * 1.1); G2.eclat.userData.on = f > 0.01;
@@ -27698,7 +27789,7 @@ cam.position.set(hx + pl.v[0] + (m(0) - pl.v[0]) * rc, m(1), hz + pl.v[2] + (m(2
 G2.eclat.quaternion.copy(cam.quaternion);
 cam.fov = por ? Math.min(58, pl.fov * 1.35) : pl.fov;
 cam.setViewOffset(VW, VH, por ? 0 : VW * 0.17, por ? VH * (st.dom && !st.dom.choices.hidden ? 0.2 : 0.1) : 0, VW, VH);
-cam.updateMatrixWorld(); PV3.set(por ? 0.25 : -0.5, por ? 0.62 : 0.5, 0.5).unproject(cam).sub(cam.position).normalize(); G2.lune.position.copy(cam.position).addScaledVector(PV3, 38); G2.lune.scale.setScalar(por ? 1.5 : 1.1); G2.lune.visible = art !== 'masque';
+cam.updateMatrixWorld(); PV3.set(por ? 0.25 : -0.5, por ? 0.62 : 0.5, 0.5).unproject(cam).sub(cam.position).normalize(); G2.lune.position.copy(cam.position).addScaledVector(PV3, 38); G2.lune.scale.setScalar(por ? 1.5 : 1.1); G2.lune.visible = art !== 'masque' && art !== 'fendu';
 if (G2.lune.visible) glows.add(G2.lune.position.x, G2.lune.position.y, G2.lune.position.z, 9, pc('#ffe6b0').c, 0.35);
 fog.near = 9; fog.far = 46; voutePoser(); return true;
 }
@@ -27743,11 +27834,18 @@ const g = { n: { x, y, name: v ? v.name : storyFill(STORY_CAST[l.who].name), act
 if (lk[1].masque && md) { g.tete = modelBone(md.m, /head/i); g.face = mesh(dyn, 'sph2', sharedToon(lk[1].masque), 0, 0, 0, 0.062, 0.118, 0.088, 0, 0, 0, false); }
 PLAN.gens.set(l.who, g); return g.n;
 }
+function planAube(u) {
+const x = W(P.x), z = W(P.y), h = hSol(P.x, P.y), or = col('#ffb84a'), clair = col('#fff2cc'), rich = fxRich(), k = clamp((u - 0.25) / 1.6, 0, 1), q = 1 - (1 - k) * (1 - k), vie = clamp(u / 0.5, 0, 1);
+if (k > 0 && k < 1) { FORGE.pose('dome', x, h, z, [0, 0, 0], [5 * q, 3.2 * q, 5 * q], or, clair, 0.8, k, 1); for (let i = 0; i < 12; i += rich ? 1 : 2) { const a = i * 2.4; FORGE.pose('trait', x + Math.cos(a) * (0.5 + q * 3.4), h + 0.8 + (i % 4) * 0.45, z + Math.sin(a) * (0.5 + q * 3.4), [a, 0, 0], [1.3 * (1 - q) + 0.2, 0.1, 0.1], or, clair, 1 - q, 0.4, i); } }
+for (let i = 0; i < 2; i++) FORGE.pose('spirale', x, h + 0.1 + i * 0.5, z, [u * (1.1 + i * 0.5) + i * 3, 0, 0], [0.85 + i * 0.25, 1.4, 0.85 + i * 0.25], or, clair, 0.6 * vie, 0.3, i);
+const c = pc('#ffcf7a').c; for (let i = 0; i < 22; i += rich ? 1 : 2) { const d = (u * 0.28 + i * 0.0454) % 1, a = i * 2.4 + u * 0.5, r = 0.35 + d * 0.9; glows.add(x + Math.cos(a) * r, h + 0.2 + d * 1.5, z + Math.sin(a) * r, 0.09, c, Math.sin(Math.PI * d) * vie * 0.8); }
+glows.add(x, h + 1.25, z, 1.5, c, (0.32 + 0.08 * Math.sin(u * 3)) * vie);
+}
 function planGensFin() { for (const g of PLAN.gens.values()) { oublierOmbres(g.root); dyn.remove(g.root); if (g.face) dyn.remove(g.face); g.mats.forEach(libererMat); if (g.md) disposeModel(g.md.m); } PLAN.gens.clear(); }
 function planGensPoser(t) {
 for (const g of PLAN.gens.values()) {
 const ry = Math.atan2(-(P.y - g.n.y), P.x - g.n.x); g.root.visible = g.n === PLAN.n || !planGene(W(g.n.x), W(g.n.y), g.n);
-g.root.position.set(W(g.n.x), hSol(g.n.x, g.n.y), W(g.n.y)); g.root.rotation.set(0, ry, 0); if (g.md) poseHumanModel(g.md, 'idle', 0.5, false, t, 0.3);
+g.root.position.set(W(g.n.x), hSol(g.n.x, g.n.y), W(g.n.y)); g.root.rotation.set(0, ry, 0); if (g.md) poseHumanModel(g.md, 'idle', 0.5, false, t, 0.3); if (g.md && g.n === PLAN.n && PLAN.parle) gesteParole(g.md.m, g.root, t - PLAN.t0, g.n.x % 6);
 if (g.face) { g.face.visible = g.root.visible && !!g.tete; if (g.tete) { g.root.updateMatrixWorld(true); g.tete.getWorldPosition(g.face.position); g.face.position.x += Math.cos(ry) * 0.075; g.face.position.z -= Math.sin(ry) * 0.075; g.face.position.y += 0.085; g.face.rotation.set(0, ry, 0); } }
 }
 }
@@ -27762,7 +27860,7 @@ for (let j = 0; j < ls.length && !n; j++) for (const i of [STORY.i - j, STORY.i 
 const parle = !!n && L.who !== 'toi' && L.who !== 'narr' && planPnj(L, L.pnj) === n, moi = L.who === 'toi', nx = n ? W(n.x) : 0, nz = n ? W(n.y) : 0;
 let ux = Math.cos(P.face), uz = Math.sin(P.face), d = 0;
 if (n) { d = Math.hypot(nx - hx, nz - hz); if (d > 0.3) { ux = (nx - hx) / d; uz = (nz - hz) / d; } }
-PLAN.n = n; PLAN.cap = n ? Math.atan2(uz, ux) : null; PLAN.vu = parle || moi;
+PLAN.n = n; PLAN.cap = n ? Math.atan2(uz, ux) : null; PLAN.vu = parle || moi; PLAN.parle = parle; PLAN.moi = moi; PLAN.aube = L.art === 'aube' && L.who === 'narr';
 const por = VW < VH, essais = [];
 const [sx, sz, av, co, y, vy, fov] = parle ? [nx, nz, -Math.min(d + 1.15, 3), 0.85, 1.62, 1.42, 30]
 : moi ? [hx, hz, 2.6, 1.05, 1.5, 1.4, 30]
@@ -27779,7 +27877,7 @@ return false;
 }
 function planRecit() {
 const pret = P && curScene && vueActive() && MDL.lib.joueur, enScene = typeof STORY !== 'undefined' && !!STORY.cur;
-const L = !enScene ? (pret ? planFiche() : null) : STORY.cur.id !== 'prologue' && !(dialogueFourreau() && STORY.cur.sc.lines.some((l) => storyNpc(l))) && pret ? storyLine() : null, scene = L && (L.pnj ? L.who : STORY.cur.id);
+const L = !enScene ? (pret ? planFiche() : null) : (STORY.cur.id !== 'prologue' || STORY.art === 'titre') && !(dialogueFourreau() && STORY.cur.sc.lines.some((l) => storyNpc(l))) && pret ? storyLine() : null, scene = L && (L.pnj ? L.who : STORY.cur.id);
 const cle = L ? scene + ':' + (L.pnj ? 0 : STORY.i) + (VW < VH) : null, t = performance.now() / 1000;
 if (cle !== PLAN.cle || (L && PLAN.monde !== world)) {
 const avant = PLAN.on; PLAN.cle = cle; if (!L || PLAN.monde !== world || PLAN.sc !== scene) planGensFin(); PLAN.sc = scene; PLAN.monde = world; PLAN.t0 = t; PLAN.on = !!L && planChoisir(L); PLAN.fiche = PLAN.on && !!L.pnj;
@@ -27793,7 +27891,7 @@ const dx = (cx - vx) * k, dz = (cz - vz) * k, x = vx + dx * Math.cos(a) - dz * M
 cam.position.set(x, cy, z); cam.lookAt(vx, vy, vz); cam.fov = PLAN.fov;
 const por = VW < VH, ch = STORY.dom && !STORY.dom.choices.hidden; if (PLAN.fiche) cam.setViewOffset(VW, VH, por ? 0 : VW * 0.29, por ? VH * 0.28 : 0, VW, VH); else cam.setViewOffset(VW, VH, por ? 0 : VW * 0.2, por ? VH * (ch ? 0.2 : 0.1) : 0, VW, VH);
 cam.updateMatrixWorld(); const l = Math.hypot(vx - x, vz - z) || 1; TERRE_C.set(x + (vx - x) / l * 11, z + (vz - z) / l * 11);
-planGensPoser(t); voutePoser(); return true;
+planGensPoser(t); if (PLAN.aube) planAube(t - PLAN.t0); voutePoser(); return true;
 }
 R3.planRecit = () => PLAN.vu; R3.planFilme = () => PLAN.on; R3.planEtat = () => Object.assign({}, PLAN, { monde: null, gens: PLAN.gens.size, n: PLAN.n && PLAN.n.name });
 R3.prologueJoue = () => PROLO.on; R3.prologueEtat = () => PROLO.gens && ['inconnue', 'masque'].map((n) => { const a = PROLO.gens[n], b = new T.Box3().setFromObject(a.root); return { n, md: !!a.md, vu: a.root.visible, dans: a.root.parent === dyn, p: a.root.position.toArray(), b: [b.min.toArray(), b.max.toArray()], face: a.face.position.toArray(), h: [W(P.x), W(P.y)] }; });
@@ -29460,17 +29558,17 @@ g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute
 const cas = new T.InstancedBufferAttribute(new Float32Array(N), 1), fl = new T.InstancedBufferAttribute(new Float32Array(N * 3), 3); g.setAttribute('aCas', cas); g.setAttribute('aFleur', fl);
 const mat = new T.MeshLambertMaterial({ map: plancheBois(T), alphaTest: 0.4 }), heros = { value: new T.Vector3(1e6, 0, 0) };
 mat.onBeforeCompile = (sh) => {
-sh.uniforms.uTime = { value: 0 }; sh.uniforms.uPas = heros; mat.userData.sh = sh;
-sh.vertexShader = 'attribute float aCas; attribute vec3 aFleur; varying vec3 vFleur; varying float vHaut; uniform float uTime; uniform vec3 uPas;\n' + sh.vertexShader
+sh.uniforms.uTime = { value: 0 }; sh.uniforms.uPas = heros; sh.uniforms.uTerre = { value: 0 }; sh.uniforms.uTerreT = o.temps || { value: 0 }; sh.uniforms.tBruit = { value: bruitTerres(T) }; sh.uniforms.uLueur = { value: new T.Vector4(...lueurDe(sc)) }; mat.userData.sh = sh;
+sh.vertexShader = 'attribute float aCas; attribute vec3 aFleur; varying vec3 vFleur; varying float vHaut; varying vec2 vPied; uniform float uTime; uniform vec3 uPas;\n' + sh.vertexShader
 .replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv = vec2((uv.x + mod(aCas, 4.0)) * 0.25, (floor(aCas * 0.25) + 1.0 - uv.y) * 0.5); vFleur = aFleur; vHaut = uv.y;')
-.replace('#include <project_vertex>', 'vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0); vec2 pied = instanceMatrix[3].xz; float ph = pied.x * 0.7 + pied.y * 0.45;\n'
+.replace('#include <project_vertex>', 'vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0); vec2 pied = instanceMatrix[3].xz; vPied = pied; float ph = pied.x * 0.7 + pied.y * 0.45;\n'
 + ' mvPosition.x += (sin(uTime * 1.6 + ph) * 0.07 + sin(uTime * 3.7 + ph * 2.3) * 0.02) * mvPosition.y; vec2 ec = pied - uPas.xz; float de = length(ec); mvPosition.xz += ec / max(de, 0.05) * smoothstep(0.95, 0.1, de) * 0.7 * mvPosition.y; mvPosition.y *= 1.0 - 0.45 * smoothstep(0.7, 0.1, de);\n'
 + ' mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;');
-sh.fragmentShader = 'varying vec3 vFleur; varying float vHaut;\n' + sh.fragmentShader
+sh.fragmentShader = 'varying vec3 vFleur; varying float vHaut; varying vec2 vPied;\n' + TERRE_GLSL + LUEUR_GLSL + sh.fragmentShader
 .replace('#include <map_fragment>', 'vec4 pl = texture2D(map, vMapUv); diffuseColor.a = pl.a;')
-.replace('#include <color_fragment>', ' diffuseColor.rgb = vColor * pl.r * 1.75 * mix(0.72, 1.08, vHaut) + vFleur * pl.g * 1.1 + vec3(0.85, 0.55, 0.10) * pl.b;');
+.replace('#include <color_fragment>', ' diffuseColor.rgb = vColor * pl.r * 1.75 * mix(0.72, 1.08, vHaut) + vFleur * pl.g * 1.1 + vec3(0.85, 0.55, 0.10) * pl.b; { vec3 lu = lueurSol(vPied); diffuseColor.rgb *= lu * lu; }');
 };
-mat.customProgramCacheKey = () => 'sous-bois';
+mat.customProgramCacheKey = () => 'sous-bois-lueur';
 const im = new T.InstancedMesh(g, mat, N); im.name = 'sous-bois'; im.count = 0; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true;
 im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.setColorAt(0, new T.Color(1, 1, 1)); im.userData.ownGeo = im.userData.ownMat = true;
 const tot = R.l.reduce((a, e) => a + e[1], 0), ton = new T.Color(...(R.ton || [1, 1, 1])), teinte = R.l.map((e) => new T.Color(e[4] || '#ffffff')), memo = new Map(), M4 = new T.Matrix4(), Q = new T.Quaternion(), H = new T.Vector3(0, 1, 0), V = new T.Vector3(), S = new T.Vector3(), K = new T.Color();
@@ -29613,6 +29711,10 @@ desert: { mode: 1, pierres: ['#8a6a4c', '#a88660', '#6c5a4e'], touffe: '#a08850'
 abysses: { mode: 2, pierres: ['#3a3046', '#2c2436', '#4a3c58'], eclat: '#a060ff', n: 800 },
 };
 const SOLS_LIEUX = { domaine: 3, citadelle: 4 };
+const LUEURS = { foret: [1, 0.3, 0.16, 0.45], marecages: [0.85, 0.24, 0.16, 0.42], montagnes: [0.75, 0.12, 0.2, 0], desert: [0.4, 0.09, 0.12, 0], citadelle: [0.6, 0.13, 0.05, 0], domaine: [0.4, 0.13, 0, 0], abysses: [0.45, 0.16, 0.1, 0.1] };
+const lueurDe = (sc) => !sc || sc.type !== 'region' ? [0, 0, 0, 0] : LUEURS[sc.id] || [0.8, 0.15, 0.18, 0.04];
+const LUEUR_GLSL = 'uniform vec4 uLueur;\nvec3 lueurSol(vec2 p){ vec2 d = vec2(uTerreT * 0.35, uTerreT * 0.14); float a = tn((p + d) * uLueur.y) * 0.66 + tn((p - d * 0.7) * uLueur.y * 2.7 + 7.0) * 0.34, l = smoothstep(0.36, 0.66, a);\n'
++ ' float h = tn(p * 0.21 + 2.0) - tn((p + vec2(0.9, -1.2)) * 0.21 + 2.0); return mix(vec3(1.0), mix(vec3(0.66, 0.74, 0.88), vec3(1.24, 1.16, 0.96), l), uLueur.x) * (1.0 + uLueur.w) * (1.0 + clamp(h * 6.0, -1.0, 1.0) * uLueur.z); }\n';
 const TERRE_GLSL = 'uniform float uTerre, uTerreT; uniform sampler2D tBruit;\nfloat th(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nvec2 th2(vec2 p){ return vec2(th(p), th(p + 17.3)); }\n'
 + 'float tn(vec2 p){ return texture2D(tBruit, p * 0.125).b; }\nvec2 tv(vec2 p){ vec2 q = texture2D(tBruit, p * 0.125).rg; return vec2(q.x * 0.5, q.y); }\n'
 + 'vec3 solDesert(vec2 p){ float g = tn(p * 0.045 + 3.0), m = tn(p * 0.16), c = tn(p * 0.09 + 11.0); vec2 q = p + vec2(tn(p * 0.22) * 3.2, tn(p * 0.17 + 5.0) * 2.6);\n'
@@ -44147,6 +44249,14 @@ const calme = typeof reducePref === 'function' && reducePref();
 if (rar >= 5 && !calme) G.slowT = Math.max(G.slowT || 0, 0.28);
 if (rar >= 4) addShake(rar >= 5 ? 5 : 2.5);
 }
+const ELEM_TONS = { feu: ['#d8300c', '#ffb83a'], eau: ['#1f6ad8', '#c0ecff'], bois: ['#2a6a24', '#a8d860'], metal: ['#7a8698', '#f0f6ff'], terre: ['#5a3c26', '#c89058'], foudre: ['#7a48e8', '#ead8ff'], '': ['#8a1a24', '#ff9a78'] };
+function teleScene(z, avant) {
+if (z.noHit || !G.scene) return; const tc = z.owner && z.owner.cur && z.owner.cur.t; if (z.onImpact && (tc === 'charge' || tc === 'dash')) return;
+const k = { circle: 'e_cercle', ring: 'e_anneau', cone: 'e_cone', line: 'e_ligne', despair: 'e_ruine' }[z.shape]; if (!k) return;
+const t = ELEM_TONS[z.elem] || ELEM_TONS[''], a = z.ang || 0, d = z.shape === 'line' ? z.len : z.r || 0;
+for (let i = avant; i < G.fx.length; i++) if (G.fx[i].type !== 'flash') G.fx[i].doux = 1;
+G.fx.push({ type: 'tscene', k, x: z.x, y: z.y, tx: z.x + Math.cos(a) * d, ty: z.y + Math.sin(a) * d, ang: a, elem: z.elem || '', r: (z.r || 0) / M, r2: (z.r2 || 0) / M, half: z.half || 0, L: (z.len || 0) / M, w: (z.w || 0) / M, c1: t[0], c2: t[1], t: 0, dur: z.shape === 'cone' ? 0.45 : z.shape === 'despair' ? 1.4 : 0.75 });
+}
 if (typeof executeTech === 'function') {
 const executeTechAvantScene = executeTech;
 executeTech = function (id, tgt) {
@@ -46001,7 +46111,9 @@ const hg = groupeMetres(an, os);
 hg.userData.chapeau = 1;
 hg.userData.ancre = 'tete';
 poserLocal(hg, 0, 0, 0);
-if (c === 'straw') {
+if (typeof COIFFE_PIECES !== 'undefined' && COIFFE_PIECES[c]) {
+coiffePoser({ T, GEO: api.GEO, mesh: api.mesh }, hg, c, (r) => coiffeTon(r, o, o.hatC, (hex, surf) => teinte(hex, surf, mats)), Math.PI / 2);
+} else if (c === 'straw') {
 const demi = 0.05;
 poserLocal(hg, 0, crane + 0.02 + demi, 0);
 api.mesh(hg, 'douli', teinte('#6e4e2a', 'straw', mats), 0, 0, 0, 0.28, demi * 2, 0.28);
@@ -46059,17 +46171,8 @@ api.mesh(hg, 'box', metal, 0, crane + 0.02, 0, 0.012, 0.012, 0.14);
 } else if (c === 'crown' || c === 'couronne') {
 api.mesh(an, 'cyl6', metal, 0, y, 0, t * 0.85, t * 0.55, t * 0.85);
 for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; api.mesh(an, 'cone', metal, Math.cos(a) * t * 0.7, y + t * 0.45, Math.sin(a) * t * 0.7, t * 0.16, t * 0.45, t * 0.16); }
-} else if (c === 'coiffe') {
-api.mesh(an, 'cyl', teinte(o.hatC || '#1a1416', 'cloth', mats), 0, y, 0, t * 0.5, t * 0.55, t * 0.55);
-api.mesh(an, 'cyl', metal, 0, y, 0, t * 0.08, t * 1.6, t * 0.08, 0, 0, Math.PI / 2);
 } else if (c === 'bandeau') {
 api.mesh(an, 'torusY', teinte(o.hatC || '#b8282a', 'cloth', mats), 0, t * 0.45, 0, t * 1.15);
-} else if (c === 'casque') {
-api.mesh(an, 'hemi', teinte(o.plate || '#1c1614', 'metal', mats), 0, t * 0.55, 0, t * 1.25, t * 1.05, t * 1.25);
-} else if (c === 'erudit') {
-const em = teinte(o.hatC || '#151317', 'cloth', mats);
-api.mesh(an, 'box', em, 0, y * 0.85, 0, t * 1.5, t * 0.7, t * 1.4);
-api.mesh(an, 'box', em, 0, y * 0.9, 0, t * 3.2, t * 0.22, t * 0.55);
 } else if (c === 'horns') {
 const hc = teinte('#2a1a1a', 'hide', mats);
 api.mesh(an, 'cone', hc, 0, y, t * 0.45, t * 0.28, t * 1.6, t * 0.28, 0, 0, -0.4);
@@ -46446,6 +46549,12 @@ try { api.poseRepos(d, m.root, 0, 0); } catch (e) {   }
 }
 if (o.pnj) {
 if (d.arme) calerArme(d, false, { type: o.weapon || 'sword', forearm: !(o.weapon === 'spear' || o.weapon === 'staff') });
+if (d.arme && (o.weapon === 'spear' || o.weapon === 'staff')) {
+if (o.weapon === 'spear') d.arme.scale.y *= 1.45;
+d.arme.updateWorldMatrix(true, true);
+const sol = new T.Box3().setFromObject(d.arme).min.y - m.root.getWorldPosition(VA).y - 0.02;
+if (Math.abs(sol) > 0.01 && Math.abs(sol) < 0.9) { d.arme.getWorldPosition(VA); VA.y -= sol; d.arme.position.copy(d.arme.parent.worldToLocal(VA)); }
+}
 const headP = api.modelBone(m, /^head$/i);
 if (headP) headP.traverse((q) => {
 if (q.userData && q.userData.chapeau) {
@@ -48083,7 +48192,7 @@ function varieteCarrure(root, p, femme, T) {
 if (!p || !root) return;
 const os = varieteOsCache(root);
 for (const d of os.doigts) d.scale.set(0.02, 0.02, 0.02);
-for (const h of os.mains) {
+if (os.doigts.length) for (const h of os.mains) {
 h.scale.set(0.16, 0.16, 0.16);
 h.traverse((c) => { if (c.userData && c.userData.arme) c.scale.set(6.25, 6.25, 6.25); });
 }
