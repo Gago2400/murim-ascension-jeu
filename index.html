@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="97edd00b9248">
+<meta name="murim-build" content="27da2ae71891">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2379,6 +2379,10 @@ body:has(#vcour) #net-parler { display: none !important; }
   #b-auto { width: 112px; min-width: 112px; box-sizing: border-box; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
   #roue-btn { right: calc(var(--sar) + 10px + 112px + 8px); }
 }
+/* [Claude] Tablette debout : le bouton d'action (« Parler à … ») se posait sur le buste du héros ; il descend entre le stick et les actions. */
+@media (min-width: 700px) and (orientation: portrait) {
+  #b-interact { left: 42%; bottom: calc(var(--sab) + 40px); max-width: 220px; }
+}
 /* [Claude] Onglets du menu : les sept tiennent toujours dans la barre. Avant, « Quêtes » et « Options » étaient hors champ
    de 320 à 375 px de large (défilement horizontal sans indice) et « Options » sur tablette en portrait. */
 @media (max-width: 389px) {
@@ -2515,7 +2519,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="97edd00b9248" aria-label="Identifiant de version">Version générée : 97edd00b9248</div>
+      <div class="meta" id="t-build" data-build="27da2ae71891" aria-label="Identifiant de version">Version générée : 27da2ae71891</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -19295,7 +19299,7 @@ const HEROW={value:new T.Vector4(0,-1e4,0,0)};
 const JUMEAUX=[];
 const VOILES=new WeakMap();
 const PROFS=new WeakMap();
-function occludeMat(m,cacheKey,mode,sph){
+function occludeMat(m,cacheKey,mode,sph,avant){
 const dessus=mode!=='fondu';
 const ligne='vec3 hc = uHero.xyz + vec3(0.0, 0.9, 0.0); vec3 cd = hc - cameraPosition; float cl = length(cd); cd /= max(cl, 0.001);\n'
 +'float ct = dot(vOccW - cameraPosition, cd); float ld = distance(vOccW, cameraPosition + cd * ct);\n'
@@ -19322,6 +19326,7 @@ else{mat.transparent=false;mat.depthWrite=true;mat.colorWrite=true;}
 mat.depthTest=true;mat.dithering=false;mat.premultipliedAlpha=false;
 if(mat.alphaHash)mat.alphaHash=false;
 mat.onBeforeCompile=(sh)=>{
+if(avant)avant(sh);
 sh.uniforms.uOcc=OCC;
 sh.uniforms.uHero=HEROW;
 sh.vertexShader=sh.vertexShader
@@ -20353,7 +20358,6 @@ function matMaison(){let m=MATS.get('maison');if(!m){m=matSommets().clone();m.us
 function pieceEtal(cle,liste){
 return GEO[cle]||(GEO[cle]=fusionTeinte(liste().map(([g,c,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0])=>({geo:g,c,m:new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz))}))));
 }
-function matSommetsDeux(ton){const k='ombrelle'+ton;let m=MATS.get(k);if(!m){m=new T.MeshToonMaterial({color:col(ton),gradientMap:gradTex,vertexColors:true,side:T.DoubleSide});MATS.set(k,m);}return m;}
 function matFond(){let m=MATS.get('fond+');if(!m){m=whiteBasic.clone();m.userData.keep=true;occludeMat(m,'fond','dessus');MATS.set('fond+',m);}return m;}
 function matToileFondue(){let m=MATS.get('toile-fondue');if(!m){m=matToile('#ffffff').clone();m.userData.keep=true;occludeMat(m,'toile','dessus');MATS.set('toile-fondue',m);}return m;}
 function matToile(ton){const k='toile'+ton;let m=MATS.get(k);if(!m){m=new T.MeshToonMaterial({color:col(ton),gradientMap:gradTex,vertexColors:true,map:SURF.cloth,side:T.DoubleSide});MATS.set(k,m);}return m;}
@@ -20371,7 +20375,13 @@ const o=new T.BufferGeometry();
 o.setAttribute('position',new T.Float32BufferAttribute(P0,3));o.setAttribute('normal',new T.Float32BufferAttribute(N0,3));o.setAttribute('color',new T.Float32BufferAttribute(C0,3));
 return o;
 }
-const LANT_GEO=[null,null],lanterneMat=new T.MeshBasicMaterial({color:0xffffff,vertexColors:true,toneMapped:false});
+function matFondue(cle,faire,avant){let m=MATS.get(cle);if(!m){m=faire();m.userData.keep=true;occludeMat(m,cle,'dessus',null,avant);MATS.set(cle,m);}return m;}
+function poserFondu(root,g,mat,poses,tons,nom,ombre){
+const im=new T.InstancedMesh(g,mat,poses.length);
+poses.forEach((m,i)=>{im.setMatrixAt(i,m);if(tons)im.setColorAt(i,col(tons[i]));});
+im.name=nom;im.castShadow=ombre!==false;im.receiveShadow=!!mat.isMeshToonMaterial;im.computeBoundingSphere();root.add(im);jumeauOcc(im);return im;
+}
+const LANT_GEO=[null,null];
 function lanterneGeo(k){
 if(LANT_GEO[k])return LANT_GEO[k];
 const pr=[[0.008,0],[0.008,-0.12],[0.10,-0.13],[0.11,-0.18],[0.15,-0.19],[0.225,-0.26],[0.255,-0.36],[0.225,-0.46],[0.15,-0.53],[0.11,-0.54],[0.10,-0.59],[0.012,-0.60],[0.022,-0.64],[0.03,-0.86],[0.001,-0.87]];
@@ -20393,7 +20403,7 @@ if(m.transparent||!(m.isMeshToonMaterial||m.isMeshBasicMaterial))return mesh(par
 const surf=m.isMeshToonMaterial&&m.map?Object.keys(SURF).find((k)=>SURF[k]===m.map)||null:'';
 if(surf===null)return mesh(parent,g,m,px,py,pz,sx,sy,sz,rx,ry,rz,shadow);
 const key=g+'|'+(m.isMeshBasicMaterial?'b':'t')+'|'+(shadow?1:0)+'|'+surf;
-let L=lots.get(key);if(!L){L={g,mat:m.isMeshBasicMaterial?whiteBasic:surf?surfacedToon(surf):whiteToon,basic:!!m.isMeshBasicMaterial,shadow,items:[]};lots.set(key,L);}
+let L=lots.get(key);if(!L){L={g,mat:m.isMeshBasicMaterial?whiteBasic:surf?surfacedToon(OCC_SURF.has(surf+'+')?surf+'+':surf):whiteToon,basic:!!m.isMeshBasicMaterial,shadow,items:[]};lots.set(key,L);}
 const local=new T.Matrix4().compose(new T.Vector3(px,py,pz),Q0.setFromEuler(E0.set(rx,ry,rz)),new T.Vector3(sx,sy,sz));
 L.items.push({pivot:parent===root?null:parent,local,c:m.color});
 return null;
@@ -20411,42 +20421,43 @@ return hy;
 };
 const modelee=()=>{
 const cle='enseigne-'+kind;let g=GEO[cle];if(!g){try{g=GEO[cle]=enseigneGeo(T,kind);}catch(err){console.warn('Enseigne indisponible :',err&&err.message);return;} }
-let m=MATS.get('enseigne');
-if(!m){
-m=new T.MeshToonMaterial({color:0xffffff,gradientMap:gradTex,vertexColors:true,side:T.DoubleSide});
-m.onBeforeCompile=(sh)=>{sh.uniforms.uT=EAU_T;sh.vertexShader='attribute vec3 aVent;\nuniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+ENSEIGNE_VENT_GLSL);};
-m.customProgramCacheKey=()=>'enseigne-vent';MATS.set('enseigne',m);
-}
-const im=new T.Mesh(g,m);im.position.set(W(s.x),0,W(yL));im.castShadow=im.receiveShadow=true;im.name=cle;root.add(im);
+const m=matFondue('enseigne-vent',()=>new T.MeshToonMaterial({color:0xffffff,gradientMap:gradTex,vertexColors:true,side:T.DoubleSide}),(sh)=>{
+sh.uniforms.uT=EAU_T;sh.vertexShader='attribute vec3 aVent;\nuniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+ENSEIGNE_VENT_GLSL);
+});
+poserFondu(root,g,m,[new T.Matrix4().makeTranslation(W(s.x),0,W(yL))],null,cle);
 };
 if(kind==='drapeaux'){
 modelee();
 }else if(kind==='voiles'){
+const poses=[],tons=[];
 for(const[cx,ton]of[[s.x-92,'#c8692e'],[s.x+92,'#2f4f7a']]){
 const hw=1.25,hd=1.0,x=W(cx),z=W(yL);
 for(const[dx,dz,h]of[[-hw,-hd,3.20],[hw,-hd,3.20],[-hw,hd,2.70],[hw,hd,2.70]])poser(root,'cyl',sharedToon('#5a4030','wood'),x+dx,h / 2,z+dz,0.05,h,0.05);
-const b=new T.Mesh(GEO['voile-desert']||(GEO['voile-desert']=etalToileGeo(T,{L:2.8,y0:3.34,z0:-hd-0.15,y1:2.80,z1:hd+0.2,creux:0.24,ya:3.12,za:-hd-0.2})),matToile(ton));
-b.position.set(x,0,z);b.castShadow=true;b.receiveShadow=true;root.add(b);
+poses.push(new T.Matrix4().makeTranslation(x,0,z));tons.push(ton);
 }
+const gv=GEO['voile-desert']||(GEO['voile-desert']=etalToileGeo(T,{L:2.8,y0:3.34,z0:-1.15,y1:2.80,z1:1.2,creux:0.24,ya:3.12,za:-1.2}));
+poserFondu(root,gv,matToileFondue(),poses,tons,'voiles');
 }else if(kind==='ombrelles'){
-const tons=['#c8483a','#e6b04a','#3a7a8a','#d86a8a','#e8dcc0'];
+const tons=['#c8483a','#e6b04a','#3a7a8a','#d86a8a'],poses=[];
 for(const[i,dx,dz,h]of[[0,-215,0.5,2.7],[1,-140,-0.5,3.05],[2,140,-0.5,3.05],[3,215,0.5,2.7]]){
 const x=s.x+dx,z=W(yL)+dz;
 poser(root,'cyl',sharedToon('#5a4030','wood'),W(x),h / 2,z,0.035,h,0.035);
-const o=new T.Mesh(GEO.ombrelle||(GEO.ombrelle=ombrelleGeo(T)),matSommetsDeux(tons[i]));
-o.position.set(W(x),h-0.02,z);o.scale.setScalar(0.98);o.rotation.y=i*0.7;o.castShadow=true;root.add(o);
+poses.push(new T.Matrix4().makeRotationY(i*0.7).scale(new T.Vector3(0.98,0.98,0.98)).setPosition(W(x),h-0.02,z));
 poser(root,'sph',sharedToon('#3a2a22','wood'),W(x),h+0.3,z,0.05,0.05,0.05,0,0,0,false);
 }
+const mo=matFondue('ombrelle',()=>new T.MeshToonMaterial({color:0xffffff,gradientMap:gradTex,vertexColors:true,side:T.DoubleSide}));
+poserFondu(root,GEO.ombrelle||(GEO.ombrelle=ombrelleGeo(T)),mo,poses,tons,'ombrelles');
 }else if(kind==='banderoles'){
 modelee();
 }else if(kind==='bannieres'){
+const poses=[];
 for(const dx of[-80,-55,55,80]){
 const x=W(s.x+dx),z=W(yL),H=4.2;
 poser(root,'cyl',sharedToon('#3a2a22','wood'),x,H / 2,z,0.06,H,0.06);
 poser(root,'box',sharedToon('#3a2a22','wood'),x,H-0.05,z+0.05,0.8,0.05,0.14,0,0,0,false);
-const b=new T.Mesh(geo('plane1'),MATS.get('banniere')||MATS.set('banniere',new T.MeshToonMaterial({color:0xffffff,gradientMap:gradTex,map:banniereTex(T,'玉院'),side:T.DoubleSide})).get('banniere'));
-b.position.set(x,H-1.14,z+0.10);b.scale.set(0.72,2.12,1);b.castShadow=true;root.add(b);
+poses.push(new T.Matrix4().makeScale(0.72,2.12,1).setPosition(x,H-1.14,z+0.10));
 }
+poserFondu(root,geo('plane1'),matFondue('banniere',()=>new T.MeshToonMaterial({color:0xffffff,gradientMap:gradTex,map:banniereTex(T,'玉院'),side:T.DoubleSide})),poses,null,'bannieres');
 }else if(kind==='dragon'){
 modelee();
 }else if(kind==='peaux'){
@@ -20467,7 +20478,7 @@ items.forEach((it,i)=>{if(it.pivot){it.pivot.updateMatrix();M0.multiplyMatrices(
 im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;
 im.castShadow=L.shadow;im.receiveShadow=!L.basic;
 if(dyn){im.instanceMatrix.setUsage(T.DynamicDrawUsage);im.frustumCulled=false;PENDUS.push({im,items});}else im.computeBoundingSphere();
-root.add(im);
+root.add(im);jumeauOcc(im);
 }
 }
 const PENDUS=[],PEND_M=new T.Matrix4();
@@ -22616,14 +22627,16 @@ for(let i=0;i<24;i++){
 const a=i / 24,b=(i+1) / 24,xa=i?xt(a):xt(0)-0.25,xb=i<23?xt(b):xt(1)+0.25,dy=hc(b)-hc(a);
 piece('cyl',(xa+xb) / 2,(hc(a)+hc(b)) / 2,0.014,Math.hypot(xb-xa,dy),0.014,Math.atan2(dy,xb-xa)-Math.PI / 2,'#4a3226');
 }
-const corde=new T.Mesh(fusionTeinte(parts),new T.MeshToonMaterial({color:0xffffff,vertexColors:true,gradientMap:gradTex}));
-corde.userData.ownGeo=corde.userData.ownMat=true;corde.castShadow=true;root.add(corde);
+const corde=poserFondu(root,fusionTeinte(parts),matMaison(),[new T.Matrix4()],null,'guirlande');corde.userData.ownGeo=true;
+const pend=[[],[]];
 for(let i=0;i<nL;i++){
 const t=(i+0.5) / nL,x=x0+(x1-x0)*t,g=group(root,W(x),hc(t),zL),teinte=i%2?'#ffb14a':'#e23a32';
-const m=new T.Mesh(lanterneGeo(i%2),lanterneMat);m.castShadow=false;g.add(m);
+pend[i%2].push({pivot:g,local:new T.Matrix4()});
 lanternes.push({lamp:g,v:i*0.7});
 if(i%3===1)light(x,yL,hc(t)-0.4,teinte,1.7,true,'#ffb060');
 }
+const ml=matFondue('lanterne',()=>new T.MeshBasicMaterial({color:0xffffff,vertexColors:true,toneMapped:false}));
+pend.forEach((items,k)=>{const im=poserFondu(root,lanterneGeo(k),ml,items.map((it)=>{it.pivot.updateMatrix();return it.pivot.matrix;}),null,'lanternes',false);im.instanceMatrix.setUsage(T.DynamicDrawUsage);im.frustumCulled=false;PENDUS.push({im,items});});
 }
 poules=[];
 if(sc.safe&&sc.type==='region'&&pal.mood!=='corrompu'){
