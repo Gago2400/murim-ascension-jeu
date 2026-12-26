@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="bde2fb2614e2">
+<meta name="murim-build" content="97edd00b9248">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -849,6 +849,10 @@ html.hud-boss #fps {
 #hud.combat #h-quest .q-recit,
 #hud.combat #h-quest .q-goal { display: none; }
 #hud.boss #h-quest.compacte .q-corps,#hud.combat #h-quest.compacte .q-corps{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* [Claude] sur une ligne, c’est le titre qui se raccourcit, jamais la distance (« · 50… » pour 503 m) */
+#hud.boss #h-quest.compacte .q-corps:has(.q-dist),#hud.combat #h-quest.compacte .q-corps:has(.q-dist){display:flex;gap:.3em}
+#hud.boss #h-quest.compacte .q-titre,#hud.combat #h-quest.compacte .q-titre{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#hud.boss #h-quest.compacte .q-dist,#hud.combat #h-quest.compacte .q-dist{flex:none}
 #hud.boss #h-quest.compacte,#hud.combat #h-quest.compacte{max-width:min(62vw,220px)}
 #hud.boss #h-quest::after,
 #hud.combat #h-quest::after { display: none; }
@@ -1131,6 +1135,18 @@ html.hud-boss #fps {
   #panel[data-onglet="equip"] .eq-worn,
   #panel[data-onglet="equip"] .eq-sack { grid-column: 1; min-width: 0; }
   #panel[data-onglet="equip"] #eq-detail { grid-column: 2; grid-row: 3 / span 8; min-width: 0; }
+}
+/* [Claude] paysage bas : tout tient sans défiler. Sac : pièces portées et boutons à gauche, héros et détail à droite (les boutons
+   collants recouvraient les emplacements). Personnage : portrait à gauche, points et royaume à droite. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #panel[data-onglet="equip"] .eq-page > .eq-top { grid-column: 2; grid-row: 2; margin: 0; }
+  #panel[data-onglet="equip"] .eq-page > .eq-worn { grid-row: 2 / span 2; }
+  #panel[data-onglet="equip"] .eq-page > .p-actions { grid-column: 1; grid-row: 4; position: static; background: none; flex-wrap: nowrap; padding: 4px 0 0; margin: 0; }
+  #panel[data-onglet="equip"] .eq-page > .p-actions .btn { flex: 1 1 auto; min-width: 0; padding-left: 14px; padding-right: 14px; font-size: 13px; white-space: normal; line-height: 1.15; }
+  #panel[data-onglet="equip"] .eq-worn .it { aspect-ratio: auto; height: 74px; }
+  .perso-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .perso-haut > * { grid-column: 2; }
+  .perso-haut > .perso-heros { grid-column: 1; grid-row: 1 / span 3; }
 }
 @media (prefers-reduced-motion: reduce) {
   #panel, #panel.out .sheet, .sheet { animation: none; transition: none; }
@@ -1661,7 +1677,6 @@ body:has(#vcour) #net-parler { display: none !important; }
 #panel[data-onglet="equip"] .cmp { font-size: calc(15px * var(--fs)); padding: 8px 10px; }
 @media (orientation: landscape) and (max-height: 500px) {
   #panel[data-onglet="equip"] .hero-prev { width: 72px; height: 96px; }
-  #panel[data-onglet="techs"] .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #panel[data-onglet="techs"] .slotb { min-height: 76px; }
   #panel[data-onglet="techs"] .slotb .han { font-size: 34px; }
   #panel[data-onglet="techs"] .tech.rouleau > .row { flex-direction: row; flex-wrap: wrap; }
@@ -2500,7 +2515,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="bde2fb2614e2" aria-label="Identifiant de version">Version générée : bde2fb2614e2</div>
+      <div class="meta" id="t-build" data-build="97edd00b9248" aria-label="Identifiant de version">Version générée : 97edd00b9248</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -16108,6 +16123,12 @@ for(const s of[-1,1])A.tube((u)=>[s*(1.30+0.20*u),y+0.06+0.30*u*u,0],(u)=>0.09*(
 }
 return A.fin();
 }
+function portiqueOpacite(op,c,hx,hz,px,pz,haut){
+const vx=hx-c.x,vz=hz-c.z,l2=vx*vx+vz*vz||1,k=((px-c.x)*vx+(pz-c.z)*vz) / l2;
+const ecart=Math.abs((px-c.x)*vz-(pz-c.z)*vx) / Math.sqrt(l2);
+const vise=k>0&&k<0.995&&ecart<1.9&&c.y+(0.6-c.y)*k<haut?0.28:1;
+const n=op+(vise-op)*0.18;return Math.abs(n-vise)<0.02?vise:n;
+}
 function vantauxGeo(T,theme){
 const{A,boite}=mobilierAtelier(T,451),t=mobilierTons(T,theme||PORTAIL_TONS.dungeon);
 for(const s of[-1,1]){
@@ -18157,7 +18178,18 @@ if(screen){ctx.drawImage(bmp.c,place.x-dw / 2,place.y-dh / 2,dw,dh);return;}
 const wx=G.cam.x+(place.x-VW / 2) / z,wy=G.cam.y+(place.y-VH / 2) / z;
 ctx.drawImage(bmp.c,wx-dw / z / 2,wy-dh / z / 2,dw / z,dh / z);
 }
+const TXT_POSES=[];
+function decalerChiffre(t,x,y,w,h){
+let vise=0;
+for(let essai=0;essai<4;essai++){
+const q=TXT_POSES.find((r)=>x<r.x+r.w&&x+w>r.x&&y-vise<r.y+r.h*0.78&&y-vise+h*0.78>r.y);if(!q)break;
+vise=y-(q.y-h*0.8);
+}
+t.ev=t.ev==null||vise>t.ev?vise:t.ev+(vise-t.ev)*0.25;
+TXT_POSES.push({x,y:y-t.ev,w,h});return t.ev;
+}
 function drawFloatTexts(proj,zoom,screen){
+TXT_POSES.length=0;
 for(const t of G.texts){
 const p=proj(t);if(!p)continue;
 const k=t.t / t.dur;
@@ -18174,16 +18206,14 @@ ctx.globalAlpha=k>0.7?(1-k) / 0.3:1;
 const yy=p.y-(t.label?k*10:rise*36)*zoom;
 const dw=b.w*sc,dh=b.h*sc,dx=p.x-dw / 2;
 let dy=yy-dh / 2;
+if(screen&&typeof plaqueHeroEcran==='function'){
+const hr=plaqueHeroEcran();
+if(hr&&dx<hr.x+hr.w&&dx+dw>hr.x&&dy<hr.y+hr.h&&dy+dh>hr.y)dy=hr.y-dh-3;
+}
+if(!t.label)dy-=decalerChiffre(t,dx,dy,dw,dh);
 if(screen){
 if(dx<2||dy<2||dx+dw>VW-2||dy+dh>VH-2)continue;
 if(typeof hudCoupe==='function'&&hudCoupe(dx,dy,dw,dh))continue;
-if(typeof plaqueHeroEcran==='function'){
-const hr=plaqueHeroEcran();
-if(hr&&dx<hr.x+hr.w&&dx+dw>hr.x&&dy<hr.y+hr.h&&dy+dh>hr.y){
-dy=hr.y-dh-3;
-if(dy<2)continue;
-}
-}
 }
 if(t.label)barkDraw(b,sc,p.x,yy,!!screen);
 else ctx.drawImage(b.c,dx,dy,dw,dh);
@@ -18245,6 +18275,10 @@ x.fillStyle=sc.pal.g;x.fillRect(ox,oy,sc.w*k,sc.h*k);
 for(const p of sc.interiorPieces||[]){
 x.fillStyle=p.kind==='wall'?'#3e2925':p.kind==='hearth'?'#ff7a2a':'#b08250';
 x.fillRect(ox+p.x*k,oy+p.y*k,p.w*k,p.h*k);
+}
+if(sc.type==='dungeon'||sc.type==='boss'){
+x.fillStyle='#4a4038';x.fillRect(ox,oy,sc.w*k,sc.h*k);x.strokeStyle='#c9a86a';x.lineWidth=2;x.strokeRect(ox+1,oy+1,sc.w*k-2,sc.h*k-2);
+x.fillStyle='#a8916a';for(const d of sc.decor)if(d.r>=8){x.beginPath();x.arc(ox+d.x*k,oy+d.y*k,Math.max(1.6,d.r*k),0,TAU);x.fill();}
 }
 if(sc.seaY){x.fillStyle='#2a6a8a';x.fillRect(ox,oy+sc.seaY*k,sc.w*k,(sc.h-sc.seaY)*k);}
 planDessinerRiviere(x,sc,ox,oy,k);
@@ -26952,7 +26986,8 @@ o.update=()=>{const dy=p.y-P.y;mp.visible=!(dy>2.4*M&&dy<14*M&&Math.abs(p.x-P.x)
 }
 const colr=p.type==='boss'?'#ff3a3a':p.type==='exit'?'#bfe8ff':p.type==='gate'?'#7fd0ff':'#7a7aff';
 const thP=p.type==='gate'||p.type==='exit'?themeDonjon(curScene):null;
-const pose=(geo)=>{const m=new T.Mesh(geo,matSommets());m.castShadow=m.receiveShadow=true;m.userData.ownGeo=true;return m;};
+const matP=matSommets().clone();
+const pose=(geo)=>{const m=new T.Mesh(geo,matP);m.userData.ownMat=true;m.castShadow=m.receiveShadow=true;m.userData.ownGeo=true;return m;};
 root.add(pose(portailGeo(T,p.type,thP)));
 if(p.type==='gate'){o.bars=group(root);o.bars.add(pose(vantauxGeo(T,thP)));}
 const haut=p.type==='exit'?2.5:3.0,temps={value:0};
@@ -26969,6 +27004,8 @@ voile.position.y=0.16+(haut-0.16) / 2;voile.userData.ownGeo=voile.userData.ownMa
 o.update=(t)=>{
 const locked=p.type==='gate'&&p.locked;if(o.bars)o.bars.visible=locked;
 voile.visible=!locked;temps.value=t%600;
+const op=portiqueOpacite(matP.opacity,cam.position,W(P.x),W(P.y),W(p.x),W(p.y),o.top);
+if(op!==matP.opacity){matP.opacity=op;const tr=op<1;if(tr!==matP.transparent){matP.transparent=tr;matP.needsUpdate=true;} }
 if(!locked)glows.add(W(p.x),1.4,W(p.y)+0.2,4.6,pc(colr),0.22);
 };
 o.top=p.type==='exit'?3.9:4.5;
@@ -31884,10 +31921,10 @@ let corps=q.short;
 if(g&&dist>3){
 const mots=q.short.split(/\s+/);
 const fin=mots.pop();
-corps=(mots.length?mots.join(' ')+' ':'')+`<span class="q-dist">${fin}&nbsp;·&nbsp;${dist}&nbsp;m</span>`;
+corps=(mots.length?`<span class="q-titre">${mots.join(' ')}</span> `:'')+`<span class="q-dist">${fin}&nbsp;·&nbsp;${dist}&nbsp;m</span>`;
 }else{
 const suite=q.t==='alloc'?(S.points>0?'touche ici':''):p&&!p.done&&p.txt?p.txt.replace(/^Niv\. /,''):'';
-if(suite&&suite.length<=10)corps+=` <span class="q-dist">·&nbsp;${suite.replace(/ /g,'&nbsp;')}</span>`;
+if(suite&&suite.length<=10)corps=`<span class="q-titre">${corps}</span> <span class="q-dist">·&nbsp;${suite.replace(/ /g,'&nbsp;')}</span>`;
 }
 html+=`<span class="q-corps">${corps}</span>`;
 }else{
@@ -32142,15 +32179,16 @@ const used=Object.values(UI.pend).reduce((a,c)=>a+c,0);const left=S.points-used;
 const fac=S.faction?FACTIONS[S.faction].short:'Aucune faction';
 b.append(el('h2',null,S.name),
 el('p',null,'Niveau '+S.level+' · Archétype : '+archetype()+' · '+fac+(S.elu?' · Élu du Murim':'')));
-if(S.points>0)b.append(el('button',{class:'btn primary',style:'width:100%;margin:2px 0 10px',onclick:()=>{const c=document.getElementById('p-carac');if(c)c.scrollIntoView({block:'start'});} },S.points+' point'+(S.points>1?'s':'')+' à répartir'));
+const haut=el('div',{class:'perso-haut'});b.append(haut);
+if(S.points>0)haut.append(el('button',{class:'btn primary',style:'width:100%;margin:2px 0 10px',onclick:()=>{const c=document.getElementById('p-carac');if(c)c.scrollIntoView({block:'start'});} },S.points+' point'+(S.points>1?'s':'')+' à répartir'));
 const left_=el('div');
 {
 const cv=heroPreview();
 const eq=el('div',{style:'flex:1;min-width:0;font-size:12.5px;line-height:1.5'});
 for(const s of SLOTS){const it=S.equip[s.k||s.id||s];const nm=s.name||s.k||s;eq.append(el('div',{style:'white-space:nowrap;overflow:hidden;text-overflow:ellipsis'},el('span',{style:'opacity:.6'},nm+' · '),it?el('b',{style:'color:'+RARITIES[it.rar].color},it.name):el('i',{style:'opacity:.5'},'vide')));}
-b.append(el('div',{style:'display:flex;gap:10px;align-items:flex-start;margin:4px 0 8px'},cv,eq));
+haut.append(el('div',{class:'perso-heros',style:'display:flex;gap:10px;align-items:flex-start;margin:4px 0 8px'},cv,eq));
 }
-b.append(ficheRoyaume(),ficheVoies());
+haut.append(ficheRoyaume());b.append(ficheVoies());
 left_.append(el('h3',{id:'p-carac'},'Caractéristiques'),el('p',null,el('span',{class:'pts'},left+' point'+(left>1?'s':'')),' à investir (3 par niveau, aucune réinitialisation gratuite).'));
 if(left>0&&S.level<=10)left_.append(el('button',{class:'btn',style:'width:100%;margin:2px 0 8px',onclick:()=>{repartitionConseillee(UI.pend,left);sfx('ui');renderPanel();} },'Répartition conseillée'));
 for(const A of ATTRS){
@@ -32324,8 +32362,6 @@ function rouleau(r){r.classList.add('rouleau');return r;}
 function renderTechs(b){
 const slots=RANKS[S.rank].slots;
 b.append(el('h2',null,'Techniques'),el('p',null,UI.pickTech?'Choisis l\'emplacement pour '+TECHS[UI.pickTech].name+'.':'La maîtrise monte à l\'usage, jusqu\'au niveau 100 : chaque niveau ajoute 5 % à la puissance de la technique.'));
-b.append(el('h3',null,'Éveil'),el('p',{class:'ult-txt'},ULT.name+' : frappe tout ce qui t\'entoure sur '+ULT.r.toString().replace('.',',')+' m, à '+Math.round(Math.min(6,3+S.rank*0.375)*100)+' % de ta force et de ton Qi réunis. 1,2 s d\'incantation, pendant lesquelles tu restes vulnérable. La jauge se remplit en donnant et en recevant des coups. '+(S.rank<1?'Débloqué au rang de Disciple.':'')));
-b.append(el('p',{class:'ult-txt'},'Esquive : bond de '+String(COMBAT.dodgeDist).replace('.',',')+' m en '+String(COMBAT.dodgeTime).replace('.',',')+' s, invulnérable '+String(COMBAT.iframe).replace('.',',')+' s, coûte '+COMBAT.dodgeCost+' d\'endurance, recharge '+COMBAT.dodgeCd+' s.'));
 const sl=el('div',{class:'slots'});
 for(let i=0;i<4;i++){
 const id=S.slots[i];const locked=i>=slots;
@@ -32346,6 +32382,8 @@ b.append(rouleau(techRow(id,el('div',{class:'row',style:'justify-content:flex-en
 el('button',{class:'btn'+(UI.pickTech===id?' primary':''),onclick:()=>{UI.pickTech=UI.pickTech===id?null:id;renderPanel();} },inSlot?'Déplacer':'Équiper'),
 el('button',{class:'btn',disabled:S.mats.essence<=0||S.techs[id].lvl>=100,title:'Infuser une Essence de Qi : +20 maîtrise',onclick:()=>{S.mats.essence--;addMastery(id,20);sfx('qi');renderPanel();} },'Infuser ('+S.mats.essence+')')))));
 }
+b.append(el('h3',null,'Éveil'),el('p',{class:'ult-txt'},ULT.name+' : frappe tout ce qui t\'entoure sur '+ULT.r.toString().replace('.',',')+' m, à '+Math.round(Math.min(6,3+S.rank*0.375)*100)+' % de ta force et de ton Qi réunis. 1,2 s d\'incantation, pendant lesquelles tu restes vulnérable. La jauge se remplit en donnant et en recevant des coups. '+(S.rank<1?'Débloqué au rang de Disciple.':'')));
+b.append(el('p',{class:'ult-txt'},'Esquive : bond de '+String(COMBAT.dodgeDist).replace('.',',')+' m en '+String(COMBAT.dodgeTime).replace('.',',')+' s, invulnérable '+String(COMBAT.iframe).replace('.',',')+' s, coûte '+COMBAT.dodgeCost+' d\'endurance, recharge '+COMBAT.dodgeCd+' s.'));
 }
 function medFermee(c){return el('span',{class:'tag'},c.why||'Indisponible');}
 function renderCult(b){
