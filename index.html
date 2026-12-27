@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="f1e0e83a45c5">
+<meta name="murim-build" content="18a4a3b0ae12">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -574,6 +574,7 @@ textarea { width: 100%; min-height: 70px; background: rgba(0,0,0,.4); color: var
 /* iOS Safari : la page ne doit jamais rebondir ni se faire tirer ; seules les zones qui défilent défilent (voir lockPageScroll). */
 html { overscroll-behavior: none; overflow: hidden; touch-action: manipulation; }
 #app, #hud, #cv, #cv3 { touch-action: manipulation; }
+#cv, #cv3 { touch-action: pinch-zoom; } /* un doigt glissé tourne la caméra (08_lacet.js) ; le pincement reste au navigateur */
 .p-body, .screen, #tabs, #npc-body { overscroll-behavior: contain; }
 /* Menu : cibles tactiles de 44 px (40 px au-dessous de 336 px de large), légendes lisibles. */
 #h-menu { gap: 3px; margin-bottom: 12px; }
@@ -2519,7 +2520,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="f1e0e83a45c5" aria-label="Identifiant de version">Version générée : f1e0e83a45c5</div>
+      <div class="meta" id="t-build" data-build="18a4a3b0ae12" aria-label="Identifiant de version">Version générée : 18a4a3b0ae12</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -15462,6 +15463,59 @@ sh.fragmentShader=GORGE_GLSL.tete+sh.fragmentShader.replace('#include <color_fra
 mat.customProgramCacheKey=()=>'gorge';
 const m=new T.Mesh(g,mat);m.name='gorge';m.renderOrder=-1;m.userData.ownGeo=true;m.userData.ownMat=true;return m;
 }
+'use strict';
+const LACET={but:0,y:0,hBut:0,h:0,c:1,s:0,on:false,id:null,px:0,py:0,t0:0,dep:0,tap:null,hMin:-0.24,hMax:0.5};
+function lacetMonde(x,y){return{x:x*LACET.c+y*LACET.s,y:y*LACET.c-x*LACET.s};}
+function lacetEcran(x,y){return{x:x*LACET.c-y*LACET.s,y:x*LACET.s+y*LACET.c};}
+function lacetDevant(d){return{x:-LACET.s*d,y:d-LACET.c*d};}
+function lacetPas(dt,libre,borne){
+const L=LACET;
+if(libre&&!L.on){L.y=L.but;L.h=L.hBut;}
+L.on=libre;
+if(libre){
+const k=typeof KEYS!=='undefined'&&!G.paused?(KEYS.has('KeyQ')?1:0)-(KEYS.has('KeyE')?1:0):0;
+if(k)L.but+=k*dt*2.1;
+if(borne){L.but=Math.max(-borne,Math.min(borne,L.but));L.y=Math.max(-borne,Math.min(borne,L.y));}
+const e=1-Math.exp(-dt*16);L.y+=(L.but-L.y)*e;L.h+=(L.hBut-L.h)*e;
+if(Math.abs(L.but-L.y)<1e-4)L.y=L.but;
+if(Math.abs(L.y)>Math.PI){const t=Math.sign(L.y)*Math.PI*2;L.y-=t;L.but-=t;}
+}else{L.id=null;L.y=L.h=0;}
+L.c=Math.cos(L.y);L.s=Math.sin(L.y);
+}
+function lacetTourne(dx,dy,large){
+const p=Math.PI / Math.max(320,Math.min(900,large));
+LACET.but+=dx*p;LACET.hBut=Math.max(LACET.hMin,Math.min(LACET.hMax,LACET.hBut+dy*p*0.6));
+}
+function lacetNord(){LACET.but=0;LACET.hBut=0;}
+function lacetPointeurs(cv,esquive){
+const L=LACET,fin=(e)=>{
+if(L.id===null||e.pointerId!==L.id)return;L.id=null;
+const bref=L.dep<9&&e.timeStamp-L.t0<320;if(e.type!=='pointerup'||!bref)return;
+if(L.bouton===2){esquive();return;}
+if(L.bouton===1){lacetNord();return;}
+const T=L.tap;L.tap={t:e.timeStamp,x:e.clientX,y:e.clientY};
+if(T&&e.timeStamp-T.t<340&&Math.hypot(e.clientX-T.x,e.clientY-T.y)<34){L.tap=null;lacetNord();}
+};
+cv.addEventListener('pointerdown',(e)=>{
+if(!G.running||G.paused||L.id!==null)return;
+const souris=e.pointerType==='mouse';if(souris&&e.button===0)return;
+if(souris&&e.button===1)e.preventDefault();
+L.id=e.pointerId;L.bouton=souris?e.button:-1;L.px=e.clientX;L.py=e.clientY;L.t0=e.timeStamp;L.dep=0;
+try{cv.setPointerCapture(e.pointerId);}catch(x){}
+});
+cv.addEventListener('pointermove',(e)=>{
+if(e.pointerId!==L.id)return;
+const dx=e.clientX-L.px,dy=e.clientY-L.py;L.px=e.clientX;L.py=e.clientY;
+const avant=L.dep;L.dep+=Math.hypot(dx,dy);if(avant<9||!L.on)return;
+lacetTourne(dx,dy,innerWidth);
+});
+for(const t of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,fin);
+}
+function lacetEventail(c,x,y,r){
+if(!LACET.on)return;
+c.save();c.translate(x,y);c.rotate(-LACET.y);c.fillStyle='rgba(255,248,215,0.42)';c.strokeStyle='rgba(70,34,8,0.7)';c.lineWidth=Math.max(1,r*0.035);
+c.beginPath();c.moveTo(0,0);c.arc(0,0,r,-Math.PI / 2-0.55,-Math.PI / 2+0.55);c.closePath();c.fill();c.stroke();c.restore();
+}
 const MONUMENTS_LUEURS={stele_foret:'#ffd890',stele_desert:'#ff8a3a',stele_marecages:'#7ae0d0',stele_abysses:'#b070ff',nid_domaine:'#ff9a3a',carriere_abysses:'#b070ff'};
 const MONUMENTS_NOMS=['stele_qinghe','stele_vallee','stele_foret','stele_desert','stele_montagnes','stele_marecages','stele_citadelle','stele_abysses','stele_domaine','stele_meishan',
 'nid_col','nid_montagnes','nid_domaine','nid_meishan','carriere_desert','carriere_montagnes','carriere_abysses'];
@@ -15888,7 +15942,7 @@ return S.fin();
 }
 function lisiereHauteur(x,z,nx,nz,d,ouvert){
 const h=(a)=>Math.sin(a*0.071)*0.5+Math.sin(a*0.187+1.7)*0.3+Math.sin(a*0.43+4.1)*0.2,a=nx*nx>nz*nz?z:x;
-const cote=nz>0.7?0.7:nz<-0.7?2.3:1.5;let amp=cote*(1+0.45*h(a+(nz>0?300:0)));
+const cote=nz>0.7?1.4:nz<-0.7?2.3:1.5;let amp=cote*(1+0.45*h(a+(nz>0?300:0)));
 for(const o of ouvert){const e=Math.hypot(x-o.x,z-o.z)-o.r;amp*=Math.max(0,Math.min(1,e / 14))**2*(3-2*Math.max(0,Math.min(1,e / 14)));}
 const t=Math.max(0,Math.min(1,d / 11));return amp*t*t*(3-2*t)+(d>0?amp*0.16*h(a*2.7+d*1.3)*t:0);
 }
@@ -18305,6 +18359,7 @@ for(const p of sc.portals){mctx.fillStyle=p.type==='boss'?'#ff4a4a':p.type==='ga
 for(const e2 of G.enemies){if(e2.dead)continue;if(e2.legend||e2.world){mctx.fillStyle=e2.legend?'#ffd56a':'#ff2aff';mctx.beginPath();mctx.arc(ox+e2.x*k,oy+e2.y*k,4.5,0,TAU);mctx.fill();mctx.strokeStyle='#000';mctx.lineWidth=1;mctx.stroke();continue;}mctx.fillStyle=e2.isBoss?'#ff2a2a':e2.elite||e2.champion?'#ffb34a':'rgba(255,90,80,0.75)';mctx.fillRect(ox+e2.x*k-(e2.isBoss?3:1),oy+e2.y*k-(e2.isBoss?3:1),e2.isBoss?6:2,e2.isBoss?6:2);}
 const ns=Math.max(3,Math.round(3*e));
 for(const n of sc.npcs){if(n.dort)continue;mctx.fillStyle='#e8d8a0';mctx.fillRect(ox+n.x*k-ns / 2,oy+n.y*k-ns / 2,ns,ns);}
+if(typeof lacetEventail==='function')lacetEventail(mctx,ox+P.x*k,oy+P.y*k,17*e);
 mctx.save();mctx.translate(ox+P.x*k,oy+P.y*k);mctx.rotate(P.face);
 mctx.fillStyle='#ffffff';mctx.beginPath();mctx.moveTo(6*e,0);mctx.lineTo(-3.5*e,-4*e);mctx.lineTo(-3.5*e,4*e);mctx.fill();mctx.restore();
 }
@@ -22980,7 +23035,7 @@ if(!g||g.sc!==curScene)return;
 const im=g.im;
 if(!qualityPreset().dalles){if(im.visible){im.count=0;im.visible=false;g.key='';}return;}
 im.visible=true;
-const pas=DALLE_M*M,bx=Math.floor(cx*M / (pas*2)),by=Math.floor(cz*M / (pas*2)),key=bx+':'+by;
+const pas=DALLE_M*M,bx=Math.floor(cx*M / (pas*2))-Math.round(LACET.s*3),by=Math.floor(cz*M / (pas*2))+Math.round(3-LACET.c*3),key=bx+':'+by;
 if(key===g.key)return;
 g.key=key;g.poses++;
 const sc=g.sc,C=new T.Color();
@@ -23034,7 +23089,7 @@ return!(sc.riviere&&planRiviereProche(sc.riviere.brut,x,y).d<sc.riviere.larg / 2
 function updateGrassField(cx,cz){
 const g=grassLive;
 const Q=qualityPreset(),bois=Q.grass?1:Q.bois||0;
-if(g&&g.bois&&g.sc===curScene&&bois){g.bois.maj(cx,cz,bois);g.bois.heros.value.set(W(P.x),0,W(P.y));}
+if(g&&g.bois&&g.sc===curScene&&bois){const dv=lacetDevant(9);g.bois.maj(cx+dv.x,cz+dv.y,bois);g.bois.heros.value.set(W(P.x),0,W(P.y));}
 if(!g||g.sc!==curScene||!Q.grass)return;
 const bx=Math.floor(cx*M / 192),by=Math.floor(cz*M / 192),key=bx+':'+by;
 if(key===g.key)return;
@@ -23280,7 +23335,7 @@ const h=VOILE.hero.value,cam2=VOILE.cam.value,mv=VOILE.move.value,camY=h.w>1?h.w
 const pres=(dx,dz,a,b)=>rampeVoile(Math.hypot(dx,dz)-crown,a,b);
 let f=pres(ox-h.x,oz-h.y,0.2,1.3);
 if(mv.z>0.5)f=Math.max(f,pres(ox-h.x-mv.x*mv.z,oz-h.y-mv.y*mv.z,0.2,1.1));
-if(typeof vueCine!=='undefined'&&vueCine)f*=1-rampeInverse((h.y-oz) / crown);
+if(typeof vueCine!=='undefined'&&vueCine)f*=1-rampeInverse(((h.x-ox)*LACET.s+(h.y-oz)*LACET.c) / crown);
 const ligne=(cx,cz,demi,hCible,a,b)=>{
 const abx=cx-cam2.x,abz=cz-cam2.y,ab2=abx*abx+abz*abz;
 if(ab2<0.25)return 0;
@@ -23293,7 +23348,7 @@ const perp=Math.hypot(ox-cam2.x-bvx*t,oz-cam2.y-bvz*t);
 return rampeVoile(perp-crown-demi,a,b);
 };
 f=Math.max(f,ligne(h.x,h.y,0.5,1.7,0.1,1.0));
-if(typeof vueCine!=='undefined'&&vueCine&&haut>camY-4&&oz<cam2.y+crown)f=Math.max(f,rampeVoile(Math.hypot(ox-cam2.x,oz-cam2.y)-crown,2.0,4.5));
+if(typeof vueCine!=='undefined'&&vueCine&&haut>camY-4&&(ox-cam2.x)*LACET.s+(oz-cam2.y)*LACET.c<crown)f=Math.max(f,rampeVoile(Math.hypot(ox-cam2.x,oz-cam2.y)-crown,2.0,4.5));
 const cs=VOILE.cible.value;
 for(let i=0;i<6;i++){
 if(cs[i].w<0.5)continue;
@@ -23903,7 +23958,7 @@ const n=Math.round(LX / pas),P=[];for(let i=0;i<n;i++)P.push([i*pas+rnd()*pas*0.
 if(cristal)for(const p of P){p[1]=bas+(haut-bas)*Math.pow(p[3] / 6,2.4)*1.5;p[0]+=(p[3]*7%1-0.5)*pas*1.6;}
 const q=x.createLinearGradient(0,y(haut),0,y(0)),t=mixHex(hor,encre,force);q.addColorStop(0,t);q.addColorStop(0.45,rgba(t,0.85));q.addColorStop(1,rgba(hor,0));x.fillStyle=q;
 x.beginPath();x.moveTo(0,y(0));
-for(let u=0;u<=LX;u+=3){
+for(let u=0;u<=LX+2;u+=3){
 let e=0.25;for(const[c0,h,w,ph]of P)for(const o of[-LX,0,LX]){const d=Math.abs(u-c0-o) / w;if(d<1)e=Math.max(e,h*(cristal?eclat(u-c0-o,w,ph):Math.pow(1-d,1.25)*(1+0.09*Math.sin(d*17+ph)+0.05*Math.sin(d*41+ph))));}
 x.lineTo(u,y(e));
 }
@@ -23918,15 +23973,15 @@ function lointainForme(id){
 const hor=brumeCine(id,CIEL_REGION[id]),L=CIEL_REGION[id],encre=id==='abysses'?'#6a3ab0':mixHex(mixHex(L.sky,L.ground,0.55),'#20382e',0.4);
 const arbres={desert:0,abysses:0,plaines:0.35,longwan:0.4,citadelle:0.3,domaine:0.3}[id],bois=arbres===undefined?1:arbres,cr=id==='abysses';
 let g0=7+id.length*53+id.charCodeAt(1)*29;const rnd=()=>(g0=(g0*16807)%2147483647) / 2147483647,ph=Array.from({length:12},()=>rnd()*TAU);
-const pos=[],cl=[],idx=[],N=300,A0=-1.35,A1=1.35;
+const pos=[],cl=[],idx=[],N=600,A0=-Math.PI,A1=Math.PI;
 for(const[ray,haut,force,q]of[[1.0,6.4,0.2,0],[0.93,4.0,0.34,6]]){
-const c=col(mixHex(hor,encre,force)),b0=pos.length / 3;
-const E=cr?Array.from({length:26},()=>{const k=rnd();return[A0+(A1-A0)*rnd(),0.025+rnd()*0.05,0.25+k*k*1.05,(rnd()-0.5)*1.5];}):[];
+const c=col(mixHex(hor,encre,force)),b0=pos.length / 3;let h00=0;
+const E=cr?Array.from({length:60},()=>{const k=rnd();return[A0+(A1-A0)*rnd(),0.025+rnd()*0.05,0.25+k*k*1.05,(rnd()-0.5)*1.5];}):[];
 for(let i=0;i<=N;i++){
 const a=A0+(A1-A0)*i / N;let h=0.5+0.28*Math.sin(a*5.3+ph[q])+0.16*Math.sin(a*11.7+ph[q+1])+0.08*Math.sin(a*23+ph[q+2]);
 if(cr){h=Math.max(0.08,h*0.42);for(const[a0,w,k,p]of E){const d=(a-a0) / w;if(d>-1&&d<1)h=Math.max(h,k*(d<p?(d+1) / (p+1):(1-d) / (1-p)));} }
 else if(bois)h+=bois*(0.12*Math.abs(Math.sin(a*41+ph[q+3]))+0.09*Math.abs(Math.sin(a*67+ph[q+4]))+0.04*rnd());
-h=Math.max(0.1,h)*haut;
+h=Math.max(0.1,h)*haut;if(!i)h00=h;else if(i>N-12)h+=(h00-h)*(i-N+12) / 12;
 for(const[k,o]of[[-0.12,0],[0.45,0.55],[1,0.92]]){pos.push(Math.sin(a)*ray,h*k,-Math.cos(a)*ray);cl.push(c.r,c.g,c.b,o);}
 if(i<N)for(const v of[0,1]){const p=b0+i*3+v;idx.push(p,p+3,p+1,p+1,p+3,p+4);}
 }
@@ -28286,7 +28341,7 @@ function vueActive(){const ty=G.scene&&G.scene.type;return ty==='region'||ty==='
 VUE.kc=0;VUE.combat={recul:3,elev:8*Math.PI / 180,axe:9*Math.PI / 180,axeLarge:14*Math.PI / 180};
 VUE.ks=0;VUE.sud={recul:3,elev:11*Math.PI / 180,axe:11*Math.PI / 180,axeLarge:15*Math.PI / 180,avance:2.6};
 function vueSud(dt){
-const but=clamp((AVA.uy-0.15) / 0.5,0,1);
+const but=clamp((lacetEcran(AVA.ux,AVA.uy).y-0.15) / 0.5,0,1);
 VUE.ks+=(but-VUE.ks)*(1-Math.exp(-dt*(but>VUE.ks?2.6:1.1)));
 }
 const VANG={elev:0,axe:0};
@@ -28300,6 +28355,7 @@ const V=VW>=VH?VUE.large:VUE,C=VUE.combat,D=VUE.sud,large=V!==VUE;
 VANG.elev=V.elev+Math.max(C.elev*VUE.kc,D.elev*VUE.ks);
 VANG.axe=V.axe+Math.max((large?C.axeLarge:C.axe)*VUE.kc,(large?D.axeLarge:D.axe)*VUE.ks);
 if(!large&&VH<740)VANG.axe+=Math.min(0.14,(740-VH) / 172*0.13)*cam.fov*Math.PI / 180;
+{const e=clamp(VANG.elev+LACET.h,0.12,1.15);VANG.axe+=e-VANG.elev;VANG.elev=e;}
 return VANG;
 }
 function vueMaj(){
@@ -28354,7 +28410,7 @@ AVA.x+=AVA.vx*h;AVA.y+=AVA.vy*h;
 }
 }
 function stepCamera(dt){
-dt=dt||0;vueMaj();
+dt=dt||0;vueMaj();lacetPas(dt,!!vueCine,themeDonjon(G.scene)||themeSalle(G.scene)?0.96:0);
 if(vueCine)vueSud(dt);
 if(vueCine)VUE.kc+=(vueCombat()-VUE.kc)*(1-Math.exp(-dt*1.8));
 CAM.dtImage=dt;
@@ -28370,7 +28426,8 @@ const w=CAM.intro>0?0.85:(cry&&por?0.66:0.4);
 const hw=CAM.dist*Math.tan(cam.fov*Math.PI / 360)*cam.aspect;
 const lx=(CAM.intro>0?Math.max(hw,3):Math.max(0,hw-1.6))*M;
 const ly=(CAM.intro>0?7:por?(cry?8.5:5):2.6)*M;
-ox=clamp((b.x-P.x)*w,-lx,lx);oy=clamp((b.y-P.y)*w,-ly,ly);
+const be=lacetEcran(b.x-P.x,b.y-P.y);
+ox=clamp(be.x*w,-lx,lx);oy=clamp(be.y*w,-ly,ly);
 if(vueCine){const l2=Math.max(0,hw-1.3)*M;ox=clamp(ox,-l2,l2);oy=clamp(oy,-1.6*M,1.4*M);}
 }
 if(!b&&typeof dialogueFourreau==='function'&&dialogueFourreau())oy=110;
@@ -28667,12 +28724,13 @@ const amp=(typeof reducePref==='function'&&reducePref())?0:G.shake;
 const vue=S&&S.settings&&S.settings.fxLow?1.15:2.8;
 const sx=(Math.random()-0.5)*amp*vue,sy=(Math.random()-0.5)*amp*vue;
 const ax=AVA.x-AVA.fx,ay=AVA.y-AVA.fy;
-const tx=W(G.cam.x+CAM.ox+ax+sx),tz=W(G.cam.y+CAM.oy+ay+4+sy);
-const gx=W(G.cam.x+CAM.ox+ax),gz=W(G.cam.y+CAM.oy+ay+4);
+const bi=VH>VW*1.05?-6:-16,co=lacetMonde(CAM.ox,CAM.oy+bi);co.y-=bi;
+const tx=W(G.cam.x+co.x+ax+sx),tz=W(G.cam.y+co.y+ay+4+sy);
+const gx=W(G.cam.x+co.x+ax),gz=W(G.cam.y+co.y+ay+4);
 if(vueCine){
 const d=CAM.dist,fogD=CAM.fogD!=null?CAM.fogD:d,A=vueAngle(),h=Math.cos(A.elev)*d;
 fog.near=fogD+VUE.fogA;fog.far=fogD+VUE.fogB;
-cam.position.set(tx,Math.sin(A.elev)*d+0.9,tz+h);cam.lookAt(tx,cam.position.y-Math.tan(A.axe)*h,tz);
+cam.position.set(tx+LACET.s*h,Math.sin(A.elev)*d+0.9,tz+LACET.c*h);cam.lookAt(tx,cam.position.y-Math.tan(A.axe)*h,tz);
 voutePoser();
 sun.position.set(tx-17,21,tz-13);sun.target.position.set(tx,0,tz);sun.target.updateMatrixWorld();
 pxPerM=VH / (2*d*Math.tan(cam.fov*Math.PI / 360));
@@ -29503,7 +29561,7 @@ buildScene(sc);preCompile=true;
 }
 if(!R_CACHE.vignette)resizeCanvas();
 teleP.begin();fxDecalP.begin();beamP.begin();pillarP.begin();ghostP.begin();parts.begin();glows.begin();elemPts.begin();FORGE.begin(G.t);
-stepCamera(dt);const{tx,tz,gx,gz}=placeCamera();if(prologueJoue()||!planRecit())TERRE_C.set(gx,gz-9);
+stepCamera(dt);const{tx,tz,gx,gz}=placeCamera();if(prologueJoue()||!planRecit())TERRE_C.set(gx,gz-9).add(lacetDevant(9));
 const cpu=R3.cpu||(R3.cpu={});
 let tCpu=performance.now();
 updateGrassField(gx,gz);updateDallage(gx,gz);cpu.grass=performance.now()-tCpu;
@@ -30803,6 +30861,7 @@ const isTouch=matchMedia('(pointer: coarse)').matches||'ontouchstart'in window;
 document.documentElement.classList.add(isTouch?'touch':'no-touch');
 const COACH_STEPS=[
 {t:'Glisse à gauche pour marcher.',anc:'joy',ok:(f)=>f.moved},
+{t:'Glisse au milieu de l\'écran : la caméra tourne. Deux petits coups : retour au nord.',anc:'joy',ok:(f)=>f.seen>6||(typeof LACET!=='undefined'&&Math.abs(LACET.but)>0.5)},
 {t:'Le grand sceau, à droite : attaque.',anc:'atk',combat:true,ok:(f)=>f.atk},
 {t:'Esquive. L\'anneau d\'or est ton endurance.',anc:'dodge',combat:true,ok:(f)=>f.dodge},
 {t:'Les glyphes près d\'Attaque lancent une technique.',anc:'tech',combat:true,ok:(f)=>f.tech||f.seen>6},
@@ -30911,7 +30970,8 @@ return;
 }
 pin.hidden=true;edge.hidden=false;
 const cx=VW0 / 2,cy=VH0*0.46;
-let dx=p&&p.vis?p.x-cx:n.x-P.x,dy=p&&p.vis?p.y-cy:n.y-P.y;
+const vers=lacetEcran(n.x-P.x,n.y-P.y);
+let dx=p&&p.vis?p.x-cx:vers.x,dy=p&&p.vis?p.y-cy:vers.y;
 const ang=Math.atan2(dy,dx)||0;
 const hw=VW0 / 2-22,hh=VH0 / 2-64;
 const span=1 / Math.max(Math.abs(Math.cos(ang)) / hw,Math.abs(Math.sin(ang)) / hh);
@@ -31596,7 +31656,7 @@ const w=screenToWorld(e.clientX,e.clientY);const wx=w.x,wy=w.y;
 const best=pickEnemyAt(e.clientX,e.clientY);
 if(best)P.lock=best;
 if(e.pointerType==='mouse'){
-if(e.button===2){I.dodge=true;return;}
+if(e.button!==0)return;
 if(e.button===0){
 if(!best)P.face=Math.atan2(wy-P.y,wx-P.x);
 I.atkPress=true;I.atkHeld=true;
@@ -31604,6 +31664,7 @@ I.atkPress=true;I.atkHeld=true;
 }
 });
 window.addEventListener('pointerup',(e)=>{if(e.pointerType==='mouse'&&e.button===0)I.atkHeld=false;});
+lacetPointeurs(cv,()=>{I.dodge=true;});
 cv.addEventListener('contextmenu',(e)=>e.preventDefault());
 window.addEventListener('keydown',(e)=>{
 if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
@@ -31623,7 +31684,8 @@ if(c.startsWith('Digit')||c.startsWith('Numpad')){const n=parseInt(c.slice(-1),1
 if(c==='KeyR')I.ult=true;
 if(c==='KeyC')I.potHp=true;
 if(c==='KeyV')I.potQi=true;
-if(c==='KeyF'||c==='KeyE'||c==='Enter')I.interact=true;
+if(c==='KeyX')lacetNord();
+if(c==='KeyF'||c==='Enter')I.interact=true;
 if(c==='Tab'){e.preventDefault();cycleTarget();}
 if(k==='i'||k==='b')openPanel('equip');
 if(k==='t')openPanel('techs');
@@ -31681,7 +31743,8 @@ if(KEYS.has('KeyS')||KEYS.has('ArrowDown'))y+=1;
 if(KEYS.has('KeyA')||KEYS.has('ArrowLeft'))x-=1;
 if(KEYS.has('KeyD')||KEYS.has('ArrowRight'))x+=1;
 const l=Math.hypot(x,y);if(l>1){x /=l;y /=l;}
-I.mx=x;I.my=y;
+const m=lacetMonde(x,y);
+I.mx=m.x;I.my=m.y;
 }
 function clearEdges(){I.atkPress=false;I.dodge=false;I.skill=[false,false,false,false];I.ult=false;I.potHp=false;I.potQi=false;I.interact=false;}
 function cycleTarget(){
@@ -32785,7 +32848,7 @@ optColorblind(),
 el('button',{class:'btn',onclick:()=>{S.settings.coach=0;S.settings.coachRevue=true;UI.coachSeen=0;UI.coach0=null;saveState();closePanel();} },'Revoir le guide'));
 l.append(el('h3',null,'Commandes clavier'),el('div',{class:'keys'},
 el('kbd',null,'ZQSD / WASD'),el('span',null,'Se déplacer (ou flèches)'),el('kbd',null,'J ou clic'),el('span',null,'Attaque (maintenir = enchaîner). Appuie au flash doré pour le timing parfait'),
-el('kbd',null,'Espace'),el('span',null,'Esquive (clic droit aussi)'),el('kbd',null,'1 à 4'),el('span',null,'Techniques'),el('kbd',null,'R'),el('span',null,'Éveil'),
+el('kbd',null,'Espace'),el('span',null,'Esquive (clic droit aussi)'),el('kbd',null,'A / E ou clic droit glissé'),el('span',null,'Tourner la caméra (X : retour au nord)'),el('kbd',null,'1 à 4'),el('span',null,'Techniques'),el('kbd',null,'R'),el('span',null,'Éveil'),
 el('kbd',null,'C / V'),el('span',null,'Pilule de vitalité / de Qi'),el('kbd',null,'F'),el('span',null,'Interagir, méditer'),el('kbd',null,'Tab'),el('span',null,'Changer de cible (ou clic sur un ennemi)'),
 el('kbd',null,'I T U M L P'),el('span',null,'Sac, techniques, cultivation, carte, quêtes, perso'),el('kbd',null,'Échap'),el('span',null,'Menu')));
 r.append(el('h3',null,'Sauvegarde'),el('p',null,'Sauvegarde automatique dans ce navigateur (même clé Safari et écran d\'accueil). Depuis iOS 16.4 les deux partagent la partie ; avant, copie le code pour la transférer.'));
@@ -39129,6 +39192,7 @@ miniLocalPoint(c,v,e.x,e.y,e.isBoss?'#ff2a2a':e.elite?'#ffb34a':'#ff7870',2.2);
 if(sc.posteQinghe&&fogSeen(sc.id,sc.posteQinghe.x,sc.posteQinghe.y))
 miniLocalPoint(c,v,sc.posteQinghe.x,sc.posteQinghe.y,'#7fe0c0',4,true);
 c.restore();
+if(typeof lacetEventail==='function')lacetEventail(c,width / 2,height / 2,Math.min(width,height)*0.36);
 c.save();c.translate(width / 2,height / 2);c.rotate(P.face);
 c.fillStyle='#fff';c.strokeStyle='#162020';c.lineWidth=1;
 c.beginPath();c.moveTo(6,0);c.lineTo(-4,-4.2);c.lineTo(-4,4.2);
@@ -39290,6 +39354,7 @@ if(!visible(v.x,v.y)||!fogSeen(sc.id,v.x,v.y))continue;
 const x=ox+v.x*k,y=oy+v.y*k;
 c.font='600 9px '+BODY_FONT;c.textAlign='center';c.textBaseline='alphabetic';c.lineWidth=2.5;c.strokeStyle='rgba(0,0,0,.8)';c.fillStyle='#f1e2c0';c.strokeText(v.nom,x,y-10);c.fillText(v.nom,x,y-10);
 }
+if(typeof lacetEventail==='function')lacetEventail(c,w / 2,h / 2,Math.min(w,h)*0.36);
 c.save();c.translate(w / 2,h / 2);c.rotate(P.face);
 c.fillStyle='#ffffff';c.strokeStyle='#1a1515';c.lineWidth=1;
 c.beginPath();c.moveTo(7*e,0);c.lineTo(-4.5*e,-5*e);c.lineTo(-4.5*e,5*e);c.closePath();
