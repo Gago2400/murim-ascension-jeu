@@ -2503,7 +2503,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="00e7eb7c625d" aria-label="Identifiant de version">Version générée : 00e7eb7c625d</div>
+      <div class="meta" id="t-build" data-build="f1e0e83a45c5" aria-label="Identifiant de version">Version générée : f1e0e83a45c5</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -16558,11 +16558,11 @@ ctx.strokeStyle=hexA(pal.path,0.35);ctx.lineWidth=46;strokePath(path);
 ctx.strokeStyle=hexA(pal.path,0.35);ctx.lineWidth=26;strokePath(path);
 }
 if(sc.riviere){
-const R=sc.riviere;
+const R=sc.riviere,trace=R.style!=='ravin'&&R.lisse&&R.lisse.length>1?R.lisse:R.pts;
 const ravin=R.style==='ravin';
-ctx.strokeStyle=ravin?'#7a766e':hexA(shade(pal.path||'#8a7050',-0.2),0.95);ctx.lineWidth=R.larg+60;strokePath(R.pts);
-ctx.strokeStyle=ravin?'#121014':'#3a7e9a';ctx.lineWidth=R.larg-8;strokePath(R.pts);
-if(!ravin){ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.lineWidth=3;ctx.setLineDash([40,90]);ctx.lineDashOffset=-G.t*60;strokePath(R.pts);ctx.setLineDash([]);}
+ctx.strokeStyle=ravin?'#7a766e':hexA('#736246',0.95);ctx.lineWidth=R.larg+(ravin?60:22);strokePath(trace);
+ctx.strokeStyle=ravin?'#121014':'#3a7e9a';ctx.lineWidth=R.larg-8;strokePath(trace);
+if(!ravin){ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.lineWidth=3;ctx.setLineDash([40,90]);ctx.lineDashOffset=-G.t*60;strokePath(trace);ctx.setLineDash([]);}
 }
 if(sc.yards)for(const yrd of sc.yards){
 if(yrd.x+yrd.rx*1.12<v.x0||yrd.x-yrd.rx*1.12>v.x1||yrd.y+yrd.ry*1.12<v.y0||yrd.y-yrd.ry*1.12>v.y1)continue;
@@ -19260,17 +19260,19 @@ sh.fragmentShader='varying vec2 vGW; uniform sampler2D tGrass, tDirt, tSeche, tS
 +'   float road = smoothstep(0.0, 0.09, base.r - base.g);\n'
 +'   vec3 sentier = mix(texture2D(tSeche, (vGW + warp) * 0.4).rgb, texture2D(tSeche, vGW * 0.11 + vec2(2.0, 5.0)).rgb, 0.4);\n'
 +'   sentier = mix(sentier, dirt * vec3(1.05, 0.98, 0.9), 0.5);\n'
++'   sentier = mix(dot(sentier, vec3(0.299, 0.587, 0.114)) * vec3(1.16, 0.98, 0.76), sentier, 0.3);\n'
 +'   if (uMer > 0.5) { float gr = dot(sentier, vec3(0.299, 0.587, 0.114)); sentier = vec3(0.70, 0.63, 0.45) * (0.62 + 0.85 * gr); road *= 0.62; }\n'
 +'   photo = mix(photo, sentier * vec3(1.08, 0.96, 0.8), road * (1.0 - water));\n'
++'   photo = mix(photo, sentier * vec3(0.50, 0.47, 0.38), water * (1.0 - uMer));\n'
 +' }\n'
 +' if (uMode > 0.5) { float hh = dot(photo, vec3(0.299, 0.587, 0.114)); photo *= clamp(1.0 + (dFdx(hh) - dFdy(hh)) * 4.0, 0.9, 1.1); }\n'
 +' if (uTerre > 3.5) photo = solCitadelle(photo, vGW); else if (uTerre > 2.5) photo = solDomaine(vGW); else if (uTerre > 1.5) { float ch = smoothstep(0.03, 0.14, base.r - base.g); photo = solAbysses(vGW); photo = mix(photo, vec3(0.34, 0.20, 0.27) * (0.8 + 0.4 * tn(vGW * 3.0)), ch * 0.8); } else if (uTerre > 0.5) photo = solDesert(vGW);\n'
 +' if (uLueur.x > 0.0) photo *= mix(lueurSol(vGW), vec3(1.0), uNuit);\n'
 +' photo *= mix(vec3(1.0), vec3(0.3, 0.34, 0.46), uNuit);\n'
 +'#ifdef TONE_MAPPING\n photo = sqrt(murimGrade(photo * photo));\n#endif\n'
-+' if (uMer > 0.5 || uTerre > 2.5 || water < 0.5) gl_FragColor = vec4(photo, 1.0); }');
++' if (uMode < 0.5 || uMer > 0.5 || uTerre > 2.5 || water < 0.5) gl_FragColor = vec4(photo, 1.0); }');
 };
-m.customProgramCacheKey=()=>'sol-cc0k-herbe3-nuit-etalon-terres-pres-lieux-lueur';
+m.customProgramCacheKey=()=>'sol-cc0k-herbe3-nuit-etalon-terres-pres-lieux-lueur-lit';
 groundMats.push(m);
 return m;
 }
@@ -19865,8 +19867,12 @@ const EAU_RIV=`
   float profond = smoothstep(0.7, 4.2, dRiv);
   vec3 col = fond * mix(vec3(1.0, 1.04, 1.02), vec3(0.55, 0.72, 0.90), profond);
   col *= 0.95 + 0.05 * (vague * 0.5 + 0.5);
-  float bord = dRiv + wob;
-  float ecume = (1.0 - smoothstep(0.0, 0.5, bord)) * (0.78 + 0.22 * sin(vW.x * 0.55 + vW.y * 0.41 + uT * 0.4)); // [Claude] liseré de rive lisible (0,5 m)
+  // [Claude] rive irrégulière : l'eau recule par anses (0 à 0,7 m, jamais au-delà du ruban, donc de la collision) et découvre la vase
+  float anse = 0.36 + 0.13 * sin(vW.x * 0.83 + vW.y * 0.61) + 0.12 * sin(vW.x * 1.47 - vW.y * 1.19 + 2.0) + 0.07 * sin(vW.x * 3.1 + vW.y * 2.7 + 0.7) + 0.04 * sin(vW.x * 6.3 - vW.y * 5.1);
+  float bord = dRiv + wob - anse * uCrique;
+  float fondVu = (1.0 - smoothstep(0.10, 1.7, bord)) * uCrique;
+  col = mix(col, vec3(0.20, 0.19, 0.11), fondVu * 0.45); // haut-fond : la vase teinte l'eau
+  float ecume = (1.0 - smoothstep(0.0, mix(0.5, 0.20, uCrique), bord)) * (0.78 + 0.22 * sin(vW.x * 0.55 + vW.y * 0.41 + uT * 0.4)); // [Claude] liseré de rive lisible (0,5 m)
   // Distance à la grève, en pixels de carte. Sans mer, le fleuve reste opaque.
   float nord = 4000.0;
   float mapX = vW.x * uM;
@@ -19880,7 +19886,7 @@ const EAU_RIV=`
   ecume *= smoothstep(24.0, 200.0, nord) * (1.0 - smoothstep(0.02, 0.42, vMer));
   col = mix(col, vec3(0.80, 0.90, 0.86), clamp(ecume, 0.0, 1.0) * 0.45);
   col = mix(col, vec3(0.74, 0.86, 0.82), smoothstep(0.82, 0.98, pile) * 0.28);
-  diffuseColor.a *= smoothstep(0.0, 0.14, bord);
+  diffuseColor.a *= smoothstep(0.0, 0.14, bord) * (1.0 - 0.42 * fondVu);
   // Embouchure : vMer vaut 0 à douze mètres de la grève et 1 sur la ligne d'eau.
   // Attribut de sommet (pas uSea) : le programme partagé des autres fleuves laisse l'uniforme à -1.
   // Même profondeur que le large (#2f86a0 × 0,58 0,76 0,92). Le chenal, même matière, est cette mer.
@@ -19964,6 +19970,7 @@ const fond=mode==='riviere'?'diffuseColor.rgb * vec3(1.18, 1.12, 1.28)'
 const teinte=mode==='riviere'?EAU_RIV:mode==='mer'?EAU_MER:mode==='riziere'?EAU_RIZ:EAU_CUVE;
 if(mode==='riviere'){
 sh.uniforms.uLar={value:m.userData.lar||8};
+sh.uniforms.uCrique={value:m.userData.seaY?0:1};
 sh.uniforms.uSea={value:m.userData.seaY||-1};
 sh.uniforms.uM={value:M};
 }else if(mode==='mer'){
@@ -19982,12 +19989,12 @@ sh.vertexShader=(mode==='riviere'?'attribute float aBord;\nattribute float aMer;
 +' transformed.y += ((0.5 + 0.5 * sin(vW.x * 0.66 + vW.y * 0.48 + uT * 0.55)) * 0.028'
 +' + (0.5 + 0.5 * sin(vW.x * 0.39 - vW.y * 0.57 + uT * 0.33)) * 0.016) * '+houle+';');
 sh.fragmentShader='varying vec2 vW;\nvarying vec2 vL;\nvarying float vBord;\nvarying float vMer;\nuniform float uT;\nuniform vec3 uCielEau, uSolEau;\nuniform vec2 uPiles[8];\n'
-+(mode==='riviere'?'uniform float uLar;\nuniform float uSea;\nuniform float uM;\n':'')
++(mode==='riviere'?'uniform float uLar, uCrique;\nuniform float uSea;\nuniform float uM;\n':'')
 +(mode==='mer'?'uniform float uM;\nuniform float uCx;\nuniform float uHw;\n':'')
 +sh.fragmentShader.replace('#include <map_fragment>','').replace('#include <color_fragment>','#include <color_fragment>\n'+EAU_CORPS.replaceAll('SHORE',shore).replaceAll('FOND',fond).replaceAll('TEINTE',teinte));
 m.userData.sh=sh;
 };
-m.customProgramCacheKey=()=>'eau-ciel-'+mode+(m.userData.seaY?'-greve':'');
+m.customProgramCacheKey=()=>'eau-ciel2-'+mode+(m.userData.seaY?'-greve':'');
 }
 function eauRecueille(sc){
 const pts=EAU_PILES.pts;pts.length=0;
