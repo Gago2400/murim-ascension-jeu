@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="8dba839f9717">
+<meta name="murim-build" content="a1091d9b6938">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2520,7 +2520,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="8dba839f9717" aria-label="Identifiant de version">Version générée : 8dba839f9717</div>
+      <div class="meta" id="t-build" data-build="a1091d9b6938" aria-label="Identifiant de version">Version générée : a1091d9b6938</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -3738,6 +3738,8 @@ su:['noble',{female:true,hat:null,robe:'#f4f0e6',robe2:'#c8c0b0',sash:'#8a8680'}
 rival:['secte_alliance',{female:false,hat:null,weapon:'spear',beard:null,hair:'#16110e'}],
 bao:['erudit',{female:false,hair:'#d8d2c6',beard:'#d8d2c6'}],
 xiaobo:['paysan',{female:false,hat:null,beard:null,taille:0.68}],
+gamine:['paysan',{female:true,hat:null,taille:0.7,robe:'#c8694a',robe2:'#f0dcc0',sash:'#5a8a6a',hair:'#1a1412'}],
+valet:['bandit',{female:false,hat:null,beard:null}],
 };
 const NOM_FEMININ= /\b(Dame|Mère|Maîtresse|Aînée|Patronne|Meunière|Villageoise|Veuve|Vieille|Tante|Sœur|Demoiselle|fille|cueilleuse|passeuse|gardienne|cultivatrice|chasseuse|marchande|tisserande|herboriste)\b/i;
 function femmeDuNom(nom){
@@ -10575,6 +10577,19 @@ if(d<bd){bd=d;best=p;}
 if(!best)return null;
 return{x:best.ox!=null?best.ox:best.x,y:best.oy!=null?best.oy:best.y,label:but.label};
 }
+function autoEntreeBourg(but){
+const b=G.scene&&G.scene.bourg,R=b&&b.rect;
+if(!R||!b.portes||!b.portes.length||!(but.x>R.x0&&but.x<R.x1&&but.y>R.y0&&but.y<R.y1))return null;
+let p=null,bd=Infinity;
+for(const q of b.portes){const x=q.ox!=null?q.ox:q.x,y=q.oy!=null?q.oy:q.y,d=dist(P.x,P.y,x,y)+dist(x,y,but.x,but.y);if(d<bd){bd=d;p={q,x,y};} }
+const traverse=(x,y)=>{for(let i=1;i<32;i++){const u=i / 32,px=P.x+(x-P.x)*u,py=P.y+(y-P.y)*u;if(px>R.x0-12&&px<R.x1+12&&py>R.y0-12&&py<R.y1+12)return true;}return false;};
+if(dist(P.x,P.y,p.x,p.y)<2.6*M)AUTO_NAV.entree={x:p.q.x,y:p.q.y,sc:G.scene,t:G.t||0};
+if(dist(P.x,P.y,p.x,p.y)<2.6*M)return{x:p.q.x+(p.q.x-p.x)*2,y:p.q.y+(p.q.y-p.y)*2,label:but.label};
+if(!traverse(p.x,p.y))return{x:p.x,y:p.y,label:but.label};
+const e=3*M;let c=null;bd=Infinity;
+for(const x of[R.x0-e,R.x1+e])for(const y of[R.y0-e,R.y1+e]){if(dist(P.x,P.y,x,y)<1.6*M||traverse(x,y))continue;const d=dist(P.x,P.y,x,y)+dist(x,y,p.x,p.y);if(d<bd){bd=d;c={x,y,label:but.label};} }
+return c||{x:p.x,y:p.y,label:but.label};
+}
 function autoRouteVers(tx,ty){
 const sc=G.scene;
 if(!sc||!sc.paths||!sc.paths.length)return null;
@@ -10595,6 +10610,26 @@ const pas=i1>i0?1:-1,n=pts[i0+pas];
 const k=(dist(P.x,P.y,pts[i0].x,pts[i0].y)<3*M||dist(P.x,P.y,n.x,n.y)<dist(pts[i0].x,pts[i0].y,n.x,n.y))?i0+pas:i0;
 return{x:pts[k].x,y:pts[k].y};
 }
+function autoCorrespondance(vers,evite){
+let best=null,bl=Infinity;
+for(const r of G.scene.paths){
+if(!r||r===vers||r.length<2)continue;
+let k=-1;for(let i=0;i<r.length&&k<0;i++)if(vers.some((q)=>dist2(q.x,q.y,r[i].x,r[i].y)<(2*M)**2))k=i;
+if(k<0)continue;
+let seg=0,d=Infinity;
+for(let i=0;i+1<r.length;i++){
+const vx=r[i+1].x-r[i].x,vy=r[i+1].y-r[i].y,L2=vx*vx+vy*vy,u=L2>0?Math.max(0,Math.min(1,((P.x-r[i].x)*vx+(P.y-r[i].y)*vy) / L2)):0;
+const e=dist2(r[i].x+vx*u,r[i].y+vy*u,P.x,P.y);if(e<d){d=e;seg=i;}
+}
+if(d>(8*M)**2)continue;
+const dir=k>seg?1:-1;let i=dir>0?seg+1:seg,long=0;
+while(i!==k&&dist(r[i].x,r[i].y,P.x,P.y)<2.6*M)i+=dir;
+for(let j=i;j!==k;j+=dir)long+=dist(r[j].x,r[j].y,r[j+dir].x,r[j+dir].y);
+long+=dist(P.x,P.y,r[i].x,r[i].y);
+if(long<bl&&!evite(r[i])){bl=long;best=r[i];}
+}
+return best;
+}
 function autoPointChemin(tx,ty){
 const sc=G.scene;
 if(!sc||!sc.paths||!sc.paths.length)return null;
@@ -10613,18 +10648,20 @@ const scv=near+dEnd*0.45;
 if(scv<best){best=scv;path=pts;}
 }
 if(!path)return null;
-let i0=0,d0=Infinity;
-for(let i=0;i<path.length;i++){
-const d=dist2(path[i].x,path[i].y,P.x,P.y);
-if(d<d0){d0=d;i0=i;}
+let i0=0,d0=Infinity,pied=path[0];
+for(let i=0;i+1<path.length;i++){
+const A=path[i],B=path[i+1],vx=B.x-A.x,vy=B.y-A.y,L2=vx*vx+vy*vy;
+const u=L2>0?Math.max(0,Math.min(1,((P.x-A.x)*vx+(P.y-A.y)*vy) / L2)):0;
+const q={x:A.x+vx*u,y:A.y+vy*u},d=dist2(q.x,q.y,P.x,P.y);
+if(d<d0){d0=d;i0=i;pied=q;}
 }
 const evite=(q)=>typeof autoZoneEvite==='function'&&autoZoneEvite(q.x,q.y,true);
-if(d0>(8*M)**2&&path[i0]&&!evite(path[i0]))return path[i0];
+if(d0>(8*M)**2&&!evite(pied))return autoCorrespondance(path,evite)||pied;
 const dStart=dist2(path[0].x,path[0].y,tx,ty);
 const dEnd=dist2(path[path.length-1].x,path[path.length-1].y,tx,ty);
 const dir=dEnd<=dStart?1:-1;
-for(let k=1;k<path.length;k++){
-const i=i0+dir*k;
+for(let k=0;k<path.length;k++){
+const i=dir>0?i0+1+k:i0-k;
 if(i<0||i>=path.length)break;
 const q=path[i];
 if(dist(q.x,q.y,P.x,P.y)<2.6*M)continue;
@@ -10761,7 +10798,14 @@ return{x:portail.x,y:portail.y,label:portail.name||g.label};
 if(portail&&((AUTO_NAV.tGel||0)>1.6||(AUTO_NAV.tVoy||0)>4)){
 return{x:portail.x,y:portail.y,label:portail.name||g.label};
 }
+const en=AUTO_NAV.entree;
+if(lieu&&R&&inside&&en&&en.sc===G.scene&&(G.t||0)-en.t<40){
+const lat=en.x<=R.x0+60||en.x>=R.x1-60,reste=lat?Math.abs(P.x-g.x):Math.abs(P.y-g.y),biais=lat?Math.abs(P.y-g.y):Math.abs(P.x-g.x);
+if(reste>biais+M)return lat?{x:P.x+Math.sign(g.x-P.x)*4*M,y:en.y,label:g.label}:{x:en.x,y:P.y+Math.sign(g.y-P.y)*4*M,label:g.label};
+AUTO_NAV.entree=null;
+}
 if(lieu&&R&&inside&&g.x>R.x0&&g.x<R.x1&&g.y>R.y0&&g.y<R.y1)return g;
+if(lieu&&R&&!inside){const entree=autoEntreeBourg(g);if(entree)return entree;}
 const porte=autoPorteBourg(g);
 if(porte&&lieu){
 if((AUTO_NAV.tLieu||0)>5&&!AUTO_NAV.sortiBourg){
@@ -11013,6 +11057,7 @@ for(const e of ennemis){
 if(!e||e.dead)continue;
 if(!e.ch1&&G.scene&&G.scene.safe&&dist2(e.x,e.y,G.scene.safe.x,G.scene.safe.y)<(G.scene.safe.r+60)**2)continue;
 if(!autoJoignable(e))continue;
+if(e.champion&&!e.aggro&&e.atk*6>P.st.hp)continue;
 const d=dist(e.x,e.y,P.x,P.y);
 let sc=d*(e.lvl>S.level+3?4:1)*(e.aggro?0.5:1);
 if(d<melee+(e.r||0))sc*=0.35;
@@ -44175,6 +44220,108 @@ const updateAvantCh1=update;
 update=function(dt){
 updateAvantCh1(dt);
 CH1_ETAT.t-=dt;if(CH1_ETAT.t<=0){CH1_ETAT.t=0.25;ch1Tick();}
+};
+const JALONS_RIVAL=[
+{id:'gris',niv:2,foes:2,mul:0.9,scene:'q_jalon_gris',fin:'q_jalon_gris_fin',nom:'Homme en gris',recit:'gris',
+short:'Aller voir au {hameau}',label:'{hameau}',txt:'On crie au {hameau} : va voir',lore:'Des hommes en gris interrogent les paysans. Ils cherchent un enfant.'},
+{id:'route',niv:4,foes:3,mul:0.7,scene:'q_jalon_route',fin:'q_jalon_route_fin',nom:'Homme de {rival}',
+short:'Forcer le barrage de {rival}',label:'Route barrée',txt:'Les hommes de {rival} barrent la route du village',lore:'{rival} fait savoir à tous que le sans-talent n\'entrera plus au village.'},
+];
+const JALON_RIVAL={t:0,sc:null,id:null,foes:[]};
+function jalonHameau(sc){return(sc&&sc.hamlets||[]).find((h)=>!h.x10&&h.name!=='Moulin de la Rivière')||null;}
+function jalonNomHameau(){return{longwan:'Village des Pêcheurs',meishan:'Hameau du Thé'}[S&&S.start]||'Hameau des Saules';}
+function jalonTexte(t){return storyFill(String(t).replace(/\{hameau\}/g,jalonNomHameau()));}
+function jalonCourant(){
+if(!S||!S.story||!S.story.seen||currentQuest()!==MAIN_QUESTS[4]||S.level>=CH1.rivalNiv)return null;
+const J=JALONS_RIVAL.find((j)=>!S.story.seen['jalon:'+j.id]);
+return J&&S.level>=J.niv?J:null;
+}
+function jalonLieu(J,sc){
+const h=jalonHameau(sc);if(!J||!h||!sc.safe)return null;
+const L={x:h.x,y:h.y+40};
+if(J.id==='route'){
+const p=(sc.bourg&&sc.bourg.portes||[]).map((q)=>({x:q.ox!=null?q.ox:q.x,y:q.oy!=null?q.oy:q.y})).sort((u,v)=>dist2(u.x,u.y,h.x,h.y)-dist2(v.x,v.y,h.x,h.y))[0]||sc.safe;
+const d=dist(p.x,p.y,h.x,h.y)||1,k=Math.min(0.6,9*M / d);L.x=p.x+(h.x-p.x)*k;L.y=p.y+(h.y-p.y)*k;
+}
+if(typeof departLibre==='function')departLibre(sc,L);
+return L;
+}
+function jalonVide(){for(const e of JALON_RIVAL.foes){e.dead=true;e.hp=0;e.deathT=1;}JALON_RIVAL.foes=[];JALON_RIVAL.id=null;}
+Object.assign(STORY_CAST,{
+gamine:{name:'Xiao Lan',title:'enfant du hameau',glyph:'兰',color:'#e8b8a0'},
+valet:{name:'Homme de main',title:'au service de {rival}',glyph:'棍',color:'#b88a5a'},
+});
+Object.assign(STORY_SCENES,{
+q_jalon_gris:{lines:[
+{who:'narr',txt:'Personne ne parle plus. Au milieu du hameau, deux hommes en gris encerclent une fillette.'},
+{who:'gamine',txt:'« Je vous l\'ai dit ! Je connais personne sans méridiens ! » Elle te voit. Elle te reconnaît. Elle baisse vite les yeux.'},
+{who:'toi',txt:'Elle vient de mentir pour toi.'},
+]},
+q_jalon_gris_fin:{lines:[
+{who:'gamine',txt:'« Ils demandent dans toutes les maisons. Un enfant né sans méridiens, la nuit où le Pavillon a brûlé. » Elle ramasse son panier. « C\'est toi, hein ? »'},
+{who:'gamine',txt:'« Je dirai rien. Mais {rival}, lui, il parle fort. Et il a bu avec eux, hier. »'},
+]},
+q_jalon_route:{lines:[
+{who:'narr',txt:'Trois hommes barrent la route, à la porte du village. Ils se redressent en te voyant.'},
+{who:'valet',txt:'« {rival} dit que tu n\'entres plus. La pierre est restée grise, non ? Un caillou n\'a rien à faire au village. »'},
+{who:'toi',txt:'La pierre grise. Ils étaient tous là, ce jour-là. Ils ont tous ri.'},
+]},
+q_jalon_route_fin:{lines:[
+{who:'valet',txt:'« Arrête, arrête ! » Il lâche son bâton. « C\'est {rival} qui paie ! Il a peur que tu reviennes sur la place devant tout le monde. »'},
+{who:'toi',key:'jalon:message',txt:'L\'homme attend, à genoux dans la poussière. Quel message rapportera-t-il ?',choice:[
+{k:'place',txt:'« Dis-lui que je viendrai. Sur la place, en plein jour. »',hint:'Voie orthodoxe · un défi loyal',voie:3,lines:[
+{who:'valet',txt:'« Sur la place… » Il hoche la tête, presque avec respect. « Je lui dirai mot pour mot. »'}]},
+{k:'silence',txt:'Ne rien dire. Passer entre eux et reprendre la route.',hint:'Voie libre · le silence',voie:0,lines:[
+{who:'narr',txt:'Personne ne t\'arrête. Dans ton dos, personne ne rit.'}]},
+{k:'baton',txt:'Briser le bâton devant lui. « La prochaine fois, ce sera son bras. »',hint:'Voie démoniaque · la menace',voie:-3,lines:[
+{who:'valet',txt:'Il regarde les deux morceaux, puis toi. Il part en courant, sans se retourner.'}]},
+]},
+]},
+});
+(()=>{
+const q=MAIN_QUESTS[4],base={txt:q.txt,short:q.short,lore:q.lore};
+for(const k of['txt','short','lore'])Object.defineProperty(q,k,{configurable:true,enumerable:true,get(){const J=S&&S.quest===4?jalonCourant():null;return J?jalonTexte(J[k]):base[k];} });
+})();
+const questMapGoalAvantJalons=questMapGoal;
+questMapGoal=function(sc){
+const J=sc&&S&&sc.type==='region'&&sc.id===S.start?jalonCourant():null,L=J&&jalonLieu(J,sc);
+return L?{x:L.x,y:L.y,label:jalonTexte(J.label)}:questMapGoalAvantJalons(sc);
+};
+const autoLieuQueteAvantJalons=autoLieuQuete;
+autoLieuQuete=function(){
+const sc=G.scene,J=sc&&S&&sc.type==='region'&&sc.id===S.start?jalonCourant():null;
+if(!J)return autoLieuQueteAvantJalons();
+if(JALON_RIVAL.sc===sc&&JALON_RIVAL.foes.some((e)=>!e.dead))return null;
+const L=jalonLieu(J,sc);return L?{x:L.x,y:L.y,label:jalonTexte(J.label)}:null;
+};
+function jalonTick(){
+const sc=G.scene;
+if(!S||!S.story||!sc||sc.type!=='region'||sc.id!==S.start||STORY.cur)return;
+if(JALON_RIVAL.sc!==sc){JALON_RIVAL.sc=sc;JALON_RIVAL.foes=[];JALON_RIVAL.id=null;}
+if(JALON_RIVAL.id){
+const J=JALONS_RIVAL.find((j)=>j.id===JALON_RIVAL.id);
+const reste=JALON_RIVAL.foes.filter((e)=>!e.dead&&G.enemies.includes(e));
+if(P.dead||(reste.length&&dist2(P.x,P.y,reste[0].x,reste[0].y)>(45*M)**2)){jalonVide();return;}
+JALON_RIVAL.foes=reste;if(reste.length)return;
+JALON_RIVAL.id=null;S.story.seen['jalon:'+J.id]=true;
+gainExp(Math.round(J.foes*50*expMult()));
+if(storyAuto())playScene(J.fin);
+return;
+}
+if(P.dead)return;
+const J=jalonCourant(),L=J&&jalonLieu(J,sc);
+if(!L||dist2(P.x,P.y,L.x,L.y)>(12*M)**2)return;
+if(storyAuto())playScene(J.scene);
+JALON_RIVAL.id=J.id;
+for(let i=0;i<J.foes;i++){
+const e=makeEnemy(ch1Rival().base,Math.max(1,S.level),L.x+(i-(J.foes-1) / 2)*2.2*M,L.y-2*M,{aggro:true});
+e.name=jalonTexte(J.nom);e.aggro=true;e.ch1='jalon';if(J.recit)e.recit=J.recit;e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*J.mul));G.enemies.push(e);JALON_RIVAL.foes.push(e);
+}
+}
+const updateAvantJalons=update;
+update=function(dt){
+updateAvantJalons(dt);
+JALON_RIVAL.t-=dt;if(JALON_RIVAL.t<=0){JALON_RIVAL.t=0.25;jalonTick();}
 };
 const OUV={phase:'',t:0,foes:[],chef:null,serie:0,frappes:0,vague:0,bouton:null,fin:null};
 const OUV_CFG={duel:{min:9,max:24,plancher:0.28,rivalPlancher:0.4,presse:13},eclat:{duree:15,rayon:6,total:9,plancher:0.5} };
