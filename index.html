@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="349f30f05022">
+<meta name="murim-build" content="8dba839f9717">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2520,7 +2520,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="349f30f05022" aria-label="Identifiant de version">Version générée : 349f30f05022</div>
+      <div class="meta" id="t-build" data-build="8dba839f9717" aria-label="Identifiant de version">Version générée : 8dba839f9717</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -53295,6 +53295,14 @@ return;
 if(m.op==='loin'){if(typeof toast==='function')toast('Trop loin pour un échange.','info');return;}
 if(m.op==='bloque'){if(typeof toast==='function')toast('Un blocage empêche l\'échange.','warn');return;}
 if(m.op==='occupe'){if(typeof toast==='function')toast('Ce cultivateur n\'est pas libre.','info');return;}
+if(m.op==='refus'&&(m.why==='registre'||m.why==='deja')){
+const max=Math.max(0,Math.floor(+m.max||0)),change=m.why==='registre'?ECHANGE.or>max:ECHANGE.ids.length>0;
+if(m.why==='registre')ECHANGE.or=Math.min(ECHANGE.or,max);else ECHANGE.ids=[];
+if(typeof toast==='function')toast(m.why==='registre'?'Tu peux céder '+max.toLocaleString('fr-FR')+' or pour l\'instant. Ce montant grandit en jouant en ligne.':'Un de ces objets a déjà été cédé.','warn');
+if(change)echangeEnvoie();
+echangeDessine();
+return;
+}
 if(m.op==='refus'){
 if(typeof toast==='function')toast(m.why==='lie'?'Un objet lié ne s\'échange pas.':'Offre refusée.','warn');
 return;
@@ -54199,7 +54207,7 @@ venteDessine();
 return;
 }
 if(m.op==='refus'){
-const pourquoi={prix:'Prix invalide.',objet:'Cet objet ne peut pas être vendu.',lie:'Un objet lié ne se vend pas.',plein:'Dix offres au plus.',deja:'Cet objet est déjà en vente.',vendu:'Cette offre n\'est plus là.',expire:'L\'offre a expiré.',soi:'Tu ne peux pas acheter ta propre offre.',bloque:'Un blocage empêche l\'achat.',clef:'Rejoins d\'abord le monde.'};
+const pourquoi={registre:'Tu peux dépenser '+Math.max(0,Math.floor(+m.max||0)).toLocaleString('fr-FR')+' or auprès des autres pour l\'instant. Ce montant grandit en jouant en ligne.',parti:'Cet objet a déjà été cédé.',prix:'Prix invalide.',objet:'Cet objet ne peut pas être vendu.',lie:'Un objet lié ne se vend pas.',plein:'Dix offres au plus.',deja:'Cet objet est déjà en vente.',vendu:'Cette offre n\'est plus là.',expire:'L\'offre a expiré.',soi:'Tu ne peux pas acheter ta propre offre.',bloque:'Un blocage empêche l\'achat.',clef:'Rejoins d\'abord le monde.'};
 if(typeof toast==='function')toast(pourquoi[m.why]||'Refusé.','warn');
 }
 }
