@@ -2504,7 +2504,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="a1091d9b6938" aria-label="Identifiant de version">Version générée : a1091d9b6938</div>
+      <div class="meta" id="t-build" data-build="ad06d541ecb3" aria-label="Identifiant de version">Version générée : ad06d541ecb3</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -26206,6 +26206,34 @@ root.position.y-=0.8*(1-Math.cos(pli));
 const og=m&&osGeste(m);
 if(og)plierBuste(og,m,c*0.3,-c*0.18);
 }
+function poseGenoux(root,m,k){
+const pieds=m&&piedsHumain(m);if(!pieds)return;
+const e=k*k*(3-2*k),ry=root.rotation.y,sol=root.position.y,a=Math.sin(Math.min(1,e*1.25)*Math.PI)*0.7+0.16*e,b=1.5*e;
+PR_F.set(Math.cos(ry),0,-Math.sin(ry));let bas=Infinity;
+for(const p of pieds){
+viserOs(p.haut,p.genou,PR_T.set(0,-Math.cos(a),0).addScaledVector(PR_F,Math.sin(a)).normalize());
+viserOs(p.genou,p.pied,PR_T.set(0,-Math.cos(b),0).addScaledVector(PR_F,-Math.sin(b)).normalize());
+p.genou.getWorldPosition(PR_A);bas=Math.min(bas,PR_A.y-0.09);p.pied.getWorldPosition(PR_A);bas=Math.min(bas,PR_A.y-0.12+0.03*e);
+}
+if(bas<1e8)root.position.y+=sol-bas;
+const og=osGeste(m);if(og)plierBuste(og,m,e*0.34,-e*0.12);
+root.updateMatrixWorld(true);
+}
+const LOTUS={a:null,b:null,c:null};
+function poseLotus(root,m,k){
+const pieds=m&&piedsHumain(m);if(!pieds||pieds.length<2)return;
+if(!LOTUS.a)for(const n of['a','b','c'])LOTUS[n]=new T.Vector3();
+const e=k*k*(3-2*k),ry=root.rotation.y,sol=root.position.y,{a:cote,b:vise,c:actuel}=LOTUS;let bas=Infinity;
+PR_F.set(Math.cos(ry),0,-Math.sin(ry));
+pieds.forEach((p,i)=>{
+p.haut.getWorldPosition(cote);pieds[1-i].haut.getWorldPosition(PR_A);cote.sub(PR_A).setY(0).normalize();
+p.haut.getWorldPosition(PR_A);p.genou.getWorldPosition(actuel);actuel.sub(PR_A).normalize();vise.set(0,-0.12,0).addScaledVector(PR_F,0.72).addScaledVector(cote,0.68).normalize();viserOs(p.haut,p.genou,actuel.lerp(vise,e).normalize());
+p.genou.getWorldPosition(PR_A);p.pied.getWorldPosition(actuel);actuel.sub(PR_A).normalize();vise.set(0,i?0.02:-0.05,0).addScaledVector(PR_F,i?-0.12:-0.3).addScaledVector(cote,-0.95).normalize();viserOs(p.genou,p.pied,actuel.lerp(vise,e).normalize());
+p.genou.getWorldPosition(PR_A);bas=Math.min(bas,PR_A.y-0.09);p.pied.getWorldPosition(PR_A);bas=Math.min(bas,PR_A.y-0.12+0.04*e);p.haut.getWorldPosition(PR_A);bas=Math.min(bas,PR_A.y-0.16);
+});
+if(bas<1e8)root.position.y+=sol-bas;
+root.updateMatrixWorld(true);
+}
 function receptionEsquive(){
 const d=P.dodge;if(!d||d.fin==null||d.t>0)return 0;
 const u=(G.t-d.fin) / 0.17;
@@ -26508,8 +26536,14 @@ for(let i=0;i<n;i++){const q=os[i].quaternion,j=i*4;r.vu[j]=q.x;r.vu[j+1]=q.y;r.
 if(r.bas){r.pv.copy(r.bas.position);if(!r.fin){r.pb.copy(r.pv);r.pf.copy(r.pv);} }
 r.pret=true;
 }
+const HORLOGE={plus:0,vu:0};
+function tempsHeros(){
+const n=performance.now() / 1000,dt=Math.min(0.1,Math.max(0,n-(HORLOGE.vu||n)));HORLOGE.vu=n;
+if(G.paused&&typeof STORY!=='undefined'&&STORY.cur)HORLOGE.plus+=dt;
+return G.t+HORLOGE.plus;
+}
 function updatePlayer3D(){
-const v=ensurePlayer();const t=G.t;
+const v=ensurePlayer();const t=tempsHeros();
 eclairHeros(v);
 armesReposer(v.root);
 const selle=updateMount3D();
@@ -26605,6 +26639,8 @@ if(!selle&&!emo&&!roll){
 const repos=!P.moving&&!P.med&&!P.cast&&P.atk.ph!=='swing'&&!ge;
 raccordPose(v,repos?'repos':sw?'coup':ge?'geste':'clip',repos?0.24:sw?0:ge?0.06:0.14,tourDt);
 }
+v._genou=clamp((v._genou||0)+(PLAN.on&&PLAN.genou&&!selle?tourDt*2.2:-tourDt*3),0,1);if(v._genou>0.001)poseGenoux(v.root,v.m,v._genou);
+v._lotus=clamp((v._lotus||0)+((P.med||emo==='medite')&&!selle?tourDt*2.4:-tourDt*4),0,1);if(v._lotus>0.001)poseLotus(v.root,v.m,v._lotus);
 if(recep)retombeeEsquive(v.root,v.m,recep);
 if(!selle&&!roll)semelleHero(v);
 if(!roll&&!hit&&!sw&&!selle&&cle==='idle')v._souffle=souffleIdle(v.m,t,0.16);
@@ -28860,7 +28896,7 @@ function prologueJoue(){
 const st=typeof STORY!=='undefined'&&STORY.cur&&STORY.cur.id==='prologue'?STORY:null,ligne=st&&st.art==='aube'?storyLine():null,art=ligne&&ligne.who==='masque'?'fendu':st&&st.art;
 if(!st||!curScene||curScene.type!=='region'||!PROLO_PLANS[art]||!MDL.lib.joueur){prologueFin();return false;}
 const t=performance.now() / 1000,hx=W(P.x),hz=W(P.y);
-if(!PROLO.on){PROLO.on=true;PROLO.art='';}
+if(!PROLO.on){PROLO.on=true;PROLO.art='';planGensFin();PLAN.on=PLAN.genou=false;PLAN.cle=null;}
 if(!PROLO.gens||PROLO.gens.monde!==world){prologueSortie();PROLO.caches.clear();PROLO.gens=prologueGens();}
 if(PROLO.art!==art){PROLO.art=art;PROLO.t0=t;}
 const G2=PROLO.gens,u=t-PROLO.t0,pl=PROLO_PLANS[art],q=1-Math.exp(-u*0.35),por=VW<VH,fixe=typeof reducePref==='function'&&reducePref();
@@ -28989,12 +29025,12 @@ return(R3.statics||[]).some((o)=>o.n===n&&o.md)&&Math.hypot(n.x-P.x,n.y-P.y)<9*M
 }
 function planChoisir(L){
 PLAN.gardien=L.victoire?P:L.gardien&&G.boss?G.boss:null;PLAN.victoire=!!L.victoire;PLAN.carton=!!L.carton;if(PLAN.gardien){
-const b=PLAN.gardien,x=W(b.x),z=W(b.y),f=L.victoire?P.face:Math.atan2(P.y-b.y,P.x-b.x),rec=L.victoire?6:9;planGensFin();Object.assign(PLAN,{n:null,cap:null,vu:false,parle:false,moi:false,aube:false,objet:null,fov:VW<VH?50:36});
+const b=PLAN.gardien,x=W(b.x),z=W(b.y),f=L.victoire?P.face:Math.atan2(P.y-b.y,P.x-b.x),rec=L.victoire?6:9;planGensFin();Object.assign(PLAN,{n:null,cap:null,vu:false,parle:false,moi:false,genou:false,aube:false,objet:null,fov:VW<VH?50:36});
 PLAN.v=[x,hSol(b.x,b.y),z];PLAN.a=f+0.45;for(const a of[0.45,-0.45,0.9,-0.9,0.1,1.5,-1.5])if(planLibre(x+Math.cos(f+a)*rec,z+Math.sin(f+a)*rec,x,z)){PLAN.a=f+a;break;}
 PLAN.c=[x+Math.cos(PLAN.a)*9,1,z+Math.sin(PLAN.a)*9];return true;
 }
 if(L.carton){
-const x=W(P.x),z=W(P.y),por=VW<VH;planGensFin();Object.assign(PLAN,{n:null,cap:null,vu:false,parle:false,moi:false,aube:false,objet:null,fov:por?46:38});
+const x=W(P.x),z=W(P.y),por=VW<VH;planGensFin();Object.assign(PLAN,{n:null,cap:null,vu:false,parle:false,moi:false,genou:false,aube:false,objet:null,fov:por?46:38});
 PLAN.v=[x,hSol(P.x,P.y)+(por?3.2:4.6),z-6];PLAN.c=[x+5,hSol(P.x,P.y)+12,z+21];return true;
 }
 const hx=W(P.x),hz=W(P.y),ls=L.pnj?[]:STORY.cur.sc.lines;let n=L.pnj?planPnj(L,L.pnj):null;
@@ -29002,9 +29038,10 @@ for(let j=0;j<ls.length&&!n;j++)for(const i of[STORY.i-j,STORY.i+j])if(!n&&ls[i]
 const parle=!!n&&L.who!=='toi'&&L.who!=='narr'&&planPnj(L,L.pnj)===n,moi=L.who==='toi',nx=n?W(n.x):0,nz=n?W(n.y):0;
 let ux=Math.cos(P.face),uz=Math.sin(P.face),d=0;
 if(n){d=Math.hypot(nx-hx,nz-hz);if(d>0.3){ux=(nx-hx) / d;uz=(nz-hz) / d;} }
-PLAN.n=n;PLAN.cap=n?Math.atan2(uz,ux):null;PLAN.vu=parle||moi;PLAN.parle=parle;PLAN.moi=moi;PLAN.lettres=String(L.txt||L.t||L.text||'').length;PLAN.aube=L.art==='aube'&&L.who==='narr';PLAN.objet=L.objet||(L.who==='moxuan'?'lettre':null);
+PLAN.n=n;PLAN.cap=n?Math.atan2(uz,ux):null;PLAN.vu=parle||moi;PLAN.parle=parle;PLAN.moi=moi;PLAN.genou=!!L.genou;PLAN.lettres=String(L.txt||L.t||L.text||'').length;PLAN.aube=L.art==='aube'&&L.who==='narr';PLAN.objet=L.objet||(L.who==='moxuan'?'lettre':null);
 const por=VW<VH,essais=[];
-const[sx,sz,av,co,y,vy,fov]=parle?[nx,nz,-Math.min(d+1.15,3),0.85,1.62,1.42,30]
+const[sx,sz,av,co,y,vy,fov]=parle?(L.genou?[nx,nz,-Math.min(d+1.15,3),0.85,0.8,1.4,34]:[nx,nz,-Math.min(d+1.15,3),0.85,1.62,1.42,30])
+:moi&&L.genou?[hx,hz,2.6,1.05,1.25,0.72,32]
 :moi?[hx,hz,2.6,1.05,1.5,1.4,30]
 :n&&d<4?(por?[(hx+nx) / 2,(hz+nz) / 2,-4.4,1.9,1.45,1.2,33]:[(hx+nx) / 2,(hz+nz) / 2,0.2,Math.max(3.6,d*1.25),1.2,1.25,36])
 :L.art==='aube'?[hx,hz,2.6,1.1,1.05,1.4,32]:[hx,hz,-3.6,1.7,1.15,1.5,38];
@@ -44332,8 +44369,8 @@ ouv_pierre:{title:'La pierre grise',chap:'Chapitre I · L\'enfant sans talent',l
 {who:'rival',txt:'« Encore grise ! Dégaine, {nom}. Que tout le {village} voie la différence entre nous. »'},
 ]},
 ouv_serment:{title:'Le serment',lines:[
-{who:'rival',txt:'« Reste à genoux. C\'est ta place, sans-talent. » Des rires, puis les gens retournent à la fête.'},
-{who:'toi',key:'prologue:serment',txt:'La poussière dans la bouche, tu te fais une promesse.',choice:[
+{who:'rival',genou:1,txt:'« Reste à genoux. C\'est ta place, sans-talent. » Des rires, puis les gens retournent à la fête.'},
+{who:'toi',genou:1,key:'prologue:serment',txt:'La poussière dans la bouche, tu te fais une promesse.',choice:[
 {k:'proteger',txt:'Plus personne ici ne sera mis à genoux',hint:'Voie orthodoxe',voie:3},
 {k:'prendre',txt:'Un jour, c\'est lui qui baissera les yeux',hint:'Voie démoniaque',voie:-3},
 {k:'partir',txt:'Je n\'ai pas besoin de leur pierre',hint:'Voie libre',voie:0},
