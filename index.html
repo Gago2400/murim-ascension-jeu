@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="33587d213a76">
+<meta name="murim-build" content="f4fc8d6235ce">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2520,7 +2520,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="33587d213a76" aria-label="Identifiant de version">Version générée : 33587d213a76</div>
+      <div class="meta" id="t-build" data-build="f4fc8d6235ce" aria-label="Identifiant de version">Version générée : f4fc8d6235ce</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -10328,7 +10328,7 @@ if(auto&&!autoFuiteActive()&&G.scene&&(G.scene.type==='dungeon'||G.scene.type===
 &&typeof autoBossLaisseIci==='function'&&autoBossLaisseIci()
 &&typeof leaveInstance==='function'){
 leaveInstance();
-}else if(auto&&!autoTarget&&!autoFuiteActive()&&G.scene&&G.scene.type==='dungeon'&&!(G.enemies||[]).some((e)=>e&&!e.dead)){
+}else if(auto&&!autoTarget&&!autoFuiteActive()&&G.scene&&G.scene.type==='dungeon'&&!(typeof etapeIci==='function'&&etapeIci(G.scene))&&!(G.enemies||[]).some((e)=>e&&!e.dead)){
 const g=(G.scene.portals||[]).find((p)=>p.type==='gate'&&!p.locked);
 if(g){
 const dg=dist(g.x,g.y,P.x,P.y);
@@ -26980,7 +26980,16 @@ try{v.root.updateMatrixWorld(true);ren.compile(v.root,cam,scn);}catch(err){}fina
 const ACTEURS=new Map(),ENVOL={k:0,t:0,n:0,x:0,y:0,p:makePoints(720)};
 const PORTE_ROC=[['box','#59636f',-2.75,2.4,0,0.8,4.8,0.9],['box','#59636f',2.75,2.4,0,0.8,4.8,0.9],['box','#4c5560',0,4.65,0,6.6,0.75,1.0],['box','#eef3f8',0,5.08,0,6.8,0.14,1.1],['box','#59636f',0,0.09,0.7,5.6,0.18,1.6]]
 .concat([[-4.2,1.5,-0.5,1.7,2.6,1.3],[-5.6,0.8,-0.3,1.5,1.6,1.2],[4.2,1.6,-0.5,1.7,2.9,1.3],[5.7,0.7,-0.2,1.5,1.5,1.2],[0,3.6,-1.5,4.4,2.6,1.2]].map((q)=>['sph','#6b737c', ...q]),[[-4.2,3.55,-0.5,1.15,0.7,0.95],[4.2,3.95,-0.5,1.15,0.7,0.95],[0,5.65,-1.5,3,0.7,0.9]].map((q)=>['sph','#eef3f8', ...q]));
+const recitSiege=(c)=>[['box','#5a2e1c',0,0.42,0,0.8,0.09,0.66],['box','#5a2e1c',0,1,-0.3,0.8,1.15,0.08],['box','#c8a24a',0,1.6,-0.3,0.9,0.09,0.12],['box','#4a2416',-0.34,0.2,0.26,0.08,0.4,0.08],['box','#4a2416',0.34,0.2,0.26,0.08,0.4,0.08],['box','#4a2416',-0.34,0.2,-0.26,0.08,0.4,0.08],['box','#4a2416',0.34,0.2,-0.26,0.08,0.4,0.08],['box',c,0,0.5,0.02,0.66,0.1,0.54],['box',c,0,1.02,-0.25,0.56,0.8,0.04],['box','#f4ecd4',0,0.62,0.2,0.3,0.16,0.02,0,-0.4]];
+const recitBuste=(...b)=>[['box','#6e6a62',0,0.45,0,0.62,0.9,0.52],['box','#8a867c',0,0.94,0,0.74,0.1,0.62],['sph','#a8a498',0,1.2,0,0.36,0.24,0.22],['cyl','#a8a498',0,1.38,0,0.09,0.16,0.09],['sph','#b4b0a4',0,1.62,0,0.19,0.24,0.2],['sph','#8a867c',0,1.86,-0.02,0.08,0.08,0.08],['sph','#4a463e',-0.07,1.67,0.17,0.026,0.02,0.02],['sph','#4a463e',0.07,1.67,0.17,0.026,0.02,0.02], ...b];
+const recitNappe=(c,c2)=>[['box',c,0,0.015,0,44,0.03,29]].concat(Array.from({length:16},(_,i)=>['cyl',c2,((i*13.7)%40)-20,0.032,((i*7.9)%25)-12.5,1.2+(i%4)*0.7,0.012,0.7+(i%3)*0.5]));
 const OBJETS_RECIT={
+nappe_ombre:recitNappe('#2a2050','#4a3a86'),
+nappe_sang:recitNappe('#6a1018','#a01c26'),
+nappe_vide:recitNappe('#241848','#6a3ab8'),
+latte:[-3,-2,-1,0,1,2,3].map((i)=>['box',i%2?'#7a5636':'#8e6844',i*0.52,0.05,(i*37%5)*0.06,0.48,0.09,3.4-Math.abs(i)*0.24]).concat([['box','#4a3020',0,0.02,1,3.7,0.06,0.2],['box','#4a3020',0,0.02,-1,3.7,0.06,0.2]]),
+dos_pierre:[['sph','#6a5450',0,-0.35,0,2,0.46,1.8]].concat([-3,-2,-1,0,1,2,3].map((i)=>['sph','#a08a80',i*0.5,0.1-Math.abs(i)*0.02,0,0.17,0.09,0.26])),
+morceau:[['cyl','#3a3444',0,-0.02,0,2,0.12,1.9],['box','#8a7458',-0.5,0.05,0.2,1.5,0.08,1.9,0,0,0.0],['box','#7a8494',0.75,0.05,-0.2,1,0.08,2.2],['box','#b0583a',0.1,0.06,-1.15,1.4,0.1,0.5],['sph','#4a4456',1.7,0.1,0.9,0.35,0.28,0.3],['sph','#4a4456',-1.7,0.1,-0.7,0.4,0.3,0.3]],
 saule:[['cyl','#7a5636',0,1.05,0,0.07,2.1,0.07,0.04],['cyl','#7a5636',0.2,1.75,0,0.035,0.7,0.035,0,0,-0.6],['cyl','#7a5636',-0.2,1.7,0.05,0.035,0.7,0.035,0,0,0.6],['sph','#4a2e1c',0,0.03,0,0.45,0.07,0.45],['sph','#6f9a3c',0,2.12,0,0.46,0.22,0.44],['sph','#86ae48',0.12,2.26,0.06,0.3,0.16,0.3]].concat(Array.from({length:18},(_,k)=>{const a=k*2.4,r=0.3+((k*5)%7)*0.05,h=0.5+((k*7)%6)*0.11;return['cyl',['#668f36','#7ba342','#93b850'][k%3],Math.cos(a)*r,2.08-h / 2,Math.sin(a)*r,0.022,h,0.022,Math.sin(a)*-0.12,0,Math.cos(a)*0.12];})),
 meridien:[['cyl','#6c7480',0,0.12,0,0.6,0.24,0.6],['cyl','#8a94a4',0,0.75,0,0.3,1.1,0.3],['sph','#a8dcff',0,1.42,0,0.24,0.24,0.24],['cyl','#c8a24a',0,0.34,0,0.36,0.07,0.36],['cyl','#c8a24a',0,1.2,0,0.35,0.07,0.35]],
 pupitre_blanc:[['box','#7a5232',0,0.42,0,0.9,0.06,0.6],['box','#5a3a22',-0.38,0.2,0,0.06,0.4,0.5],['box','#5a3a22',0.38,0.2,0,0.06,0.4,0.5],['box','#fbf6e6',-0.15,0.47,0,0.3,0.04,0.4,0,0,0.06],['box','#fbf6e6',0.15,0.47,0,0.3,0.04,0.4,0,0,-0.06],['cyl','#2a2226',0.38,0.5,-0.18,0.07,0.08,0.07]],
@@ -26995,6 +27004,24 @@ pierre_nom:[['box','#7c8478',0,0.62,0,0.72,1.24,0.2,-0.05],['cyl','#7c8478',0,1.
 marmite:[['cyl','#2c2a2e',0,0.62,0,0.44,0.5,0.44],['sph','#2c2a2e',0,0.42,0,0.44,0.24,0.44],['cyl','#c89a58',0,0.84,0,0.4,0.07,0.4],['sph','#8a5a30',0.12,0.88,0.08,0.07,0.05,0.07],['sph','#8a5a30',-0.14,0.88,-0.05,0.07,0.05,0.07],['cyl','#4a3222',0.5,0.16,0.12,0.06,0.62,0.06,0,0,1.2],['cyl','#4a3222',-0.46,0.16,0.16,0.06,0.62,0.06,0,0,-1.2],['cyl','#4a3222',0,0.16,0.5,0.06,0.62,0.06,1.2],['sph','#ff8a2a',0,0.14,0.2,0.26,0.16,0.18],['sph','#ffd060',0.04,0.12,0.28,0.13,0.1,0.1]],
 estrade:[['box','#7a4e30',0,0.06,0,7.4,0.12,4.6],['box','#a02c28',0,0.13,0,6.6,0.03,3.9],['box','#d8a83a',0,0.128,0,6.9,0.025,4.2],['box','#5a3420',-3.4,1.3,-2.1,0.12,2.5,0.12],['box','#5a3420',3.4,1.3,-2.1,0.12,2.5,0.12],['box','#5a3420',0,2.5,-2.1,7.2,0.12,0.14],['box','#2c4a7a',-2.1,1.75,-2.1,1.6,1.4,0.05],['box','#a02c28',0,1.75,-2.1,1.9,1.4,0.05],['box','#2c4a7a',2.1,1.75,-2.1,1.6,1.4,0.05],['cyl','#e8c050',0,1.78,-2.06,0.42,0.03,0.42,1.57],
 ['box','#6a3e24',1.9,0.5,-1.2,1.1,0.07,0.6],['box','#4a2a18',1.45,0.3,-1.2,0.08,0.36,0.5],['box','#4a2a18',2.35,0.3,-1.2,0.08,0.36,0.5],['sph','#e4ece8',1.7,0.62,-1.2,0.14,0.11,0.14],['cyl','#e4ece8',2.05,0.57,-1.1,0.06,0.07,0.06],['cyl','#e4ece8',2.2,0.57,-1.3,0.06,0.07,0.06]],
+vasque:[['cyl','#6a4a26',0,0.1,0,0.3,0.2,0.3],['cyl','#8a6432',0,0.45,0,0.09,0.6,0.09],['cyl','#a87c3c',0,0.82,0,0.42,0.16,0.42],['cyl','#c8a050',0,0.91,0,0.46,0.05,0.46],['cyl','#2a1c14',0,0.94,0,0.36,0.02,0.36]],
+pierre_creuse:[['cyl','#5e6a66',0,0.14,0,0.62,0.28,0.56],['cyl','#76847e',0,0.3,0,0.5,0.08,0.46],['cyl','#7fd0d8',0,0.345,0,0.36,0.02,0.32],['sph','#4a5450',0.55,0.1,0.3,0.2,0.14,0.2]],
+socle:[['cyl','#4e5058',0,0.12,0,0.7,0.24,0.7],['cyl','#6a6e78',0,0.55,0,0.42,0.7,0.42],['cyl','#868c98',0,0.95,0,0.56,0.12,0.56],['cyl','#c8a24a',0,1.012,0,0.44,0.02,0.44],['cyl','#22242a',0,1.025,0,0.28,0.02,0.28]],
+socle_lampe:[['box','#3e4448',0,0.35,0,0.5,0.7,0.5],['box','#565e62',0,0.73,0,0.62,0.08,0.62],['box','#c8b88a',0,0.4,0.26,0.3,0.14,0.02],['cyl','#8a6a3a',0,0.83,0,0.14,0.12,0.14],['cyl','#e8dcc0',0,1.02,0,0.13,0.28,0.13],['cyl','#6a4a26',0,1.18,0,0.17,0.05,0.17]],
+enclume_haute:[['box','#4a3226',0,0.35,0,0.8,0.7,1.5],['box','#3c4048',0,1.05,0,0.6,0.7,1.8],['box','#565c66',0,1.5,0,0.74,0.22,2.2],['cyl','#565c66',0,1.5,1.25,0.14,0.5,0.14,1.57]],
+chaine:[['box','#4a3226',0,0.3,0,0.9,0.6,0.6],['box','#4e545e',0,0.68,0,1.1,0.18,0.5]].concat([-3,-2,-1,0,1,2,3].map((i)=>['box',i?'#8a8f98':'#c87a4a',i*0.21,0.81+Math.abs(i)*-0.004,0,0.17,0.06,i%2?0.05:0.12])),
+fourneau:[['cyl','#4a3a34',0,0.9,0,1.5,1.8,1.2],['cyl','#5e4a40',0,1.9,0,1.2,0.4,0.95],['cyl','#3a2c28',0,2.7,0,0.5,1.4,0.5],['box','#2a1c18',0,0.75,1.02,1.2,1,0.3],['box','#ff8a2a',0,0.7,1.16,0.9,0.7,0.06],['box','#ffd070',0,0.55,1.2,0.6,0.34,0.04]].concat([-0.3,0,0.3].map((x)=>['box','#1c1614',x,0.7,1.23,0.06,0.74,0.04])),
+poche_sang:[['cyl','#5a1418',0,2.6,0,0.09,1.6,0.09],['sph','#8a1a20',0,1.35,0,0.55,0.75,0.5],['sph','#c8303a',0.08,1.2,0.2,0.38,0.5,0.34],['cyl','#6a1418',0.3,0.45,0.1,0.05,0.9,0.05,0.12],['cyl','#6a1418',-0.28,0.4,0,0.05,0.8,0.05,-0.14],['cyl','#4a0c10',0,0.03,0,0.9,0.05,0.8]],
+faille:[['sph','#12081e',0,1.5,0,0.75,1.5,0.16],['sph','#5a2a9a',0,1.5,-0.04,0.92,1.7,0.1],['sph','#c8a0ff',0,1.5,0.1,0.2,1.1,0.12]].concat([-0.9,-0.5,0.6,1].map((x,k)=>['box','#3a3444',x,0.14,0.2-(k%2)*0.4,0.4,0.3,0.36,0,k])),
+buste_crie:recitBuste(['sph','#1c1814',0,1.52,0.17,0.075,0.085,0.05]),
+buste_parle:recitBuste(['sph','#1c1814',0,1.52,0.18,0.05,0.03,0.03]),
+buste_chuchote:recitBuste(['sph','#3a362e',0,1.53,0.19,0.02,0.012,0.02],['box','#b4b0a4',0.03,1.48,0.22,0.04,0.18,0.04]),
+buste_muet:recitBuste(),
+siege_poete:recitSiege('#4a7ab8'),
+siege_ministre:recitSiege('#5a5a64'),
+siege_douairiere:recitSiege('#8a4aa0'),
+siege_ambassadeur:recitSiege('#2f8a5a'),
+siege_heritier:recitSiege('#d8a830'),
 tableau:[['box','#5a2a22',-2.5,1.7,0,0.2,3.4,0.2],['box','#5a2a22',2.5,1.7,0,0.2,3.4,0.2],['box','#3a1a16',0,3.4,0,5.8,0.2,0.5],['box','#2f5a4a',0,3.56,0,5.4,0.14,0.7],['box','#7a4a30',0,1.95,0,4.7,2.4,0.12],['box','#f2e8cc',0,1.95,0.07,4.4,2.1,0.03]]
 .concat([-1.65,-0.55,0.55,1.65].flatMap((x,k)=>[['box','#a83228',x,1.2,0.1,0.3,0.44,0.03],['box','#2a2226',x,1.62,0.09,0.04,0.36,0.02]]),[-1.1,1.1].flatMap((x)=>[['box','#2a2226',x,1.8,0.09,1.14,0.04,0.02],['box','#2a2226',x,2.06,0.09,0.04,0.5,0.02]]),[['box','#2a2226',0,2.32,0.09,2.24,0.04,0.02],['box','#c8a23a',0,2.62,0.1,0.42,0.5,0.04]]),
 cloche_basse:[['box','#5a3420',-0.95,1.05,0,0.14,2.1,0.14],['box','#5a3420',0.95,1.05,0,0.14,2.1,0.14],['box','#5a3420',0,2.12,0,2.4,0.16,0.2],['cyl','#8a7434',0,1.3,0,0.46,0.8,0.46],['sph','#8a7434',0,1.7,0,0.46,0.26,0.46],['cyl','#b89a4a',0,0.92,0,0.55,0.1,0.55],['cyl','#b89a4a',0,1.42,0,0.485,0.06,0.485],['cyl','#3a2a1a',0,2,0,0.05,0.2,0.05]],
@@ -27064,8 +27091,8 @@ for(const p of L.points)if(dist2(p.x,p.y,P.x,P.y)<(30*M)**2)decal(fxDecalP,MODE.
 for(let i=0;i<n;i++){const s=((t*(st.souffle?1.5:0.6)+i*0.618)%1)*26-13,w=((i*7.3)%20)-10,x=P.x+(ca*s-sa*w)*M,z=P.y+(sa*s+ca*w)*M;for(let k=0;k<3;k++)glows.add(W(x)-ca*k*0.7,hSol(x,z)+0.3+(i%6)*0.5,W(z)-sa*k*0.7,(st.souffle?2.2:1.2)-k*0.5,pc(cE.e.teinte||'#d8a868'),st.souffle?cE.e.voile||0.42:0.3);}
 }
 if(cE&&cE.e.hampe&&ETAPE.etat)etapeLieux(G.scene,cE.e).points.forEach((p,i)=>{if(!ETAPE.etat.vus[i])return;const y=hSol(p.x,p.y),c=pc(cE.e.hampe[i]);for(let k=0;k<12;k++)glows.add(W(p.x),y+0.2+k*0.3,W(p.y),0.26,c,0.8);for(let u=0;u<5;u++)for(let v=0;v<6;v++)glows.add(W(p.x)+0.2+u*0.2,y+3.4-v*0.27+0.1*Math.sin(t*3-u*0.9),W(p.y)+0.08*Math.sin(t*3-u),0.4,c,0.55);});
-if(cE&&cE.e.k==='lumieres')etapeLieux(G.scene,cE.e).points.forEach((p,i)=>{const on=ETAPE.etat&&ETAPE.etat.vus[i],y=hSol(p.x,p.y),k=0.5+0.5*Math.sin(t*5+i*2);glows.add(W(p.x),y+1.3,W(p.y),on?(cE.e.sansFroid?0:3.4+0.3*k):0.9,pc(cE.e.sansFroid?'#eef6e8':'#ffb45a'),on?0.85:0.35+0.2*k);if(on&&!cE.e.sansFroid)decal(fxDecalP,MODE.ringfx,p.x,p.y,y+0.05,7.2,'#ffb45a',0.4,{r:7,w:0.14,time:t});});
-if(cE&&cE.e.k==='enigme')etapeLieux(G.scene,cE.e).points.forEach((p,i)=>{const st=ETAPE.etat,on=!st?0:cE.e.memoire?(st.montre!=null?st.ordre[Math.floor((t-st.montre) / 0.8)]===i&&(t-st.montre)%0.8<0.6:st.touche&&st.touche.i===i&&t-st.touche.t<0.5):st.vus[i],k=0.5+0.5*Math.sin(t*2+i),y=hSol(p.x,p.y),c=pc(cE.e.couleurs[i]);glows.add(W(p.x),y+1.1,W(p.y),on?2.6:1.3+0.2*k,c,on?0.85:0.4);decal(fxDecalP,MODE.ringfx,p.x,p.y,y+0.05,on?1.5:1.1,cE.e.couleurs[i],on?0.9:0.35,{r:on?1.3:0.9,w:0.12,time:t});});
+if(cE&&cE.e.k==='lumieres')etapeLieux(G.scene,cE.e).points.forEach((p,i)=>{const on=ETAPE.etat&&ETAPE.etat.vus[i],y=hSol(p.x,p.y),k=0.5+0.5*Math.sin(t*5+i*2);glows.add(W(p.x),y+1.3,W(p.y),on?(cE.e.sansFroid?0:3.4+0.3*k):0.9,pc(cE.e.sansFroid?'#eef6e8':'#ffb45a'),on?0.85:0.35+0.2*k);if(on&&cE.e.flamme)for(let j=0;j<7;j++){const u=(t*0.9+j*0.143+i)%1;glows.add(W(p.x)+Math.sin(j*2.4+t*3)*0.12,y+0.95+u*0.75,W(p.y)-0.6+Math.cos(j*1.9)*0.1,0.75*(1-u)+0.12,pc(u<0.4?'#ffd070':'#ff7a2a'),0.8*(1-u));}if(on&&!cE.e.sansFroid)decal(fxDecalP,MODE.ringfx,p.x,p.y,y+0.05,7.2,'#ffb45a',0.4,{r:7,w:0.14,time:t});});
+if(cE&&cE.e.k==='enigme')etapeLieux(G.scene,cE.e).points.forEach((p,i)=>{const st=ETAPE.etat,on=!st?0:cE.e.memoire?(st.montre!=null?st.ordre[Math.floor((t-st.montre) / 0.8)]===i&&(t-st.montre)%0.8<0.6:st.touche&&st.touche.i===i&&t-st.touche.t<0.5):st.vus[i],k=0.5+0.5*Math.sin(t*2+i),y=hSol(p.x,p.y),hx=(cE.e.couleurs||[])[i]||'#ffd070',c=pc(hx);glows.add(W(p.x),y+1.1,W(p.y),on?2.6:1.3+0.2*k,c,on?0.85:0.4);decal(fxDecalP,MODE.ringfx,p.x,p.y,y+0.05,on?1.5:1.1,hx,on?0.9:0.35,{r:on?1.3:0.9,w:0.12,time:t});});
 for(const e of G.enemies)if(e.ronde&&!e.dead){const q=(e.ronde.vu||0) / RONDE.sur;decal(teleP,MODE.cone,e.x,e.y,hSol(e.x,e.y)+0.05,RONDE.portee,q>0.05?'#ff4a2a':'#ffd070',0.32+0.4*q,{ang:e.face,half:RONDE.demi,k:1,r:RONDE.portee,time:t});}
 }
 const rueesFx=[];
@@ -32466,7 +32493,7 @@ if(S.level<D.lvl[0]-3){toast('Niveau recommandé : '+D.lvl[0]+'–'+D.lvl[1]+'. 
 if(typeof donjonPortail==='function'&&donjonPortail(p.id))return;
 enterDungeon(p.id,1);
 }else if(p.type==='boss'){enterBoss(p.id,G.scene.region.id);}
-else if(p.type==='gate'){if(p.locked)toast('Élimine tous les ennemis de la salle','warn');else if(typeof donjonSuite==='function'&&donjonSuite())return;else enterDungeon(G.scene.dungeon,G.scene.room+1);}
+else if(p.type==='gate'){if(p.locked)toast(typeof donjonEpreuve==='function'&&donjonEpreuve(G.scene)?'Le passage est fermé : '+G.scene.salle.short.toLowerCase():'Élimine tous les ennemis de la salle','warn');else if(typeof donjonSuite==='function'&&donjonSuite())return;else enterDungeon(G.scene.dungeon,G.scene.room+1);}
 else if(p.type==='exit'){if(typeof donjonSortie==='function')donjonSortie();leaveInstance();}
 }else if(it.kind==='nexus'){openNpc({role:'autel',name:'Nexus Céleste',nexus:true});}
 else if(it.kind==='medfast')startMed('rapide');
@@ -55415,15 +55442,16 @@ const findInteractAvantEtapes=findInteract;
 findInteract=function(){
 const c=etapeIci(G.scene);if(c&&c.e.k==='indices'&&!P.dead&&!P.med&&!interactOccupe()){const b=etapeBut(G.scene);if(b&&dist2(b.x,b.y,P.x,P.y)<(2.8*M)**2)return{kind:'etape',ref:b,c,label:c.e.action||'Examiner'};}
 if(c&&c.e.k==='forge'&&ETAPE.etat&&ETAPE.etat.dit&&!P.dead&&!interactOccupe()){const b=etapeBut(G.scene);if(b&&dist2(b.x,b.y,P.x,P.y)<(4.6*M)**2)return{kind:'etape',ref:b,c,label:c.e.geste||'Frapper'};}
-if(c&&c.e.k==='cadran'&&ETAPE.etat&&ETAPE.etat.rot&&!ETAPE.etat.fini&&!P.dead&&!interactOccupe()){const i=etapeLieux(G.scene,c.e).points.findIndex((p)=>dist2(p.x,p.y,P.x,P.y)<(2.7*M)**2);if(i>=0)return{kind:'etape',ref:{i},c,label:'Tourner le miroir'};}
+if(c&&c.e.k==='cadran'&&ETAPE.etat&&ETAPE.etat.rot&&!ETAPE.etat.fini&&!P.dead&&!interactOccupe()){const i=etapeLieux(G.scene,c.e).points.findIndex((p,k)=>(!S.settings.auto||ETAPE.etat.rot[k]!==0)&&dist2(p.x,p.y,P.x,P.y)<(2.7*M)**2);if(i>=0)return{kind:'etape',ref:{i},c,label:'Tourner le miroir'};}
 if(c&&c.e.k==='lumieres'&&ETAPE.etat&&ETAPE.etat.dit&&!P.dead&&!interactOccupe()){const b=etapeBut(G.scene);if(b&&dist2(b.x,b.y,P.x,P.y)<(2.6*M)**2)return{kind:'etape',ref:b,c,label:c.e.action||'Allumer'};}
-if(c&&c.e.k==='enigme'&&ETAPE.etat&&ETAPE.etat.dit&&!P.dead&&!P.med&&!interactOccupe()){const L=etapeLieux(G.scene,c.e),i=L.points.findIndex((p,k)=>(c.e.memoire?ETAPE.etat.montre==null:!ETAPE.etat.vus[k])&&dist2(p.x,p.y,P.x,P.y)<(2.4*M)**2);if(i>=0)return{kind:'etape',ref:{i},c,label:(c.e.action||'Toucher')+' : '+c.e.noms[i]};}
+if(c&&c.e.k==='enigme'&&ETAPE.etat&&ETAPE.etat.dit&&!P.dead&&!P.med&&!interactOccupe()){const L=etapeLieux(G.scene,c.e),du=S.settings.auto?(etapeOrdre(c.e,ETAPE.etat)||[])[ETAPE.etat.n||0]:null,i=L.points.findIndex((p,k)=>(du==null||du===k)&&(c.e.memoire?ETAPE.etat.montre==null:!ETAPE.etat.vus[k])&&dist2(p.x,p.y,P.x,P.y)<(2.4*M)**2);if(i>=0)return{kind:'etape',ref:{i},c,label:(c.e.action||'Toucher')+' : '+c.e.noms[i]};}
 return findInteractAvantEtapes();
 };
 const doInteractAvantEtapes=doInteract;
 doInteract=function(it){
 if(it&&it.kind==='portal'&&S.settings.auto&&etapeIci(G.scene))return;
 if(it&&it.kind==='portal'&&ETAPE.etat&&ETAPE.etat.chef&&!ETAPE.etat.chef.dead&&dist2(ETAPE.etat.chef.x,ETAPE.etat.chef.y,P.x,P.y)<(30*M)**2){toast(ETAPE.etat.chef.name+' te barre le passage','warn');return;}
+if(it&&it.kind==='etape'&&it.c.e.k==='forge'&&S.settings.auto)return;
 if(it&&it.kind==='etape'){if(!interactOccupe())(it.c.e.k==='forge'?etapeFrapper:it.c.e.k==='cadran'?etapeTourner:it.c.e.k==='enigme'?etapeToucher:it.c.e.k==='lumieres'?etapeAllumer:etapeExaminer)(it.c,it.ref.i);return;}
 return doInteractAvantEtapes(it);
 };
@@ -58651,6 +58679,222 @@ if(sc&&sc.id==='desert')poserEntreePuits(sc);
 return sc;
 };
 }
+const DONJONS_SALLES={},DONJONS_SALLES_AVANT={grotte:5,ruines:8,tour:12,forge:10,sanctuaire:15,abysses_sang:12,palais:20,coeur:25};
+const dsA=(u,v)=>(sc)=>({x:sc.w*u,y:sc.h*v});
+const dsPts=(...L)=>(sc)=>L.map(([u,v])=>({x:sc.w*u,y:sc.h*v}));
+function dsQui(id,u,v,o){return(sc)=>Object.assign({id,recit:id,x:sc.w*u,y:sc.h*v},o||{});}
+function donjonSalles(id,L){DONJONS_SALLES[id]=L.map((s,i)=>s.k?Object.assign({id:'d_'+id+(i+1),label:s.nom},s):s);DUNGEONS[id].rooms=L.length+1;}
+function donjonSalle(id,room){const L=DONJONS_SALLES[id];return(L&&L[room-1])||null;}
+function donjonBetes(room){const el=room%3===0;return clamp(3+Math.floor((room-1) / 2)-(el?1:0),3,7)+(el?2:0);}
+function donjonExpEpreuve(id,premiere){
+const L=DONJONS_SALLES[id];if(!premiere)return 5;let v=0;for(let r=1;r<DONJONS_SALLES_AVANT[id];r++)v+=donjonBetes(r);
+L.forEach((s,i)=>{if(!s.k)v-=donjonBetes(i+1);});return Math.max(5,Math.round(v / Math.max(1,L.filter((s)=>s.k).length)));
+}
+function donjonLibres(sc,s){
+const P=[].concat(s.depart?[s.depart(sc)]:[],s.points?s.points(sc):[],s.lieu?[s.lieu(sc)]:[]),L=P.slice();if(!['vase','bourrasque','silence','escorte'].includes(s.k))return L;
+for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],n=Math.ceil(dist(a.x,a.y,b.x,b.y) / 40);for(let k=1;k<n;k++)L.push({x:a.x+(b.x-a.x)*k / n,y:a.y+(b.y-a.y)*k / n});}return L;
+}
+const genDungeonRoomAvantSalles=genDungeonRoom;
+genDungeonRoom=function(did,room){
+const sc=genDungeonRoomAvantSalles(did,room),s=donjonSalle(did,room);if(!s||sc.isBoss)return sc;
+sc.salle=s;const w0=sc.w,h0=sc.h;sc.w=s.w||w0;sc.h=s.h||h0;sc.spawn={x:150,y:sc.h / 2};
+const kx=sc.w / w0,ky=sc.h / h0;for(const L of[sc.decor,sc.flats])for(const d of L){d.x*=kx;d.y*=ky;}
+for(const p of sc.portals){if(p.type==='gate'){p.x=sc.w-110;p.y=sc.h / 2;}else p.y=sc.h / 2-110;}
+if(s.k){sc.libres=donjonLibres(sc,s);sc.decor=sc.decor.filter((d)=>!d.r||sc.libres.every((p)=>dist(d.x,d.y,p.x,p.y)>d.r+40));}
+buildGrid(sc);return sc;
+};
+function donjonEpreuve(sc){return sc&&sc.type==='dungeon'&&sc.salle&&sc.salle.k&&!sc.epreuveFaite&&!sc.groupe?sc.salle:null;}
+const enterDungeonAvantSalles=enterDungeon;
+enterDungeon=function(did,room=1){
+const s=donjonSalle(did,room),r=enterDungeonAvantSalles(did,room),sc=G.scene;if(!s||!sc||sc.dungeon!==did||sc.isBoss)return r;
+if(s.k&&!sc.groupe){G.enemies=[];ETAPE.t=0;ETAPE.etat=null;}
+sc.premiere=!S.dungeons[did];banner(s.nom,DUNGEONS[did].name+' · '+room+' / '+DUNGEONS[did].rooms);return r;
+};
+const etapeCouranteAvantSalles=etapeCourante;
+etapeCourante=function(){
+const sc=typeof G!=='undefined'&&G.scene,e=S&&S.story&&donjonEpreuve(sc);if(!e)return etapeCouranteAvantSalles();
+if(!sc.epreuve)sc.epreuve={C:{id:'salle',region:sc.region.id,donjon:sc.dungeon,titre:DUNGEONS[sc.dungeon].name,etapes:[e]},e:sc.premiere?e:Object.assign({},e,{scene:null,fin:null,comp:0})};
+return sc.epreuve;
+};
+const etapeIciAvantSalles=etapeIci;
+etapeIci=function(sc){if(sc&&sc.type==='dungeon')return sc===G.scene&&donjonEpreuve(sc)?etapeCourante():null;return etapeIciAvantSalles(sc);};
+const etapeRangAvantSalles=etapeRang;
+etapeRang=function(){const sc=G.scene;return donjonEpreuve(sc)?sc.room+' / '+DUNGEONS[sc.dungeon].rooms:etapeRangAvantSalles();};
+const SALLE_QUETE={t:'episode',salle:1};
+for(const k of['txt','short','lore'])Object.defineProperty(SALLE_QUETE,k,{enumerable:true,get(){const e=donjonEpreuve(G.scene);return e?storyFill(e[k]||''):'';} });
+const currentQuestAvantSalles=currentQuest,questProgressAvantSalles=questProgress;
+currentQuest=function(){return typeof G!=='undefined'&&donjonEpreuve(G.scene)?SALLE_QUETE:currentQuestAvantSalles();};
+questProgress=function(q){return q===SALLE_QUETE?{done:false,txt:donjonEpreuve(G.scene)?etapeAvancee():''}:questProgressAvantSalles(q);};
+const etapeFinirAvantSalles=etapeFinir;
+etapeFinir=function(c){
+const sc=G.scene;if(!c.C.donjon)return etapeFinirAvantSalles(c);
+const e=Object.assign({},c.e,{exp:donjonExpEpreuve(c.C.donjon,sc.premiere),repos:c.e.repos==null?0.25:c.e.repos});sc.epreuveFaite=true;
+etapeFinirAvantSalles({C:c.C,e});delete S.story.seen[etapeCle(c.C.id,c.e)];ETAPE.cle='';checkRoomClear();
+};
+const checkRoomClearAvantSalles=checkRoomClear;
+checkRoomClear=function(){if(donjonEpreuve(G.scene))return;return checkRoomClearAvantSalles();};
+Object.assign(STORY_CAST,{
+soeurling:{name:'Ling Yao',title:'la sœur qui n\'est pas redescendue',glyph:'影',color:'#a8c0b0'},
+contremaitre:{name:'Contremaître Gu',title:'compte les clous',glyph:'釘',color:'#ff9a5a'},
+candidate7:{name:'La Septième',title:'arrivée avant toi',glyph:'七',color:'#cfe0ff'},
+geolier:{name:'Geôlier Pan',title:'trois cents clés, aucune porte',glyph:'鑰',color:'#d88a8a'},
+general:{name:'Général Lie',title:'mort au garde-à-vous',glyph:'將',color:'#d8cf9a'},
+toivide:{name:'{nom}',title:'qui a dit oui',glyph:'我',color:'#b88aff'},
+prisonnier:{name:'Petit Fu',title:'porteur d\'eau',glyph:'水',color:'#c8b8a0'},
+});
+Object.assign(STORY_LOOKS,{
+soeurling:['bandit',{female:true,hat:null,weapon:'sword',robe:'#3a4a44',robe2:'#1c2420',sash:'#6a8a7a',cape:'auto',skin:'#b8c4c0',hair:'#1a2220'}],
+contremaitre:['forgeron',{female:false,hat:null,beard:'#1c1210',weapon:'staff',robe:'#8a3a1c',robe2:'#241410',sash:'#ffb04a',hair:'#1c1210'}],
+candidate7:['maitre',{female:true,hat:null,beard:null,weapon:'sword',robe:'#dfe8f4',robe2:'#8aa4c8',sash:'#4a6a9a',hair:'#e8eef4',cape:'auto'}],
+geolier:['secte_legion',{female:false,beard:'#1a1210',robe:'#5a1a1c',robe2:'#1c0c0e',sash:'#c8a24a'}],
+general:['garde',{female:false,hat:null,beard:'#e8e8d8',weapon:'spear',robe:'#8a7a3a',robe2:'#e8e0b0',sash:'#5a4a1c',skin:'#c8c8b0',hair:'#e8e8d8',cape:'auto'}],
+toivide:['culte',{female:false,hat:null,beard:null,weapon:'sword',robe:'#1a1430',robe2:'#6a3ab0',sash:'#c8a0ff',skin:'#c8b8d8',hair:'#0c0a14',cape:'auto'}],
+prisonnier:['paysan',{female:false,hat:null,beard:null,weapon:null,robe:'#8a8070',robe2:'#c8c0b0',sash:'#5a5040',hair:'#2a221c'}],
+});
+const dsN=(txt,title)=>({title,lines:[{who:'narr',txt}]});
+const dsD=(who,txt,title)=>({title,lines:[{who,txt}]});
+Object.assign(STORY_SCENES,{
+ds_g2:dsN('Le mur du fond est peint. On devine des pieds, sept paires. Quatre vasques de bronze, noires de suie, attendent qu\'on s\'occupe d\'elles.','La fresque'),
+ds_g2f:{lines:[{who:'narr',txt:'La lumière monte. Sept sages, sept lumières, sept serpents. Le peintre a donné un nom à chaque serpent, et pas un seul aux sages.'},{who:'narr',txt:'Sous le dernier, une écriture minuscule : *Celui-ci mord. Je l\'aime bien quand même.*'}]},
+ds_g4:dsN('L\'eau tombe du plafond sur quatre pierres creuses. Chacune a sa note. Quelque chose, dans le noir, respire en mesure.','La berceuse'),
+ds_g4f:dsN('Tu rejoues la dernière goutte. Derrière la paroi, la respiration ralentit. Quelqu\'un a appris cette chanson au serpent quand il tenait dans une main. Une dalle s\'écarte.'),
+ds_r2:dsN('Un trou dans le plafond, un rai de soleil, trois miroirs de cuivre sur pivot. Le Sage n\'aimait pas les torches. *Ça sent*, a-t-il fait graver dans la porte.','Le cadran du Sage'),
+ds_r2f:dsN('Le rayon touche la porte. Elle s\'ouvre sans un bruit, huilée la semaine dernière. Quelqu\'un est passé avant toi. Quelqu\'un de soigneux.'),
+ds_r4:{title:'Les Masques',lines:[{who:'masque',txt:'« Le socle était vide quand on est arrivés, je te dis ! » « Alors qui a pris le sceau ? » « Je ne sais pas ! » « Tu veux que *j\'écrive* ça dans le rapport ? »'}]},
+ds_r4f:{lines:[{who:'narr',txt:'Le rapport est resté sur une pierre. Une seule ligne, raturée trois fois : *Le sceau nous a précédés.* Même eux ne savent pas qui les devance.'}]},
+ds_r5:{title:'Les cinq bustes',lines:[{who:'narr',txt:'Cinq élèves de pierre autour d\'un pupitre vide. Sur le pupitre : *J\'interroge toujours du plus bavard au plus muet.*'},{who:'narr',txt:'Le premier a la bouche grande ouverte. Le dernier n\'en a pas.'}]},
+ds_r5f:dsN('Le muet s\'incline. De la poussière coule de sa manche, et une petite voix, très vieille, dit : « Présent. » C\'est la seule fois.'),
+ds_t2:{title:'L\'étage qui écoute',lines:[{who:'ling',txt:'Ling te retient par la manche. Elle montre les murs. Ils sont couverts d\'oreilles, sculptées, des centaines. « Ma sœur disait : *monte quand elle est distraite.* »'}]},
+ds_t2f:dsD('ling','« Yao a gravé quelque chose », souffle Ling. Dans la dernière marche, au couteau : une flèche vers le haut. Puis une autre, plus petite, vers le bas. Barrée.'),
+ds_t4:{title:'L\'étage sans sol',lines:[{who:'narr',txt:'Le plancher est fait d\'ombre. On y voit très bien les étages d\'en dessous. Quelques lattes de vrai bois tiennent encore.'}]},
+ds_t4f:dsD('ling','« Je ne regarde pas en bas », annonce Ling. Elle a regardé tout du long. « Je n\'ai pas vu de… Il n\'y avait personne, en bas. C\'est bien. C\'est bien, non ? »'),
+ds_t5:{title:'Les lampes des disparus',lines:[{who:'ling',txt:'« Une lampe par personne qui n\'est pas redescendue. On les éteint quand on n\'attend plus. » Il fait un froid de cave. « Celle de Yao, c\'est moi qui l\'ai éteinte. »'}]},
+ds_t5f:dsD('ling','La cinquième lampe prend avant que tu ne la touches. Ling lit le nom sur le socle. Elle ne dit rien pendant très longtemps. « Elle est chaude », dit-elle.'),
+ds_t6:{title:'Yao',lines:[{who:'soeurling',txt:'« Tu avais dit une heure », dit la femme en haut des marches. Elle a le visage de Ling, dix ans de moins, et des yeux sans fond. « J\'ai gardé la place. »'},{who:'ling',txt:'« Ce n\'est pas elle », dit Ling. Sa voix casse. « C\'est ce que la tour a gardé d\'elle. Arrête-la. Moi, je ne peux pas. »'}]},
+ds_t6f:{lines:[{who:'soeurling',txt:'L\'ombre se défait par les bords. « Une heure », répète-t-elle. Elle n\'est pas en colère. « C\'était long. »'},{who:'ling',txt:'Ling retire son manteau et le pose sur les marches, là où il n\'y a plus personne. « Redescends », dit-elle. « Je t\'attends en bas. »'}]},
+ds_f2:{title:'Le souffle',lines:[{who:'tao',txt:'« Le grand fourneau respire toutes les neuf secondes », dit Tao. « Vingt ans à compter. Quand il inspire, tu te mets derrière une enclume. Quand il expire, tu pries d\'y être. »'}]},
+ds_f2f:dsD('tao','« Huit et demi », dit Tao en touchant la dernière enclume. « Il vieillit. » On dirait presque qu\'il parle d\'un collègue.'),
+ds_f4:{title:'Les chaînes',lines:[{who:'tao',txt:'Une chaîne court d\'un anneau au mur. Elle est usée en un seul endroit, par une cheville. « La mienne », dit Tao. « Je l\'ai regardée vingt ans sans oser taper dessus. Tu veux bien ? »'}]},
+ds_f4f:dsD('tao','Le dernier maillon saute. Tao le ramasse, le soupèse, le met dans sa poche. « C\'est idiot », dit-il. « C\'est du mauvais fer. »'),
+ds_f5:{title:'Trois gueules',lines:[{who:'tao',txt:'« Trois fourneaux, trois portes ! Ce qu\'il y a dedans n\'a pas envie de refroidir. Tiens-les fermées le temps que je noie le conduit ! »'}]},
+ds_f5f:dsD('tao','De l\'eau, enfin. Un hurlement de vapeur, puis un silence de vingt ans. Tao est assis par terre, trempé. Il rit. « Je n\'avais jamais entendu l\'endroit se taire. »'),
+ds_f6:{title:'Le compte',lines:[{who:'contremaitre',txt:'« Numéro douze ! » Un homme énorme pose son registre. « Tu es parti il y a onze ans avec deux clous en main. Il m\'en *manque deux*. Tu sais ce que c\'est, un compte qui ne tombe pas juste ? »'}]},
+ds_f6f:{lines:[{who:'contremaitre',txt:'Gu regarde le registre brûler. « Quarante mille six cent deux », murmure-t-il. « Je connaissais le nombre. Je ne me suis jamais demandé de quoi. »'},{who:'tao',txt:'Tao lui met deux clous dans la main. « Voilà. Le compte est bon. Tu peux partir. » L\'autre ne sait pas comment on fait.'}]},
+ds_s2:{title:'L\'escalier du vent',lines:[{who:'narr',txt:'Le couloir n\'a pas de toit. Le vent y descend par paliers, comme quelqu\'un qui a oublié ses clés et remonte les chercher.'}]},
+ds_s2f:dsN('Sur la dernière stèle, des noms de pèlerins, gravés à l\'abri, un par bourrasque. Certains ont eu le temps d\'une seule lettre.'),
+ds_s3:{title:'La salle sans plafond',lines:[{who:'narr',txt:'Au centre, un cercle de cuivre poli par des genoux. Le ciel, au-dessus, s\'éclaircit la gorge.'}]},
+ds_s3f:dsN('Le dernier éclair tombe à côté. Exprès, on dirait. Dans le cuivre, tes deux pieds ont laissé leur marque à côté des genoux.'),
+ds_s5:{title:'La lumière qui obéit',lines:[{who:'narr',txt:'Quatre miroirs, une porte blanche. Une plaque : *La lumière fait ce qu\'on lui demande. Le difficile est de demander.*'}]},
+ds_s5f:dsN('La porte blanche boit la lumière et s\'entrouvre. De l\'autre côté, quelqu\'un tousse. Tu devais être seul, ici.'),
+ds_s6:{title:'L\'office',lines:[{who:'candidate7',txt:'« Chut. » Une femme en blanc est assise contre le mur, les cheveux couverts de poussière. « C\'est l\'heure de l\'office. Si on ne répond pas aux cloches, elles se vexent. Je me suis trompée une fois. » Elle montre ses cheveux. « J\'étais brune. »'}]},
+ds_s6f:dsD('candidate7','« Personne n\'avait jamais répondu juste du premier coup », dit la femme. Elle se lève. Elle est plus grande que tu ne pensais. « C\'est embêtant. Il n\'y a qu\'un sceau. »'),
+ds_s7:{title:'La Septième',lines:[{who:'candidate7',txt:'« Je suis montée la septième. Les six autres ont renoncé, moi non. Alors on m\'a laissée attendre. » Elle dégaine. « Si tu es digne, je peux enfin rentrer. Sois digne, s\'il te plaît. »'}]},
+ds_s7f:{lines:[{who:'candidate7',txt:'Elle pose son épée devant la porte, bien parallèle au mur. « Merci. Quel mois sommes-nous ? » Tu le lui dis. Elle compte sur ses doigts, renonce. « Ma soupe est froide », conclut-elle.'}]},
+ds_a2:{title:'Le couloir chaud',lines:[{who:'narr',txt:'Le sol est rouge et tiède, et il descend quand on le regarde. Des dos de pierre affleurent. Des dos, vraiment : on voit les colonnes vertébrales.'}]},
+ds_a2f:dsN('Tu remercies la dernière pierre, à tout hasard. Elle a un très léger mouvement d\'épaules.'),
+ds_a4:{title:'Ce qui bat',lines:[{who:'narr',txt:'Quatre poches rouges pendent des voûtes et battent ensemble. À chaque coup, quelque part plus bas, un homme crie. Il a la voix de Tang Rui.'}]},
+ds_a4f:dsN('La dernière poche se vide. Le cri s\'arrête. Puis, très loin, une voix furieuse : « ENFIN ! J\'ESSAYAIS DE DORMIR ! » C\'est bien lui.'),
+ds_a5:{title:'Le porteur d\'eau',lines:[{who:'prisonnier',txt:'« Ils m\'ont pris avec vos amis », dit le garçon. « Je portais l\'eau. Ils ne m\'ont rien demandé. Même pas mon nom. » Il se lève en se tenant au mur. « C\'est Fu. Petit Fu. »'}]},
+ds_a5f:dsD('prisonnier','« L\'héritier Tang est derrière la dernière porte », dit Petit Fu. « Il partageait son pain. Il faisait des remarques désagréables en le partageant. » Il renifle. « Dites-lui que je suis sorti. »'),
+ds_a6:{title:'Trois cents clés',lines:[{who:'geolier',txt:'« Trois cents clés », dit l\'homme en secouant son anneau. « Ici, on n\'enferme pas les gens derrière des portes. On leur dit que quelqu\'un viendra les chercher. Ils restent assis. C\'est plus solide. »'},{who:'geolier',txt:'« Vous n\'étiez pas censé *venir*. »'}]},
+ds_a6f:{lines:[{who:'geolier',txt:'L\'anneau roule. Trois cents clés, et tu n\'as pas vu une seule serrure. « Il a dit que vous viendriez », souffle Pan. « Tous les soirs. J\'ai ri. Tous les soirs. »'}]},
+ds_p2:{title:'La relève',lines:[{who:'narr',txt:'Les gardes du palais sont morts depuis trois siècles et font leur ronde à l\'heure. Ils ne regardent que devant eux. Personne ne leur a jamais dit de regarder ailleurs.'}]},
+ds_p2f:dsN('Derrière toi, l\'un d\'eux annonce : « Rien à signaler. » Il a l\'air content.'),
+ds_p3:{title:'Le protocole',lines:[{who:'narr',txt:'Cinq sièges vides, cinq cartons. *La douairière d\'abord. Puis l\'héritier. Puis le ministre, qui boude. Puis l\'ambassadeur. Le poète en dernier : il est toujours en retard.*'},{who:'narr',txt:'Il faut saluer dans l\'ordre. Les portes, ici, ont de l\'éducation.'}]},
+ds_p3f:dsN('Tu salues le siège du poète. Il est encore vide. Tu attends un peu. Une plume tombe du plafond. Les portes s\'ouvrent.'),
+ds_p5:{title:'Le plafond d\'étoiles',lines:[{who:'narr',txt:'Le plafond est un ciel. Il date d\'il y a trois cents ans et il lui manque une étoile. Quatre miroirs la cherchent.'}]},
+ds_p5f:dsN('La lumière touche le trou noir du plafond. Une étoile s\'y allume. Dessous, une étiquette de bibliothèque, neuve, à l\'encre fraîche : *M. X., ne pas toucher.*'),
+ds_p6:{title:'Le bal',lines:[{who:'narr',txt:'De la musique. Des couples transparents tournent sous les lustres. Quand tu entres, l\'orchestre s\'arrête, tous les visages se tournent vers toi, et quelqu\'un dit : « Le carnet de bal, s\'il vous plaît. »'}]},
+ds_p6f:dsN('La dernière danseuse fait une révérence avant de s\'effacer. L\'orchestre applaudit. C\'est le premier public vivant qu\'il ait eu depuis trois cents ans, et tu n\'as pas marché sur un seul pied.'),
+ds_p7:{title:'L\'antichambre',lines:[{who:'narr',txt:'Une moquette épaisse, des portraits. *Silence*, dit un écriteau. *Sa Majesté dort mal.* Les yeux des portraits sont fermés. Pour l\'instant.'}]},
+ds_p7f:dsN('Au bout, le dernier portrait est retourné contre le mur. Derrière, au crayon, une main d\'enfant : *J\'ai peur de papa.*'),
+ds_p8:{title:'Le général',lines:[{who:'general',txt:'« Halte. » Il n\'a pas bougé depuis si longtemps que sa lance a pris racine dans le parquet. « L\'Empereur n\'est plus lui-même. Je le sais. Tout le monde le sait. J\'ai juré quand même. » Il arrache la lance. « Aidez-moi à avoir tort. »'}]},
+ds_p8f:{lines:[{who:'general',txt:'« Repos », dit le général Lie. Il se le dit à lui-même. Ses épaules descendent d\'un pouce, pour la première fois en trois cents ans. « Il aimait les cerfs-volants », ajoute-t-il. « Avant. Dites-le à quelqu\'un. »'}]},
+ds_c2:{title:'Ce qui inspire',lines:[{who:'narr',txt:'Le trou est au milieu de la salle, et la salle penche vers lui. Yan te crie quelque chose. Le son part dans le mauvais sens.'}]},
+ds_c2f:dsD('yan','« J\'ai dit : ATTENTION AU TROU », répète Yan, essoufflée.'),
+ds_c3:{title:'Six places vides',lines:[{who:'narr',txt:'Six socles autour de la faille. Un creux dans chacun, de la forme d\'un sceau. Mo Xuan les a emportés, mais la pierre se souvient. Ta poitrine aussi.'}]},
+ds_c3f:dsN('Les six creux luisent. Il en manque un septième. Tu cherches le socle. Il n\'y en a pas. Il n\'y en a jamais eu : les Sages savaient que celui-là marcherait.'),
+ds_c5:{title:'Le ciel d\'en dessous',lines:[{who:'narr',txt:'La foudre, ici, tombe vers le haut. Elle sort du sol, elle est violette, et elle te cherche.'}]},
+ds_c5f:dsD('tang','« La foudre », récapitule Tang Rui, les cheveux dressés. « Par en dessous. Je tiens à ce que ce soit écrit quelque part. »'),
+ds_c6:{title:'Les morceaux',lines:[{who:'narr',txt:'Il n\'y a plus de sol. Il y a des morceaux de lieux : un bout de quai de Longwan, trois marches de l\'Académie, une dalle de la cour de ton maître. Ils tiennent à peu près.'}]},
+ds_c6f:dsN('Le dernier morceau est un seuil de bois, usé au milieu. Tu connais ce creux. Tu l\'as fait toi-même, à six ans, en attendant qu\'on t\'ouvre.'),
+ds_c7:{title:'La brèche',lines:[{who:'yan',txt:'« Trois failles, trois lames », dit Yan. « Pour une fois, les comptes sont bons. Rui, à gauche. Et ne meurs pas, ta famille m\'enverrait la facture. »'},{who:'tang',txt:'« Elle l\'enverrait en double », confirme Tang Rui.'}]},
+ds_c7f:{lines:[{who:'tang',txt:'« On tient », dit Tang Rui. Il tremble de partout. « Vas-y. On tient. Ne te retourne pas pour vérifier, c\'est insultant. »'},{who:'yan',txt:'Yan ne plaisante plus. « Ce qui est derrière cette porte te ressemble », dit-elle. « Je l\'ai sentie d\'ici. Ne l\'écoute pas trop. »'}]},
+ds_c8:{title:'Celui qui a dit oui',lines:[{who:'toivide',txt:'« Bonjour », dit ta voix. Il a ton visage, reposé, sans une cicatrice. « On m\'a proposé de ne plus avoir peur. J\'ai dit oui. C\'est tout. Il n\'y a pas de piège. »'},{who:'toivide',txt:'« Tu es fatigué. Pose ça. »'}]},
+ds_c8f:{lines:[{who:'toivide',txt:'« Ça fait mal ? » demande-t-il en regardant ton sang. Tu réponds que oui. Il touche sa propre plaie. Rien. « Ah », dit-il. Il a l\'air d\'avoir perdu quelque chose et de chercher quoi.'},{who:'narr',txt:'Il s\'efface par le regard, en dernier. La porte du Cœur n\'a pas de poignée. Elle s\'ouvre.'}]},
+});
+const dsFoe=(base,nom,pv,atk,o)=>Object.assign({base,nom,pv,atk,beh:'melee'},o||{});
+const dsObjets=(objet,dy)=>(sc,L)=>L.points.map((p,i)=>epObjet('ds'+i,objet,p.x,p.y-(dy==null?0.9:dy)*M,0));
+const dsAvec=(...f)=>(sc,L)=>[].concat(...f.map((h)=>h(sc,L)));
+function dsQuiL(id,u,v,o){return(sc)=>[dsQui(id,u,v,o)(sc)];}
+const dsNappe=(nappe,appui)=>(sc,L)=>[epObjet('nappe',nappe,sc.w / 2,sc.h / 2,0)].concat(L.points.map((p,i)=>epObjet('ds'+i,appui,p.x,p.y,0)));
+const dsChef=(nom,recit,elem,pv,atk)=>({base:'moine',nom,recit,elem,pv,atk,niv:0,beh:'melee'});
+donjonSalles('grotte',[
+{nom:'Le seuil humide'},
+{nom:'La fresque',k:'lumieres',sansFroid:1,flamme:1,action:'Allumer la vasque',nomPoint:'Vasque',nombre:4,w:1250,h:880,plan:'ouverte',points:dsPts([0.3,0.3],[0.45,0.68],[0.62,0.3],[0.78,0.66]),lieu:dsA(0.78,0.66),acteurs:dsObjets('vasque',0.6),garde:(n)=>n===2?[dsFoe('serpent_vert','Serpent de la fresque',0.7,0.6)]:n===4?[dsFoe('serpent_vert','Serpent de la fresque',0.7,0.6),dsFoe('serpent_vert','Serpent de la fresque',0.7,0.6)]:null,scene:'ds_g2',fin:'ds_g2f',comp:2,short:'Éclairer la fresque',txt:'Allume les quatre vasques',lore:'Sept paires de pieds.'},
+{nom:'Le nid'},
+{nom:'Les gouttes',k:'enigme',memoire:4,w:1150,h:820,points:dsPts([0.38,0.42],[0.5,0.36],[0.62,0.42],[0.5,0.58]),lieu:dsA(0.5,0.48),couleurs:['#5ab8d8','#a8f0e8','#c8a0e0','#f0e0a0'],noms:['La goutte grave','La goutte claire','La goutte fêlée','La goutte ronde'],acteurs:dsObjets('pierre_creuse',0),erreur:'La respiration s\'accélère',rappel:'Écoute encore',scene:'ds_g4',fin:'ds_g4f',comp:2,short:'Rejouer les gouttes',txt:'Écoute les gouttes, puis touche les pierres dans le même ordre',lore:'Quelque chose respire en mesure.'},
+]);
+donjonSalles('ruines',[
+{nom:'Le vestibule',plan:'nef'},
+{nom:'Le cadran du Sage',k:'cadran',tours:[1,3,2],w:1250,h:900,plan:'ouverte',points:dsPts([0.32,0.68],[0.5,0.3],[0.68,0.68]),lieu:dsA(0.84,0.42),scene:'ds_r2',fin:'ds_r2f',comp:3,short:'Guider le soleil',txt:'Tourne les miroirs : le dernier doit éclairer la porte',lore:'Le Sage n\'aimait pas les torches.'},
+{nom:'La cour effondrée',plan:'chaos'},
+{nom:'La salle du socle',k:'camp',flag:'ds:ruines',w:1400,h:960,plan:'nef',lieu:dsA(0.72,0.5),garde:dsFoe('bandit','Masque de Cendre',0.9,0.7),rondes:[[[-9,-5],[-9,6]],[[4,-5],[-3,-4]],[[-2,5],[5,5]]],acteurs:(sc,L)=>[epObjet('socle','socle',L.but.x,L.but.y-1.6*M,0)],scene:'ds_r4',fin:'ds_r4f',comp:2,short:'Atteindre le socle',txt:'Rejoins le socle sans te faire voir des Masques, ou bats-les',lore:'« Tu veux que j\'écrive ça ? »'},
+{nom:'Les cinq bustes',k:'enigme',ordre:[2,0,4,1,3],w:1200,h:860,points:dsPts([0.3,0.44],[0.4,0.32],[0.52,0.28],[0.64,0.32],[0.74,0.44]),lieu:dsA(0.52,0.56),couleurs:['#ffd070','#8fd0ff','#ff8a6a','#a8a8b8','#b0f0b0'],noms:['Celui qui discute','Celui qui chuchote','Celui qui crie','Celui qui n\'a pas de bouche','Celui qui parle'],acteurs:(sc,L)=>['buste_parle','buste_chuchote','buste_crie','buste_muet','buste_parle'].map((o,i)=>epObjet('ds'+i,o,L.points[i].x,L.points[i].y-0.9*M,0)),erreur:'Le pupitre claque',rappel:'Du plus bavard au plus muet',scene:'ds_r5',fin:'ds_r5f',comp:3,short:'Interroger les élèves',txt:'Touche les bustes, du plus bavard au plus muet',lore:'« Présent. »'},
+]);
+donjonSalles('tour',[
+{nom:'Le premier palier',plan:'rotonde'},
+{nom:'L\'étage qui écoute',k:'silence',w:1500,h:620,plan:'galerie',depart:dsA(0.16,0.5),lieu:dsA(0.84,0.5),foe:dsFoe('ombre','Oreille du mur',0.6,0.6),reveil:'La tour t\'a entendu',acteurs:dsQuiL('ling',0.1,0.36),scene:'ds_t2',fin:'ds_t2f',short:'Passer sans bruit',labelDepart:'Le bas des marches',txt:'Avance quand la tour n\'écoute pas. Quand elle écoute, ne bouge plus',lore:'Monte quand elle est distraite.'},
+{nom:'La salle des lames',plan:'nef'},
+{nom:'L\'étage sans sol',k:'vase',w:1500,h:760,plan:'ouverte',depart:dsA(0.14,0.5),lieu:dsA(0.86,0.5),points:dsPts([0.25,0.36],[0.37,0.6],[0.5,0.38],[0.62,0.62],[0.75,0.42]),prise:['L\'ombre te tient','Ne t\'arrête pas : gagne une latte'],chute:['Avalé','L\'ombre te rend à la dernière latte'],labelPlanche:'La prochaine latte',acteurs:dsAvec(dsQuiL('ling',0.1,0.36),dsNappe('nappe_ombre','latte')),scene:'ds_t4',fin:'ds_t4f',short:'Traverser l\'ombre',labelDepart:'Le bord du plancher',txt:'Va de latte en latte sans t\'arrêter',lore:'On voit très bien les étages d\'en dessous.'},
+{nom:'Les lampes',k:'lumieres',nombre:5,w:1350,h:920,plan:'rotonde',nuit:0.5,points:dsPts([0.22,0.4],[0.38,0.68],[0.52,0.32],[0.66,0.68],[0.8,0.4]),lieu:dsA(0.8,0.4),piste:1,nomPoint:'Lampe',garde:(n)=>n===3?[dsFoe('ombre','Ombre qui attend',0.7,0.6),dsFoe('ombre','Ombre qui attend',0.7,0.6)]:null,acteurs:dsAvec(dsQuiL('ling',0.14,0.3),(sc,L)=>L.points.map((p,i)=>epObjet('ds'+i,'socle_lampe',p.x,p.y-0.8*M,0))),prevenir:['Le froid des disparus','Rejoins une lampe allumée'],scene:'ds_t5',fin:'ds_t5f',comp:3,short:'Rallumer les lampes',txt:'Rallume les cinq lampes. Loin d\'elles, le froid gagne',lore:'On les éteint quand on n\'attend plus.'},
+{nom:'Les dernières marches',k:'duel',w:1250,h:900,plan:'ouverte',lieu:dsA(0.56,0.5),chef:dsChef('Ling Yao','soeurling','bois',30,1.5),givre:5.5,motif:'lignes',seuil:0.18,acteurs:dsQuiL('ling',0.16,0.34),paliers:[{a:0.5,dit:['« J\'ai gardé la place. »','Les ombres se lèvent avec elle'],foes:[dsFoe('ombre','Ombre de l\'attente',0.4,0.5)]}],scene:'ds_t6',fin:'ds_t6f',repos:0.6,comp:3,short:'Arrêter l\'ombre de Yao',txt:'Arrête ce que la tour a gardé de la sœur de Ling',lore:'« Tu avais dit une heure. »'},
+]);
+donjonSalles('forge',[
+{nom:'La salle des moules',plan:'chaos'},
+{nom:'Le grand fourneau',k:'bourrasque',annonce:['Le fourneau inspire','Mets-toi derrière une enclume'],teinte:'#ff7a2a',voile:0.18,w:1700,h:700,plan:'galerie',depart:dsA(0.12,0.5),lieu:dsA(0.88,0.5),points:dsPts([0.26,0.4],[0.42,0.62],[0.58,0.38],[0.74,0.6]),acteurs:dsAvec(dsQuiL('tao',0.09,0.32),(sc,L)=>L.points.map((p,i)=>epObjet('ds'+i,'enclume_haute',p.x+0.9*M,p.y,0))),scene:'ds_f2',fin:'ds_f2f',short:'Remonter le souffle',labelDepart:'La gueule du couloir',txt:'Avance d\'enclume en enclume entre deux souffles',lore:'Vingt ans à compter.'},
+{nom:'La chaîne de montage',plan:'nef'},
+{nom:'Les chaînes',k:'forge',coups:6,geste:'Frapper le maillon',rate:'le maillon tient',w:1100,h:820,plan:'ouverte',lieu:dsA(0.52,0.5),acteurs:dsAvec(dsQuiL('tao',0.58,0.42),(sc,L)=>[epObjet('chaine','chaine',L.but.x,L.but.y-1*M,0)]),scene:'ds_f4',fin:'ds_f4f',comp:3,short:'Briser la chaîne de Tao',txt:'Frappe au bon moment',lore:'Usée en un seul endroit.'},
+{nom:'Trois gueules',k:'breches',duree:38,rythme:6.5,w:1450,h:940,foes:[dsFoe('salamandre','Braise vive',0.4,0.4),dsFoe('automate','Automate en fusion',0.4,0.4)],noms:['Le fourneau de gauche','Le fourneau du milieu','Le fourneau de droite'],points:dsPts([0.3,0.3],[0.52,0.24],[0.74,0.3]),lieu:dsA(0.52,0.56),acteurs:dsAvec(dsQuiL('tao',0.52,0.8),(sc,L)=>L.points.map((p,i)=>epObjet('ds'+i,'fourneau',p.x,p.y-2.2*M,0))),scene:'ds_f5',fin:'ds_f5f',repos:0.6,short:'Tenir les trois fourneaux',txt:'Cours d\'un fourneau à l\'autre : aucun ne doit céder',lore:'Ce qu\'il y a dedans n\'a pas envie de refroidir.'},
+{nom:'Le bureau du compte',k:'duel',w:1250,h:900,plan:'nef',lieu:dsA(0.56,0.5),chef:dsChef('Contremaître Gu','contremaitre','feu',26,1.5),givre:5,seuil:0.15,acteurs:dsQuiL('tao',0.14,0.34),paliers:[{a:0.5,dit:['« Il m\'en manque DEUX ! »','Il frappe plus vite'],vite:1.2,givre:4}],scene:'ds_f6',fin:'ds_f6f',repos:0.6,comp:3,short:'Battre le Contremaître',txt:'Gu veut ses deux clous',lore:'Un compte qui ne tombe pas juste.'},
+]);
+donjonSalles('sanctuaire',[
+{nom:'Le parvis',plan:'ouverte'},
+{nom:'L\'escalier du vent',k:'bourrasque',w:1750,h:700,plan:'galerie',depart:dsA(0.12,0.5),lieu:dsA(0.88,0.5),points:dsPts([0.25,0.6],[0.4,0.38],[0.56,0.62],[0.72,0.4]),acteurs:(sc,L)=>L.points.map((p,i)=>epObjet('ds'+i,'pierre_nom',p.x+1*M,p.y,0)),scene:'ds_s2',fin:'ds_s2f',short:'Remonter le vent',labelDepart:'Le bas de l\'escalier',txt:'Avance de stèle en stèle entre deux rafales',lore:'Un nom par bourrasque.'},
+{nom:'La salle sans plafond',k:'foudre',duree:24,w:1350,h:980,plan:'ouverte',lieu:dsA(0.5,0.5),scene:'ds_s3',fin:'ds_s3f',repos:0.5,comp:4,short:'Tenir sous la foudre',txt:'Reste dans le cercle et esquive les éclairs',lore:'Le ciel s\'éclaircit la gorge.'},
+{nom:'Les gardiens du seuil',plan:'nef'},
+{nom:'La lumière qui obéit',k:'cadran',tours:[2,1,3,1],w:1350,h:920,plan:'ouverte',points:dsPts([0.26,0.66],[0.42,0.3],[0.58,0.68],[0.72,0.32]),lieu:dsA(0.86,0.5),scene:'ds_s5',fin:'ds_s5f',comp:4,short:'Demander à la lumière',txt:'Tourne les miroirs : le dernier doit toucher la porte blanche',lore:'Le difficile est de demander.'},
+{nom:'L\'office',k:'enigme',memoire:5,w:1200,h:860,plan:'ouverte',points:dsPts([0.36,0.44],[0.46,0.34],[0.58,0.34],[0.68,0.44]),lieu:dsA(0.52,0.54),couleurs:['#ffe0a0','#e8f4ff','#a890e0','#90d8b8'],noms:['La cloche du matin','La cloche du sel','La cloche des morts','La cloche sans nom'],acteurs:dsAvec(dsObjets('cloche_basse',1.1),dsQuiL('candidate7',0.24,0.3,{pose:'genou'})),erreur:'Les cloches se vexent',rappel:'Écoute encore',scene:'ds_s6',fin:'ds_s6f',comp:4,short:'Répondre aux cloches',txt:'Écoute l\'office, puis réponds dans le même ordre',lore:'« J\'étais brune. »'},
+{nom:'La Septième',k:'duel',w:1300,h:940,plan:'rotonde',lieu:dsA(0.54,0.5),chef:dsChef('La Septième','candidate7','eau',24,1.2),givre:5,motif:'lignes',seuil:0.15,paliers:[{a:0.6,dit:['« Mieux. »','Elle ne se retient plus'],vite:1.12},{a:0.3,dit:['« Encore un peu. Je t\'en prie. »','Elle sourit'],givre:3.8}],scene:'ds_s7',fin:'ds_s7f',repos:0.6,comp:4,short:'Être digne',txt:'Bats la Septième : elle attend depuis si longtemps',lore:'Sois digne, s\'il te plaît.'},
+]);
+donjonSalles('abysses_sang',[
+{nom:'La gorge',plan:'chaos'},
+{nom:'Le couloir chaud',k:'vase',w:1550,h:760,plan:'galerie',depart:dsA(0.13,0.5),lieu:dsA(0.87,0.5),points:dsPts([0.24,0.62],[0.36,0.38],[0.49,0.6],[0.61,0.36],[0.75,0.58]),prise:['Le sang te tient','Ne t\'arrête pas : gagne un dos de pierre'],chute:['Bu','Quelque chose te repose sur la dernière pierre'],labelPlanche:'Le prochain dos',acteurs:dsNappe('nappe_sang','dos_pierre'),scene:'ds_a2',fin:'ds_a2f',short:'Traverser le sang',labelDepart:'Le bord',txt:'Va de pierre en pierre sans t\'arrêter',lore:'Des dos, vraiment.'},
+{nom:'La fosse aux goules',plan:'rotonde'},
+{nom:'Ce qui bat',k:'lumieres',sansFroid:1,action:'Percer la poche',nomPoint:'Poche',nombre:4,w:1350,h:940,plan:'chaos',points:dsPts([0.28,0.34],[0.44,0.68],[0.6,0.32],[0.78,0.64]),lieu:dsA(0.78,0.64),acteurs:dsObjets('poche_sang',0.7),garde:(n)=>n<4?[dsFoe('demon_mineur','Caillot',0.45,0.5),dsFoe('goule','Goule du puits',0.45,0.5)]:null,scene:'ds_a4',fin:'ds_a4f',comp:4,short:'Faire taire les poches',txt:'Perce les quatre poches de sang',lore:'Un homme crie, plus bas.'},
+{nom:'Le porteur d\'eau',k:'escorte',qui:'prisonnier',pose:'genou',w:1700,h:760,plan:'nef',depart:dsA(0.2,0.5),lieu:dsA(0.86,0.5),vagues:[{a:0.3,dit:['Les goules l\'ont senti','Protège Petit Fu'],foes:[dsFoe('goule','Goule affamée',0.6,0.5),dsFoe('goule','Goule affamée',0.6,0.5)]},{a:0.65,dit:['Encore','Il ne lâche pas ta manche'],foes:[dsFoe('demon_mineur','Démon du couloir',0.7,0.5),dsFoe('goule','Goule affamée',0.6,0.5)]}],scene:'ds_a5',fin:'ds_a5f',repos:0.4,comp:3,short:'Sortir Petit Fu de là',labelDepart:'Un garçon assis',txt:'Conduis Petit Fu jusqu\'à la porte',lore:'Ils ne m\'ont même pas demandé mon nom.'},
+{nom:'Trois cents clés',k:'duel',w:1300,h:940,plan:'ouverte',lieu:dsA(0.56,0.5),chef:dsChef('Geôlier Pan','geolier','feu',22,1.2),givre:5,seuil:0.12,paliers:[{a:0.5,dit:['« Vous n\'étiez pas censé VENIR ! »','Les goules répondent à ses clés'],foes:[dsFoe('goule','Goule du trousseau',0.4,0.4),dsFoe('goule','Goule du trousseau',0.4,0.4)]}],scene:'ds_a6',fin:'ds_a6f',repos:0.6,comp:4,short:'Battre le Geôlier',txt:'Pan garde la dernière porte',lore:'Trois cents clés, aucune serrure.'},
+]);
+donjonSalles('palais',[
+{nom:'La cour d\'honneur',plan:'ouverte'},
+{nom:'La relève',k:'camp',flag:'ds:palais',w:1500,h:980,plan:'nef',lieu:dsA(0.76,0.5),garde:dsFoe('fantome_imperial','Garde de la relève',0.8,0.5),rondes:[[[-13,-5],[-13,6]],[[-5,6],[-5,-6]],[[4,-6],[4,6]],[[-9,0],[-1,0]]],scene:'ds_p2',fin:'ds_p2f',comp:4,short:'Traverser la relève',txt:'Rejoins le fond de la salle entre les rondes, ou bats-toi',lore:'Ils ne regardent que devant eux.'},
+{nom:'Le protocole',k:'enigme',ordre:[2,4,1,3,0],w:1250,h:880,plan:'ouverte',points:dsPts([0.3,0.44],[0.41,0.32],[0.52,0.28],[0.63,0.32],[0.74,0.44]),lieu:dsA(0.52,0.56),couleurs:['#6aa8ff','#a8a8b0','#d8a0ff','#6ad8a0','#ffd060'],noms:['Le poète','Le ministre','La douairière','L\'ambassadeur','L\'héritier'],acteurs:(sc,L)=>['#6aa0d8','#6a6a72','#c8a0d8','#5aa878','#e8c050'].map((c,i)=>epObjet('ds'+i,'siege_'+['poete','ministre','douairiere','ambassadeur','heritier'][i],L.points[i].x,L.points[i].y-1*M,0)),erreur:'Un silence glacial',rappel:'Douairière, héritier, ministre, ambassadeur, poète',scene:'ds_p3',fin:'ds_p3f',comp:5,short:'Saluer dans l\'ordre',txt:'Salue la douairière, l\'héritier, le ministre, l\'ambassadeur, puis le poète',lore:'Il est toujours en retard.'},
+{nom:'La galerie des armures',plan:'galerie',w:1600,h:760},
+{nom:'Le plafond d\'étoiles',k:'cadran',tours:[3,2,1,2],w:1400,h:940,plan:'rotonde',points:dsPts([0.26,0.4],[0.4,0.7],[0.56,0.32],[0.7,0.66]),lieu:dsA(0.85,0.44),scene:'ds_p5',fin:'ds_p5f',comp:5,short:'Rendre son étoile au ciel',txt:'Tourne les miroirs jusqu\'à l\'étoile manquante',lore:'Il lui en manque une.'},
+{nom:'Le bal',k:'tenir',w:1450,h:1000,plan:'rotonde',lieu:dsA(0.5,0.5),soin:0.2,soinDit:'L\'orchestre reprend son souffle : toi aussi',vagues:[{dit:'Première danse',foes:[0,1,2].map(()=>dsFoe('fantome_imperial','Danseur',0.6,0.45))},{dit:'La valse',foes:[0,1,2,3].map(()=>dsFoe('fantome_imperial','Danseuse',0.6,0.45))},{dit:'La dernière',foes:[dsFoe('fantome_imperial','La Reine du bal',1.8,0.55,{taille:1.25}),dsFoe('fantome_imperial','Cavalier',0.6,0.45),dsFoe('fantome_imperial','Cavalier',0.6,0.45)]}],scene:'ds_p6',fin:'ds_p6f',repos:0.6,short:'Danser',txt:'Reste au centre de la piste jusqu\'à la dernière danse',lore:'« Le carnet de bal, s\'il vous plaît. »'},
+{nom:'L\'antichambre',k:'silence',w:1600,h:620,plan:'galerie',depart:dsA(0.15,0.5),lieu:dsA(0.85,0.5),foe:dsFoe('fantome_imperial','Portrait réveillé',0.7,0.5),reveil:'Les portraits ouvrent les yeux',scene:'ds_p7',fin:'ds_p7f',comp:4,short:'Ne pas réveiller Sa Majesté',labelDepart:'Le bord du tapis',txt:'Avance quand les portraits dorment. Quand ils écoutent, ne bouge plus',lore:'Sa Majesté dort mal.'},
+{nom:'La porte du trône',k:'duel',w:1350,h:960,plan:'nef',lieu:dsA(0.56,0.5),chef:dsChef('Général Lie','general','metal',20,1),givre:4.8,motif:'lignes',seuil:0.12,paliers:[{a:0.66,dit:['« Garde haute. »','Sa lance se déracine'],vite:1.12},{a:0.33,dit:['« Aidez-moi à avoir tort. »','Il ne pare plus'],atk:1.15,givre:3.6}],scene:'ds_p8',fin:'ds_p8f',repos:0.7,comp:5,short:'Relever le Général',txt:'Bats le Général Lie, qui a juré quand même',lore:'Tout le monde le sait.'},
+]);
+donjonSalles('coeur',[
+{nom:'La lèvre de la faille',plan:'chaos'},
+{nom:'Ce qui inspire',k:'bourrasque',annonce:['La faille inspire','Accroche-toi à une pierre'],teinte:'#8a5ac8',voile:0.18,gouffre:dsA(0.5,0.16),w:1700,h:860,plan:'ouverte',depart:dsA(0.12,0.6),lieu:dsA(0.88,0.6),points:dsPts([0.26,0.56],[0.42,0.72],[0.58,0.56],[0.74,0.72]),acteurs:dsAvec(dsQuiL('yan',0.08,0.42),(sc,L)=>L.points.map((p,i)=>epObjet('ds'+i,'pierre_nom',p.x,p.y-1*M,0)),(sc)=>[epObjet('faille','faille',sc.w*0.5,sc.h*0.16,0)]),scene:'ds_c2',fin:'ds_c2f',short:'Contourner la faille',labelDepart:'Le bord qui tient',txt:'Avance de pierre en pierre quand la faille expire',lore:'La salle penche vers lui.'},
+{nom:'Six places vides',k:'lumieres',sansFroid:1,action:'Poser la main',nomPoint:'Socle',nombre:6,w:1450,h:980,plan:'rotonde',points:dsPts([0.3,0.4],[0.42,0.26],[0.58,0.26],[0.7,0.4],[0.62,0.7],[0.38,0.7]),lieu:dsA(0.38,0.7),acteurs:dsObjets('socle',0.9),garde:(n)=>n===2||n===4?[dsFoe('demon_vide','Vide qui rôde',0.5,0.45),dsFoe('horreur','Horreur',0.45,0.42)]:null,scene:'ds_c3',fin:'ds_c3f',comp:6,short:'Réveiller les six socles',txt:'Pose la main sur les six socles',lore:'La pierre se souvient.'},
+{nom:'La meute du vide',plan:'nef'},
+{nom:'Le ciel d\'en dessous',k:'foudre',duree:28,w:1400,h:1000,plan:'ouverte',lieu:dsA(0.5,0.5),acteurs:dsQuiL('tang',0.14,0.34),scene:'ds_c5',fin:'ds_c5f',repos:0.5,comp:6,short:'Tenir sous la foudre',txt:'Reste dans le cercle et esquive les éclairs',lore:'Elle tombe vers le haut.'},
+{nom:'Les morceaux',k:'vase',w:1700,h:860,plan:'ouverte',depart:dsA(0.12,0.5),lieu:dsA(0.88,0.5),points:dsPts([0.22,0.34],[0.34,0.6],[0.46,0.36],[0.58,0.64],[0.68,0.38],[0.79,0.6]),prise:['Le vide te goûte','Ne t\'arrête pas : gagne un morceau'],chute:['Nulle part','Le dernier morceau te rattrape'],labelPlanche:'Le prochain morceau',acteurs:dsNappe('nappe_vide','morceau'),scene:'ds_c6',fin:'ds_c6f',comp:5,short:'Passer sur les morceaux',labelDepart:'Le dernier sol',txt:'Va de morceau en morceau sans t\'arrêter',lore:'Ils tiennent à peu près.'},
+{nom:'La brèche',k:'breches',duree:45,rythme:6,w:1500,h:980,foes:[dsFoe('demon_vide','Vide',0.35,0.36),dsFoe('horreur','Horreur',0.35,0.36)],noms:['La faille de gauche','La faille du milieu','La faille de droite'],points:dsPts([0.3,0.3],[0.52,0.24],[0.74,0.3]),lieu:dsA(0.52,0.56),acteurs:(sc,L)=>[{id:'yan',recit:'yan',allie:1,x:L.points[2].x,y:L.points[2].y+3*M},{id:'tang',recit:'tang',allie:1,x:L.points[0].x,y:L.points[0].y+3*M}].concat(L.points.map((p,i)=>epObjet('ds'+i,'faille',p.x,p.y-2*M,0))),scene:'ds_c7',fin:'ds_c7f',repos:0.7,short:'Tenir la brèche à trois',txt:'Tiens les trois failles avec Yan Shuang et Tang Rui',lore:'Pour une fois, les comptes sont bons.'},
+{nom:'Celui qui a dit oui',k:'duel',w:1350,h:960,plan:'rotonde',lieu:dsA(0.56,0.5),chef:dsChef('Celui qui a dit oui','toivide','eau',17,1),givre:4.4,motif:'lignes',seuil:0.1,paliers:[{a:0.66,dit:['« Pose ça. »','Il connaît tes coups'],vite:1.12},{a:0.33,dit:['« Je n\'ai pas mal. Tu vois ? »','Il ne recule plus'],atk:1.15,givre:3.4}],scene:'ds_c8',fin:'ds_c8f',repos:0.7,comp:6,short:'Te battre contre toi',txt:'Bats celui qui a dit oui à ta place',lore:'Il n\'y a pas de piège.'},
+]);
 'use strict';
 const PLACE_RUE_K=new Set(['rue']);
 const PLACE_NUDGE=new Set(['puits','kiosque','tonneau','meule','statue','statue_dragon','charrette','chariot_rue','panier','table_the']);
@@ -59314,6 +59558,13 @@ if(x+105<o.x1){o.feu(x+105,-268);if(i%2)o.mur(x+62,-160,74,0,1.3);}
 o.col(x-60,140,i%3===1);o.col(x+45,140);
 }
 },
+ouverte(o){for(let x=180,i=0;x<o.x1;x+=190,i++){o.col(x,-262,i%5===3);o.col(x+20,262,i%4===2);if(i%2)o.feu(x+95,-275);} },
+rotonde(o){
+for(let k=0;k<20;k++){const a=(k+0.5) / 20*Math.PI*2,y=Math.sin(a)*245;if(Math.abs(y)>70)o.col(o.cx+Math.cos(a)*340,y,k%7===3);}
+for(const x of[-190,0,190])o.feu(o.cx+x,-275);
+},
+galerie(o){for(let x=170,i=0;x<o.x1;x+=150,i++){o.col(x,i%2?-215:-250);o.col(x+60,i%2?250:215,i%4===1);if(i%2===0)o.feu(x+75,-270);} },
+chaos(o){for(let x=230,i=0;x<o.x1;x+=105,i++){const y=70+((i*97)%190);o.col(x,i%2?y:-y,i%3!==0);if(i%3===1)o.feu(x+30,-262);} },
 gardien(o){
 for(let x=180,i=0;x<o.cx-480;x+=130,i++){o.col(x,-112);o.col(x,112);if(i%2){o.feu(x-66,-150);} }
 o.col(262,-200);o.feu(222,-150);
@@ -59326,14 +59577,15 @@ function lieuxSalle(sc){
 if(!sc||sc.type!=='dungeon'||sc.dungeon==='grotte'||sc.dungeon==='crypte_sceau')return;
 sc.decor=sc.decor.filter((d)=>d.type!=='pillar'&&d.type!=='torch');
 const sy=sc.spawn.y,th=LIEUX_THEMES[sc.dungeon]||LIEUX_THEMES.ruines,push=(d)=>lieuxPousser(sc,d);
-const nom=sc.plan=lieuxPlan(sc.dungeon,sc.room,sc.isBoss),fond=sc.isBoss?440:310,x0=160,x1=sc.w-240;
+const nom=sc.plan=(sc.salle&&!sc.isBoss&&LIEUX_POSE[sc.salle.plan])?sc.salle.plan:lieuxPlan(sc.dungeon,sc.room,sc.isBoss),fond=sc.isBoss?440:310,x0=160,x1=sc.w-240;
 sc.murNord=sy-fond;
 const pose=(type,x,y,len,rot,haut)=>push({type,x,y,len,rot,haut,c:th.mur,linteau:th.linteau,ep:1.05});
 for(let x=x0;x<x1;x+=220){
 const len=Math.min(200,x1-x+20);
 pose('muraille',x+len / 2,sy-fond,len,0,2.9);pose('muraille',x+len / 2,sy+fond-8,len,0,2.6);
 }
-const place=(x,y,r)=>!(sc.portals||[]).some((p)=>Math.hypot(p.x-x,p.y-y)<70+r)
+const libre=(x,y,r)=>!(sc.libres||[]).some((p)=>Math.hypot(p.x-x,p.y-y)<54+r);
+const place=(x,y,r)=>libre(x,y,r)&&!(sc.portals||[]).some((p)=>Math.hypot(p.x-x,p.y-y)<70+r)
 &&!sc.decor.some((d)=>{
 if(d.type==='muraille'){const h=d.len / 2,dx=Math.max(0,Math.abs(d.x-x)-(d.rot?0:h)),dy=Math.max(0,Math.abs(d.y-y)-(d.rot?h:0));return Math.hypot(dx,dy)<12+r;}
 return r>0&&d.r>0&&Math.hypot(d.x-x,d.y-y)<d.r+r+6;
@@ -59341,7 +59593,7 @@ return r>0&&d.r>0&&Math.hypot(d.x-x,d.y-y)<d.r+r+6;
 LIEUX_POSE[nom]({
 x1,sy,th,push,cx:sc.isBoss?sc.w*0.66:(x0+x1) / 2+60,
 col:(x,y,bris)=>{if(x<sc.w-170&&place(x,sy+y,8))push({type:'colonne',x,y:sy+y,c:th.pierre,mat:1,bris:!!(bris&&th.bris),r:12});},
-mur:(x,y,len,rot,haut)=>pose('muraille',x,sy+y,len,rot,haut),
+mur:(x,y,len,rot,haut)=>{for(let k=-1;k<=1;k+=0.25)if(!libre(x+(rot?0:k*len / 2),sy+y+(rot?k*len / 2:0),14))return;pose('muraille',x,sy+y,len,rot,haut);},
 feu:(x,y)=>push({type:'torch',x,y:sy+y,r:0,doux:1}),
 });
 const meuble=(d)=>{if(place(d.x,d.y,d.r||6)&&!(sc.isBoss&&Math.hypot(d.x-sc.w*0.66,d.y-sy)<430))push(d);};
