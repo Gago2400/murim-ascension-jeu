@@ -2504,7 +2504,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="4d244a0e4896" aria-label="Identifiant de version">Version générée : 4d244a0e4896</div>
+      <div class="meta" id="t-build" data-build="b10ed0822349" aria-label="Identifiant de version">Version générée : b10ed0822349</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -3807,7 +3807,9 @@ prologue:{title:'Prologue',tableaux:true,chap:'Chapitre I · L\'enfant sans tale
 q_maitre:{lines:[
 {art:'cour',who:'mentor',txt:'« Assieds-toi. Ta lumière d\'hier soir… je l\'avais déjà vue une fois. Il y a longtemps. Sur quelqu\'un qui t\'aimait, et que le Murim a préféré oublier. »'},
 {art:'cour',who:'toi',txt:'« Alors je ne suis pas sans talent ? »'},
-{art:'cour',who:'mentor',txt:'« Tu es enfermé, ce n\'est pas pareil. Une porte fermée reste une porte. On commence par une technique. Choisis bien : c\'est elle qui t\'apprendra à frapper. »'},
+{art:'cour',who:'mentor',txt:'« Tu es enfermé, ce n\'est pas pareil. Une porte fermée reste une porte. Maintenant, regarde mes pieds, pas ma main. »'},
+{art:'cour',who:'narr',demo:1,txt:'La canne siffle. À trois pas de là, les feuilles mortes s\'ouvrent en deux.'},
+{art:'cour',who:'mentor',txt:'« Le geste vient du sol, jamais du bras. À toi. Choisis bien ta première technique : c\'est elle qui t\'apprendra à frapper. »'},
 ]},
 q_betes:{lines:[
 {who:'villageois',txt:'« Merci, jeune {nom} ! Depuis la nuit des lanternes, les bêtes n\'ont plus peur du feu. On dit qu\'elles fuient quelque chose, là-haut. »'},
@@ -7870,7 +7872,8 @@ if(S&&G.scene)S.interior=G.scene.type==='interior'
 ?{id:G.scene.id,x:P.x,y:P.y}:null;
 saveGameBeforeInteriors();
 };
-const SAVE_KEY='murim_ascension_v1';
+const DECOUVERTE=(()=>{try{return /[?&]decouverte\b/.test(location.search);}catch(e){return false;} })();
+const SAVE_KEY='murim_ascension_v1'+(DECOUVERTE?'_decouverte':'');
 let S=null;
 let sauveSession=0;
 function newSave(o){
@@ -27361,6 +27364,7 @@ if(n.geste==='mort'){
 root.rotation.x=0;
 poseHumanModel(md,'death',1,false,t,0.12);
 if(!md.m.acts.death)root.rotateX(1.25);
+}else if(parle&&PLAN.demo&&demoPose(md,root,performance.now() / 1000)){o._rdt=t;
 }else{
 root.rotation.x=0;
 const mv=n.cap!=null;poserPnj(md,root,mv,t,n.anim,look,1.2);
@@ -28922,7 +28926,7 @@ function prologueJoue(){
 const st=typeof STORY!=='undefined'&&STORY.cur&&STORY.cur.id==='prologue'?STORY:null,ligne=st&&st.art==='aube'?storyLine():null,art=ligne&&ligne.who==='masque'?'fendu':st&&st.art;
 if(!st||!curScene||curScene.type!=='region'||!PROLO_PLANS[art]||!MDL.lib.joueur){prologueFin();return false;}
 const t=performance.now() / 1000,hx=W(P.x),hz=W(P.y);
-if(!PROLO.on){PROLO.on=true;PROLO.art='';planGensFin();PLAN.on=PLAN.genou=false;PLAN.cle=null;}
+if(!PROLO.on){PROLO.on=true;PROLO.art='';planGensFin();PLAN.on=PLAN.genou=PLAN.demo=false;PLAN.cle=null;}
 if(!PROLO.gens||PROLO.gens.monde!==world){prologueSortie();PROLO.caches.clear();PROLO.gens=prologueGens();}
 if(PROLO.art!==art){PROLO.art=art;PROLO.t0=t;}
 const G2=PROLO.gens,u=t-PROLO.t0,pl=PROLO_PLANS[art],q=1-Math.exp(-u*0.35),por=VW<VH,fixe=typeof reducePref==='function'&&reducePref();
@@ -29037,10 +29041,23 @@ if(OBJ.feu>0){const o=pc('#ffc85a').c,f=OBJ.feu*venue*(calme?0.85:0.8+0.2*Math.s
 glows.add(q.x,q.y,q.z,e*(d.halo?1.5:1.7),c,(d.halo||0.3)*bat*venue);if(d.halo)glows.add(q.x,q.y,q.z,e*0.75,c,d.halo*bat*venue);for(let i=0;i<9;i+=fxRich()?1:2){const k=(u*0.22+i*0.111)%1,a=i*2.4+u*0.4;glows.add(m.position.x+Math.cos(a)*e*0.55,m.position.y+(k-0.45)*e,m.position.z+Math.sin(a)*e*0.55,0.035,c,Math.sin(Math.PI*k)*venue*0.8);}
 }
 function planGensFin(){if(OBJ.m)OBJ.m.visible=OBJ.v.visible=false;for(const g of PLAN.gens.values()){oublierOmbres(g.root);dyn.remove(g.root);if(g.face)dyn.remove(g.face);g.mats.forEach(libererMat);if(g.md)disposeModel(g.md.m);}PLAN.gens.clear();}
+const DEMO={cycle:2.6,debut:0.45,vit:0.85};
+function demoPose(md,root,t){
+const cap=Math.atan2(PLAN.c[2]-root.position.z,PLAN.c[0]-root.position.x)-(VW<VH?0.75:1.05);
+const a=md.m.acts&&md.m.acts.attack;if(!a||(typeof reducePref==='function'&&reducePref()))return false;
+const dur=a.getClip().duration,u=(t-PLAN.t0-DEMO.debut)%DEMO.cycle,long=dur / DEMO.vit;root.rotation.set(0,-cap,0);
+if(t-PLAN.t0<DEMO.debut||u>long)return false;
+md.m.fige=Math.min(dur*0.98,u*DEMO.vit);poseHumanModel(md,'attack',1,false,t,0.12);
+const k=(u-long*0.34) / 0.6;if(k<=0||k>=1)return true;
+const x=root.position.x,y=root.position.y,z=root.position.z,or=col('#ffd98a'),clair=col('#fffaf0'),q=1-(1-k)*(1-k),cx=Math.cos(cap),cz=Math.sin(cap);
+FORGE.pose('lame',x+cx*q*1.6,y+1.05,z+cz*q*1.6,[cap,0.05,0.25],1.5+0.7*q,or,clair,1-k*0.6,k,1);
+for(let i=0;i<10;i++){const c=i%2?1:-1,d=0.9+(i*0.29%2.4),e=0.15+q*(0.5+(i%3)*0.3);glows.add(x+cx*d-cz*c*e,y+0.06+Math.sin(k*Math.PI)*(0.25+(i%4)*0.13),z+cz*d+cx*c*e,0.13,pc('#c98a3a').c,0.8*(1-k));}
+return true;
+}
 function planGensPoser(t){
 for(const g of PLAN.gens.values()){
 const ry=Math.atan2(-(P.y-g.n.y),P.x-g.n.x);g.root.visible=g.n===PLAN.n||!planGene(W(g.n.x),W(g.n.y),g.n);
-g.root.position.set(W(g.n.x),hSol(g.n.x,g.n.y),W(g.n.y));g.root.rotation.set(0,ry,0);if(g.md)poseHumanModel(g.md,'idle',0.5,false,t,0.3);if(g.md&&g.n===PLAN.n&&PLAN.parle)gesteParole(g.md.m,g.root,t-PLAN.t0,g.n.x%6);
+g.root.position.set(W(g.n.x),hSol(g.n.x,g.n.y),W(g.n.y));g.root.rotation.set(0,ry,0);if(g.md&&!(PLAN.demo&&g.n===PLAN.n&&demoPose(g.md,g.root,t)))poseHumanModel(g.md,'idle',0.5,false,t,0.3);if(g.md&&g.n===PLAN.n&&PLAN.parle)gesteParole(g.md.m,g.root,t-PLAN.t0,g.n.x%6);
 if(g.face){g.face.visible=g.root.visible&&!!g.tete;if(g.tete){g.root.updateMatrixWorld(true);g.tete.getWorldPosition(g.face.position);g.face.position.x+=Math.cos(ry)*0.075;g.face.position.z-=Math.sin(ry)*0.075;g.face.position.y+=0.085;g.face.rotation.set(0,ry,0);} }
 }
 }
@@ -29051,12 +29068,12 @@ return(R3.statics||[]).some((o)=>o.n===n&&o.md)&&Math.hypot(n.x-P.x,n.y-P.y)<9*M
 }
 function planChoisir(L){
 PLAN.gardien=L.victoire?P:L.gardien&&G.boss?G.boss:null;PLAN.victoire=!!L.victoire;PLAN.carton=!!L.carton;if(PLAN.gardien){
-const b=PLAN.gardien,x=W(b.x),z=W(b.y),f=L.victoire?P.face:Math.atan2(P.y-b.y,P.x-b.x),rec=L.victoire?6:9;planGensFin();Object.assign(PLAN,{n:null,cap:null,vu:false,parle:false,moi:false,genou:false,aube:false,objet:null,fov:VW<VH?50:36});
+const b=PLAN.gardien,x=W(b.x),z=W(b.y),f=L.victoire?P.face:Math.atan2(P.y-b.y,P.x-b.x),rec=L.victoire?6:9;planGensFin();Object.assign(PLAN,{n:null,cap:null,vu:false,parle:false,moi:false,genou:false,demo:false,aube:false,objet:null,fov:VW<VH?50:36});
 PLAN.v=[x,hSol(b.x,b.y),z];PLAN.a=f+0.45;for(const a of[0.45,-0.45,0.9,-0.9,0.1,1.5,-1.5])if(planLibre(x+Math.cos(f+a)*rec,z+Math.sin(f+a)*rec,x,z)){PLAN.a=f+a;break;}
 PLAN.c=[x+Math.cos(PLAN.a)*9,1,z+Math.sin(PLAN.a)*9];return true;
 }
 if(L.carton){
-const x=W(P.x),z=W(P.y),por=VW<VH;planGensFin();Object.assign(PLAN,{n:null,cap:null,vu:false,parle:false,moi:false,genou:false,aube:false,objet:null,fov:por?46:38});
+const x=W(P.x),z=W(P.y),por=VW<VH;planGensFin();Object.assign(PLAN,{n:null,cap:null,vu:false,parle:false,moi:false,genou:false,demo:false,aube:false,objet:null,fov:por?46:38});
 PLAN.v=[x,hSol(P.x,P.y)+(por?3.2:4.6),z-6];PLAN.c=[x+5,hSol(P.x,P.y)+12,z+21];return true;
 }
 const hx=W(P.x),hz=W(P.y),ls=L.pnj?[]:STORY.cur.sc.lines;let n=L.pnj?planPnj(L,L.pnj):null;
@@ -29064,9 +29081,10 @@ for(let j=0;j<ls.length&&!n;j++)for(const i of[STORY.i-j,STORY.i+j])if(!n&&ls[i]
 const parle=!!n&&L.who!=='toi'&&L.who!=='narr'&&planPnj(L,L.pnj)===n,moi=L.who==='toi',nx=n?W(n.x):0,nz=n?W(n.y):0;
 let ux=Math.cos(P.face),uz=Math.sin(P.face),d=0;
 if(n){d=Math.hypot(nx-hx,nz-hz);if(d>0.3){ux=(nx-hx) / d;uz=(nz-hz) / d;} }
-PLAN.n=n;PLAN.cap=n?Math.atan2(uz,ux):null;PLAN.vu=parle||moi;PLAN.parle=parle;PLAN.moi=moi;PLAN.genou=!!L.genou;PLAN.lettres=String(L.txt||L.t||L.text||'').length;PLAN.aube=L.art==='aube'&&L.who==='narr';PLAN.objet=L.objet||(L.who==='moxuan'?'lettre':null);
+PLAN.n=n;PLAN.cap=n?Math.atan2(uz,ux):null;PLAN.vu=parle||moi;PLAN.parle=parle;PLAN.moi=moi;PLAN.genou=!!L.genou;PLAN.demo=!!L.demo&&!!n;PLAN.lettres=String(L.txt||L.t||L.text||'').length;PLAN.aube=L.art==='aube'&&L.who==='narr';PLAN.objet=L.objet||(L.who==='moxuan'?'lettre':null);
 const por=VW<VH,essais=[];
-const[sx,sz,av,co,y,vy,fov]=parle?(L.genou?[nx,nz,-Math.min(d+1.15,3),0.85,0.8,1.4,34]:[nx,nz,-Math.min(d+1.15,3),0.85,1.62,1.42,30])
+const[sx,sz,av,co,y,vy,fov]=PLAN.demo?[nx,nz,-1.2,por?4.6:5,1.5,por?0.8:0.85,por?32:38]
+:parle?(L.genou?[nx,nz,-Math.min(d+1.15,3),0.85,0.8,1.4,34]:[nx,nz,-Math.min(d+1.15,3),0.85,1.62,1.42,30])
 :moi&&L.genou?[hx,hz,2.6,1.05,1.25,0.72,32]
 :moi?[hx,hz,2.6,1.05,1.5,1.4,30]
 :n&&d<4?(por?[(hx+nx) / 2,(hz+nz) / 2,-4.4,1.9,1.45,1.2,33]:[(hx+nx) / 2,(hz+nz) / 2,0.2,Math.max(3.6,d*1.25),1.2,1.25,36])
@@ -36157,6 +36175,7 @@ if(!ONLINE.backend||typeof ONLINE.backend.accessToken!=='function')return null;
 try{return await ONLINE.backend.accessToken();}catch(e){return null;}
 }
 async function afterLogin(){
+if(DECOUVERTE)return;
 const u=ONLINE.backend.user();
 if(!u||(ONLINE.user&&ONLINE.user.id===u.id))return;
 ONLINE.user=u;
@@ -37079,6 +37098,16 @@ if(!base.ok)return base;
 const g=storyRegionGate(R);
 return g?{ok:false,why:g.why}:base;
 };
+function scenesVues(c){
+const vues=[];
+for(const q of MAIN_QUESTS)if((q.chap||12)===c)for(const id of[q.scene,q.after])if(id&&STORY_SCENES[id]&&S.story.seen[id]&&!vues.some((v)=>v.id===id)){const nom=STORY_SCENES[id].title||q.short||q.txt;vues.push({id,nom:vues.some((v)=>v.nom===nom)?nom+' · suite':nom});}
+return vues;
+}
+function revoirScenes(c){
+const vues=scenesVues(c);if(!vues.length)return null;
+return el('details',{class:'revoir'},el('summary',{style:'cursor:pointer;min-height:44px;display:flex;align-items:center;color:#e9d48a'},'▸ Revoir les scènes ('+vues.length+')'),
+el('div',{class:'row',style:'flex-wrap:wrap;gap:6px;margin:0 0 8px'}, ...vues.map((v)=>el('button',{class:'btn sm',onclick:()=>{closePanel();playScene(v.id,true);} },v.nom))));
+}
 const renderQuestsBeforeStory=renderQuests;
 renderQuests=function(b){
 const q=currentQuest();const chap=q?q.chap||12:12;const C=STORY_CHAPTERS[chap];
@@ -37089,7 +37118,8 @@ row.append(el('button',{class:'btn sm',onclick:()=>{closePanel();playScene('prol
 const last=q&&MAIN_QUESTS[S.quest-1];
 if(last&&last.after)row.append(el('button',{class:'btn sm',onclick:()=>{closePanel();playScene(last.after,true);} },'Revoir la dernière scène'));
 b.append(row);
-for(let c=1;c<chap;c++){const K=STORY_CHAPTERS[c];b.append(el('div',{class:'q done'},el('div',null,'Chapitre '+K.n+' · '+K.name,el('small',null,K.sum))));}
+for(let c=1;c<chap;c++){const K=STORY_CHAPTERS[c];b.append(el('div',{class:'q done'},el('div',null,'Chapitre '+K.n+' · '+K.name,el('small',null,K.sum))));const r=revoirScenes(c);if(r)b.append(r);}
+if(q){const r=revoirScenes(chap);if(r)b.append(r);}
 const wrap=el('div');renderQuestsBeforeStory(wrap);
 const h=wrap.querySelector('h2');if(h)h.remove();
 b.append(...wrap.childNodes);
@@ -55389,6 +55419,29 @@ const act=allieRouteId(),A=act&&allieRouteDef(act);
 box.append(el('p',{class:'hint'},A?A.nom+' frappe ce que tu combats et lance « '+A.tech+' » de temps à autre. Pas de compagnie dans l\'arène, en duel ni dans les intérieurs.':'Invite un allié : il marche avec toi, combat à tes côtés et parle en chemin.'));
 };
 }
+function decouvertePartie(){
+const s=newSave({name:'Visiteur',start:'qinghe',look:{} });
+Object.assign(s,{level:100,rank:8,elu:true,comp:2500,gold:5e6,pa:40,nexusDone:true,points:0,rep:5000,attrs:{FOR:60,POW:60,END:60,VIE:60,SWD:57},pills:{hp:50,qi:50} });
+for(const k in s.mats)s.mats[k]=200;for(const k in CATALYSTS)s.cats[k]=5;for(const k in s.frep)s.frep[k]=5000;
+for(const id in TECHS)s.techs[id]={lvl:100,xp:0};
+s.slots=Object.keys(TECHS).sort((a,b)=>TECHS[b].rar-TECHS[a].rar).slice(0,4);
+for(const sl of SLOTS){const it=makeItem(100,6,sl.k);it.refine=REFINE.length-1;s.equip[sl.k]=it;}
+for(const r of[2,3,4,5,6])s.bag.push(makeItem(100,r,'arme'),makeItem(100,r,'armure'));
+s.unlocked=REGIONS.map((r)=>r.id);s.discovered=s.unlocked.slice();
+for(const id of s.unlocked){const d=fogDims(id);s.fog[id]='1'.repeat(d.cols*d.rows);}
+for(const id in DUNGEONS)s.dungeons[id]=1;
+s.montures.owned=Object.keys(MONTURES);s.compagnons={active:null,vus:Object.keys(COMPAGNONS),xp:20000};
+for(const k in COSMETICS)s.cos[k]=COSMETICS[k].map((x)=>x.id);
+s.base.owned=true;s.alch.noyaux=99;for(const k in HERBES)s.alch.herbes[k]=200;for(const k in PILULES){s.alch.manuels[k]=true;s.alch.pills[k]=20;}
+s.faction=Object.keys(FACTIONS)[0];s.cult.chosen=true;s.settings.coach='off';s.stats.time=36000;
+s.quest=MAIN_QUESTS.length;s.story.prologue=true;
+const vu=(id)=>{const sc=id&&STORY_SCENES[id];if(!sc)return;s.story.seen[id]=1;for(const L of sc.lines)if(L.choice&&L.key)s.voie.choix[L.key]=L.choice[0].k;};
+for(const id of['prologue','ouv_pierre','ouv_serment'])vu(id);for(const q of MAIN_QUESTS){vu(q.scene);vu(q.after);}
+return s;
+}
+function decouvertePreparer(){
+try{if(localStorage.getItem(SAVE_KEY))return false;const s=decouvertePartie();S=null;localStorage.setItem(SAVE_KEY,JSON.stringify(s));return true;}catch(e){return false;}
+}
 const CRYPTE_ID='crypte_sceau';
 const CRYPTE_SALLES=[
 null,
@@ -60914,6 +60967,7 @@ window.addEventListener('resize',resizeCanvas);
 window.addEventListener('orientationchange',()=>setTimeout(resizeCanvas,200));
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(resizeCanvas,80));
 try{document.fonts.load('20px "Ma Shan Zheng"','武林攻闪觉血气剑拳影护师商铁静驿盟囊技修图人任设锁空冠手靴带戒符甲菜酒药茶米帆石符布绳贝').then(()=>{if(!$('#create-screen').hidden)drawPreview();});}catch(e){}
+const decouverte=typeof DECOUVERTE!=='undefined'&&DECOUVERTE;if(decouverte)decouvertePreparer();
 const saved=loadGame();
 const status=saveBootStatus(saved);
 if(status.ok){
@@ -60925,6 +60979,7 @@ else if(!saved&&typeof loadGame.erreur!=='undefined'&&loadGame.erreur)$('#t-meta
 if(status.ok&&saved&&loadGame.depuis&&loadGame.depuis!=='principale'){
 $('#t-meta').textContent=saved.name+' · reprise de la dernière copie intacte. La sauvegarde endommagée n’a pas été effacée.';
 }
+if(decouverte&&status.ok)$('#t-meta').textContent='Partie de découverte : '+saved.name+', niveau '+saved.level+'. Ta vraie partie n\'est pas touchée.';
 const protegee=!status.ok&&(!!status.message||!!loadGame.erreur);
 $('#t-continue').onclick=()=>{
 const s=loadGame();const check=saveBootStatus(s);
