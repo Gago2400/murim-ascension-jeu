@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Murim Ascension</title>
-<meta name="murim-build" content="7210bff1000f">
+<meta name="murim-build" content="d2730fc822f1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2520,7 +2520,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="7210bff1000f" aria-label="Identifiant de version">Version générée : 7210bff1000f</div>
+      <div class="meta" id="t-build" data-build="d2730fc822f1" aria-label="Identifiant de version">Version générée : d2730fc822f1</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -12444,7 +12444,7 @@ break;
 }
 case'chase':{
 if(!e.aggro){e.state='return';break;}
-if(estBete(e)&&e.maxHp>0&&e.hp / e.maxHp<=0.22){
+if(estBete(e)&&!e.combatif&&e.maxHp>0&&e.hp / e.maxHp<=0.22){
 if(!e.panique){e.panique=1;e.state='hesite';e.st=0;e.moving=false;break;}
 e.state='flee';e.aggro=false;break;
 }
@@ -22182,6 +22182,76 @@ put('sph','t','#b9b5a4',0,0.98,0,0.36,1.0,0.32,0,0,0.1);put('sph','t','#a9a592',
 for(let k=0;k<7;k++){const h=0.34+k*0.21,w=0.37*Math.sqrt(Math.max(0.12,1-((h-0.98) / 1.02)**2));put('cyl','t',k%2?'#d6d2c2':'#8f8b7a',-(h-0.98)*0.1,h,0,w+0.025,0.045,w*0.9+0.025,0.1,0,k%2?0.34:-0.22);}
 for(let k=0;k<6;k++){const g=k*TAU / 6+0.3,L=k%2?1.5:1.1;put('cyl','t','#d6d2c2',Math.cos(g)*L*0.42,L*0.45,Math.sin(g)*L*0.42,0.014,L*1.22,0.014,-Math.sin(g)*0.75,0,Math.cos(g)*0.75);}
 break;
+case'palissade_front':
+{const g=d.ang||0,C=Math.cos(g),N=Math.sin(g);paint='wood';for(let k=0;k<7;k++){const x=(k-3)*0.42,h=1.5+((k*7)%3)*0.18,u=x*C,v=-x*N;put('cyl','t',k%2?'#5a4632':'#6a5238',u,h / 2,v,0.12,h,0.12,-0.28*C,0,0.28*N);put('cone','t','#7a6248',u-0.28*h / 2*N,h+0.1,v-0.28*h / 2*C,0.12,0.34,0.12,-0.28*C,0,0.28*N);}put('box','t','#4a3828',0,0.6,0,3.0,0.12,0.12,0,g,0);put('box','t',d.t||'#8a2a34',0,0.95,0.02,2.9,0.16,0.14,0,g,0);}break;
+case'etendard_front':{
+const c=d.t||'#8a2a34';if(d.bas){put('cyl','t','#4a3626',0,0.14,0,0.07,3.2,0.07,0,0,1.45);put('box','t',c,0.7,0.06,0.5,1.5,0.04,0.9,0,0.2,0);break;}
+put('cyl','t','#4a3626',0,1.9,0,0.07,3.8,0.07);put('sph','t','#c89a50',0,3.85,0,0.12,0.16,0.12);put('box','t','#4a3626',0.42,3.55,0,0.95,0.06,0.06);
+for(let k=0;k<4;k++)put('box','t',k%2?c:nuanceHex(c,seedRng(9),0.12),0.45+(k>2?0.08:0),3.22-k*0.52,0.03*k,0.82-(k>2?0.24:0),0.54,0.05,0.05*k,0,0);put('box','t','#e8d8b0',0.45,2.7,0.06,0.3,0.3,0.03,0,0,0.78);break;
+}
+case'trouee_ciel':{
+const n=d.n||0,tr=(k)=>{const q=Math.sin(n*12.9898+k*78.233)*43758.5453;return q-Math.floor(q);};
+for(let k=0;k<3;k++){const x=(tr(k)-0.5)*3,z=(tr(k+5)-0.5)*4.4,w=2.5+tr(k+9)*1.3,q=1.9+tr(k+13)*1.2,a=tr(k+17)*3;put('sph','t','#f4f0ff',x,0.015,z,w*1.1,0.05,q*1.1,0,a,0);put('sph','b',k%2?'#24407e':'#2c4c92',x,0.032,z,w,0.055,q,0,a,0);}
+for(let k=0;k<6;k++)put('sph','b','#e8f0ff',(tr(k+21)-0.5)*4.4,0.085,(tr(k+25)-0.5)*4.6,0.05,0.012,0.05);break;
+}
+case'nuage_ferme':
+put('cyl','t','#d8b878',0,0.09,0,2.05,0.1,2.05);for(let k=0;k<7;k++){const a=k*TAU / 7;put('sph','t',k%2?'#ffffff':'#f2ecfa',Math.cos(a)*1.5,0.1,Math.sin(a)*1.5,0.85,0.22,0.75);}put('cyl','t','#fffdf6',0,0.13,0,1.7,0.12,1.7);break;
+case'maison_souvenir':{
+paint='wood';for(let k=0;k<9;k++)put('box','t',k%2?'#b08a5c':'#a57f52',-4+k,0.03,0,0.97,0.05,6.2);
+for(const[x,z,w,q]of[[0,-3.1,9.2,0.2],[-4.6,-0.4,0.2,5.4],[4.6,-0.4,0.2,5.4]]){put('box','t','#e8dcc4',x,0.42,z,w,0.8,q);put('box','t','#7a4a2e',x,0.86,z,w+0.1,0.1,q+0.08);}
+for(const[x,z]of[[-4.6,-3.1],[4.6,-3.1],[-4.6,2.4],[4.6,2.4],[-1.1,-3.1],[1.1,-3.1]])put('cyl','t','#7a4a2e',x,1.25,z,0.12,2.5,0.12);put('box','t','#7a4a2e',0,2.5,-3.1,9.4,0.16,0.2);
+put('cyl','t','#8a5a38',-1.6,0.62,-0.9,1.0,0.09,1.0);put('cyl','t','#6a4228',-1.6,0.32,-0.9,0.16,0.6,0.16);for(let k=0;k<4;k++){const a=k*TAU / 4+0.5,x=-1.6+Math.cos(a)*0.66,z=-0.9+Math.sin(a)*0.66;put('cyl','t','#f4efe4',x,0.71,z,0.17,0.1,0.17);put('cyl','t','#7a4a2e',-1.6+Math.cos(a)*1.45,0.24,-0.9+Math.sin(a)*1.45,0.26,0.42,0.26);}put('cyl','t','#3a3030',-1.6,0.76,-0.9,0.26,0.18,0.26);
+put('box','t','#8a5a38',3.2,0.3,-1.9,1.7,0.4,1.0);put('box','t','#c85a5a',3.35,0.53,-1.9,1.3,0.1,0.94);put('box','t','#f4efe4',2.55,0.57,-1.9,0.36,0.14,0.7);
+put('box','t','#e8b43a',3.3,1.65,-2.95,0.7,0.7,0.04,0,0,0.78);put('box','t','#c8463a',3.3,1.65,-2.92,0.3,0.3,0.04,0,0,0.78);for(let k=0;k<3;k++)put('box','t','#c8463a',3.3+k*0.06,1.05-k*0.2,-2.93,0.12,0.07,0.03);
+paint=null;break;
+}
+case'gong_soir':
+paint='wood';for(const x of[-0.8,0.8])put('cyl','t','#7a3a2a',x,1.0,0,0.09,2.0,0.09);put('box','t','#7a3a2a',0,2.0,0,2.1,0.13,0.16);paint=null;put('cyl','t','#b88a3c',0,1.15,0,0.6,0.09,0.6,Math.PI / 2,0,0);put('cyl','t','#d8ac58',0,1.15,0.05,0.22,0.07,0.22,Math.PI / 2,0,0);break;
+case'trait_craie':put('box','t','#cfc8b4',0,0.035,0,0.13,0.012,1.2,0,d.ang||0,0);put('box','t','#a09a88',0.05,0.03,0.3,0.2,0.01,0.5,0,(d.ang||0)+0.1,0);break;
+case'cor_front':
+paint='wood';for(const x of[-0.5,0.5])for(const z of[-1,1])put('cyl','t','#5a4230',x,0.55,z*0.22,0.05,1.15,0.05,z*0.35,0,0);put('box','t','#6a4e38',0,1.05,0,1.2,0.08,0.08);paint=null;
+for(let k=0;k<6;k++)put('cyl','t',k%2?'#a87c3c':d.t||'#c89a50',-0.85+k*0.34,1.2+k*k*0.024,0,0.09+k*0.035,0.38,0.09+k*0.035,0,0,-1.45+k*0.1);put('sph','t','#3a2a18',1.08,1.88,0,0.12,0.26,0.26);break;
+case'pupitre':{
+const g=d.ang||0,C=Math.cos(g),N=Math.sin(g),at=(x,z)=>[x*C+z*N,-x*N+z*C];paint='wood';
+for(const[x,z]of[[-0.4,-0.24],[0.4,-0.24],[-0.4,0.24],[0.4,0.24]]){const[u,v]=at(x,z);put('box','t','#4a2e1c',u,0.36,v,0.07,0.72,0.07,0,g,0);}
+put('box','t','#6e4528',0,0.75,0,1.0,0.07,0.66,0,g,0);put('box','t','#8a5a34', ...(([u,v])=>[u,0.3,v])(at(0,0)),0.86,0.05,0.5,0,g,0);paint=null;
+{const[u,v]=at(-0.12,0.02);put('box','t','#f2ead2',u,0.795,v,0.5,0.015,0.42,0,g,0);for(let k=0;k<4;k++){const[p,q]=at(-0.28+k*0.105,0.02);put('box','t','#26202c',p,0.806,q,0.022,0.01,0.3-(k%2)*0.08,0,g,0);} }
+{const[u,v]=at(0.33,0.12);put('cyl','t','#1c1a22',u,0.81,v,0.09,0.05,0.09);const[p,q]=at(0.3,-0.12);put('cyl','t','#a83a3a',p,0.82,q,0.018,0.34,0.018,Math.PI / 2,0,g);}
+if(d.lampe){const[u,v]=at(0.42,-0.24);put('cyl','t','#3a2a1c',u,0.95,v,0.025,0.4,0.025);put('sph','b','#ffd890',u,1.2,v,0.13,0.17,0.13);}
+break;
+}
+case'miroir_etoile':
+for(let k=0;k<3;k++){const a=k*TAU / 3;put('cyl','t','#4a3a24',Math.cos(a)*0.26,0.45,Math.sin(a)*0.26,0.05,0.95,0.05,-Math.sin(a)*-0.45,0,Math.cos(a)*0.45);}
+put('cyl','t','#7a5c30',0,0.92,0,0.34,0.08,0.34);put('cyl','t','#b88a44',0,1.0,0,0.09,0.2,0.09);put('sph','t','#c89a50',0,1.5,0,0.5,0.5,0.12,0,0.6,0);put('sph','b','#bfe0ff',0,1.5,0,0.4,0.4,0.15,0,0.6,0);
+put('cyl','t','#5a5662',0,0.05,0,0.72,0.1,0.72);break;
+case'porte_etoile':
+put('box','t','#5c5a58',0,0.12,0.2,4.2,0.24,1.5);for(const x of[-1.5,1.5]){put('box','t','#8a857a',x,1.75,0,0.55,3.3,0.7);put('box','t','#6e6a62',x,0.45,0,0.75,0.5,0.9);put('box','t','#a39c8c',x,3.25,0,0.75,0.3,0.9);}
+put('box','t','#8a857a',0,3.6,0,4.3,0.42,0.85);put('box','t','#3a3f4c',0,3.92,0,4.9,0.2,1.2);put('box','t','#2c303c',0,4.1,0,4.0,0.2,0.8);for(const x of[-2.4,2.4])put('box','t','#3a3f4c',x,4.02,0,0.35,0.16,1.2,0,0,x<0?-0.5:0.5);
+for(const x of[-0.61,0.61]){put('box','t','#1f2c54',x,1.8,0,1.16,3.1,0.24);for(const y of[0.55,1.8,3.05])put('box','t','#8a6a34',x,y,0.13,1.12,0.09,0.05);}
+for(const[x,y]of[[-0.9,2.75],[-0.62,2.45],[-0.3,2.6],[0.25,2.3],[0.55,2.5],[0.92,2.7],[0.8,1.35],[-0.75,1.2],[-0.4,0.95],[0.45,1.05]])put('sph','b','#ffe6a0',x,y,0.15,0.09,0.09,0.05);
+put('sph','t','#c89a50',0,1.8,0.14,0.3,0.3,0.1);break;
+case'nappe_vase':{
+const n=d.n||0,tr=(k)=>{const q=Math.sin(n*12.9898+k*78.233)*43758.5453;return q-Math.floor(q);};
+for(let k=0;k<3;k++){const x=(tr(k)-0.5)*3,z=(tr(k+5)-0.5)*4.6,w=2.6+tr(k+9)*1.4,q=1.9+tr(k+13)*1.3,a=tr(k+17)*3;put('sph','t','#4a4128',x,0.015,z,w*1.07,0.045,q*1.07,0,a,0);put('sph','t',k%2?'#2c2718':'#332c1b',x,0.03,z,w,0.05,q,0,a,0);}
+for(let k=0;k<3;k++)put('sph','b','#5a6650',(tr(k+21)-0.5)*4,0.075,(tr(k+25)-0.5)*4.4,0.35+tr(k+29)*0.5,0.012,0.2+tr(k+33)*0.25,0,tr(k)*3,0);
+for(let k=0;k<4;k++)put('sph','t','#5a5234',(tr(k+41)-0.5)*4.6,0.07,(tr(k+45)-0.5)*5,0.09+tr(k)*0.08,0.06,0.09+tr(k)*0.08);
+break;
+}
+case'planche_vase':paint='wood';
+for(let k=0;k<3;k++){const a=-(d.ang||0)+(k-1)*0.07,o=(k-1)*0.5;put('box','t',['#9a7e58','#8a6e4a','#a5865e'][k],-Math.sin(d.ang||0)*o,0.2+(k%2)*0.02,Math.cos(d.ang||0)*o,3.1-k*0.3,0.09,0.44,0,a,0.02*(k-1));}
+for(const s of[-0.95,0.95])put('cyl','t','#3e2f20',Math.cos(d.ang||0)*s,0.07,Math.sin(d.ang||0)*s,0.09,1.9,0.09,Math.PI / 2,0,(d.ang||0));
+break;
+case'pieu_nom':paint='wood';
+put('cyl','t','#4a3826',0,0.85,0,0.11,1.9,0.11,0.05,0,0.06);put('box','t','#8a7250',0.02,1.35,0.13,0.42,0.72,0.05,-0.08,0,0.06);
+for(let k=0;k<3;k++)put('box','t','#2a1d12',0.02,1.56-k*0.2,0.17,[0.2,0.26,0.16][k],0.05,0.02,-0.08,0,0.06);
+put('cyl','t','#a83028',-0.03,0.86,0,0.145,0.09,0.145,0.05,0,0.06);put('box','t','#a83028',0.13,0.7,0.05,0.035,0.32,0.035,0,0,0.2);
+break;
+case'marmite_lu':paint='wood';
+for(let k=0;k<5;k++)put('ico','t','#5a564c',Math.cos(k*1.257)*0.72,0.16,Math.sin(k*1.257)*0.72,0.24,0.2,0.24,0,k,0);
+put('sph','t','#2a2624',0,0.78,0,0.72,0.58,0.72);put('cyl','t','#3a3430',0,1.14,0,0.7,0.1,0.7);put('cyl','b','#e8b868',0,1.2,0,0.6,0.03,0.6);
+put('box','t','#7a5a3a',2.6,0.74,0.2,2.6,0.09,1.0);for(const[a,b]of[[1.5,-0.2],[3.7,-0.2],[1.5,0.6],[3.7,0.6]])put('box','t','#4a3422',a,0.36,b,0.1,0.72,0.1);
+for(const b of[-0.75,1.15])put('box','t','#5e4630',2.6,0.42,b,2.4,0.08,0.32);for(let k=0;k<8;k++)put('cyl','t','#e8e0cc',1.6+(k%4)*0.66,0.84,k<4?-0.08:0.48,0.13,0.1,0.13);
+break;
 case'tonneau':paint='wood';put('cyl','t','#6a4a2c',0,0.42,0,0.38,0.85,0.38);break;
 case'panneau':{
 paint='wood';
@@ -26674,6 +26744,7 @@ if(!selle&&!roll)semelleHero(v);
 if(!roll&&!hit&&!sw&&!selle&&cle==='idle')v._souffle=souffleIdle(v.m,t,0.16);
 else if(!P.dead)v._souffle=0;
 const pa=alphaEsquive();setAlpha(v.mats,pa);showModelInk(v.m,pa>0.99);showInk(v.ink,pa>0.99);
+if(typeof ETAPE!=='undefined'&&ETAPE.etat&&ETAPE.etat.vase>0)v.root.position.y-=Math.min(1,ETAPE.etat.vase)*1.05;
 if(window.__m)R3.hauteurHeros=+(v.root.position.y-hSol(P.x,P.y)).toFixed(3);
 remanenceHero(v,selle?0:roll>0?Math.max(0.01,roll):P.dash?clamp(P.dash.t / (P.dash.dur||0.2),0.01,1):0,roll>0?REM_BLEU:(P.dash&&P.dash.color)||REM_BLEU);
 }else if(P.dead){
@@ -26872,7 +26943,7 @@ const r=Math.max(0.2,W(e.r));const K=enemyMats();
 const rare=e.rarePoi&&e.rarePoi.rare&&BETES_RARES[e.rarePoi.rare.name],nom=rare||(BOSS_MU[e.id]?e.id:BETES_FAMILLES[e.d.kind]);
 const b=e.duel||!nom?buildHumain(e,r,K):BOSS_VUES.construire(e,r,K,nom);
 b.mats=K.mats;b.r=r;b.modele=e.duel?null:nom;dyn.add(b.root);
-b.sc0=b.root.scale.x||1;
+if(e.taille)b.root.scale.multiplyScalar(e.taille);b.sc0=b.root.scale.x||1;
 b.ink=b.inkM||(b.contour?{root:b.root,chunks:[{k:b.contour(encreDe),peau:true}]}:addInk(b.root));
 if(e.d.kind!=='bird')blobShadow(b.root,r*1.15,r*0.95);
 b.top=b.topM||2.0*(e.duel?(e.legend?1.15:1):r / 0.5*0.9) / r;
@@ -26927,6 +26998,17 @@ const st=ETAPE.etat,p=etapeLieux(G.scene,cE.e).but,y=hSol(p.x,p.y)+0.06,f=(t-st.
 decal(fxDecalP,MODE.ringfx,p.x,p.y,y,1.25,pret?'#fff2c0':'#ff9a4a',0.95,{r:1.05,w:0.16,time:t});if(f>0&&f<1.2){const R=1.05+Math.max(0,1-f)*3.2;decal(fxDecalP,MODE.ringfx,p.x,p.y,y+0.01,R+0.2,'#ffd27a',0.9,{r:R,w:0.12,time:t});}
 glows.add(W(p.x),y+0.86,W(p.y),0.8+chaud*1.6+(t-(st.eclat||-9)<0.25?2.2:0),pc('#ff8a3a'),0.5+chaud*0.45);
 }
+if(cE&&cE.e.k==='filature'&&ETAPE.etat&&ETAPE.etat.parti){const a=(G.acteurs||[]).find((v)=>v.id==='cible'),q=ETAPE.etat.regard||0;if(a){const y=hSol(a.x,a.y),hc=q===2?'#ff4a2a':q?'#ffc04a':'#8fb0d8';decal(fxDecalP,MODE.ringfx,a.x,a.y,y+0.05,5.3,hc,q?0.85:0.4,{r:5,w:0.12,time:t});glows.add(W(a.x),y+2.35,W(a.y),q===2?1.1:q?0.8:0.4,pc(hc),q?1:0.5);if(q===2)decal(fxDecalP,MODE.ringfx,a.x,a.y,y+0.05,18.4,hc,0.35,{r:18,w:0.2,time:t});} }
+if(cE&&cE.e.k==='breches'){const L=etapeLieux(G.scene,cE.e),st=ETAPE.etat;L.points.forEach((p,i)=>{const v=(st&&st.p&&st.p[i])||0,hc=v>0.66?'#ff4a2a':v>0.33?'#ffb04a':'#8fb0ff',y=hSol(p.x,p.y),q=0.75+0.25*Math.sin(t*(3+v*9));decal(fxDecalP,MODE.ringfx,p.x,p.y,y+0.05,3.6,hc,0.7*q,{r:3.3,w:0.14,time:t});if(v>0.02)decal(fxDecalP,MODE.ringfx,p.x,p.y,y+0.06,3.4*v+0.2,hc,0.8,{r:3.2*v,w:0.3,time:t});for(let k=0;k<6;k++){const u=(t*(0.3+v*0.5)+k / 6)%1;glows.add(W(p.x)+Math.sin(k*2.4)*1.6,y+0.2+u*(1.6+v*2.4),W(p.y)-1.4+Math.cos(k*1.7)*0.5,0.7+v*0.7,pc(v>0.66?'#ff5a3a':'#8a5aff'),(1-u)*(0.35+v*0.5));} });}
+if(cE&&cE.e.k==='cadran'){
+const L=etapeLieux(G.scene,cE.e),st=ETAPE.etat,rot=(st&&st.rot)||cE.e.tours,yb=hSol(L.but.x,L.but.y);glows.add(W(L.but.x),yb+1.5,W(L.but.y),rot.every((r)=>!r)?5:0.9+0.15*Math.sin(t*3),pc('#ffe6a0'),0.8);
+L.points.forEach((p,i)=>{const v=L.points[i+1]||L.but,g=angTo(p.x,p.y,v.x,v.y)+rot[i]*Math.PI / 2,ok=!rot[i],n=Math.min(26,Math.round((ok?dist(p.x,p.y,v.x,v.y) / M:6) / 0.45)),y=hSol(p.x,p.y)+1.5;for(let k=1;k<=n;k++){const u=k*0.45,w=0.75+0.25*Math.sin(t*6-k*0.7);glows.add(W(p.x)+Math.cos(g)*u,y,W(p.y)+Math.sin(g)*u,ok?0.55:0.42,pc(ok?'#ffd86a':'#8ab8ff'),(ok?0.8:0.65*(1-k / (n+4)))*w);} });
+}
+if(cE&&cE.e.k==='vase'&&ETAPE.etat&&ETAPE.etat.dit){
+const st=ETAPE.etat,k=clamp(st.vase||0,0,1),L=etapeLieux(G.scene,cE.e),y0=hSol(P.x,P.y),n=L.points.findIndex((p,i)=>!st.vus[i]),s=n>=0?L.points[n]:L.but;
+decal(fxDecalP,MODE.ringfx,s.x,s.y,hSol(s.x,s.y)+0.12,2.6,'#b8ffb0',0.55+0.25*Math.sin(t*4),{r:2.1,w:0.18,time:t});
+if(k>0.03){decal(fxDecalP,MODE.ringfx,P.x,P.y,y0+0.05,1.9,'#7a9a4a',0.35+0.6*k,{r:0.7+0.9*((t*0.9)%1),w:0.2,time:t});for(let i=0;i<7;i++){const g=i*2.4+0.5,u=(t*0.7+i*0.37)%1;glows.add(W(P.x)+Math.cos(g)*(0.5+0.3*(i%3)),y0+0.1+u*0.5,W(P.y)+Math.sin(g)*(0.5+0.3*(i%3)),0.28*(1-u),pc('#b8d86a'),0.7*k*(1-u));} }
+}
 if(cE&&cE.e.k==='foudre'&&ETAPE.etat&&ETAPE.etat.eclairs){
 const p=etapeLieux(G.scene,cE.e).but;decal(fxDecalP,MODE.ringfx,p.x,p.y,hSol(p.x,p.y)+0.04,12.4,'#4a80ff',0.8,{r:12,w:0.14,time:t});
 for(const z of ETAPE.etat.eclairs){const y=hSol(z.x,z.y),k=clamp((t-z.t0) / (z.t-z.t0),0,1);
@@ -26938,6 +27020,7 @@ const L=etapeLieux(G.scene,cE.e),st=ETAPE.etat,a=angTo(L.but.x,L.but.y,L.depart.
 for(const p of L.points)if(dist2(p.x,p.y,P.x,P.y)<(30*M)**2)decal(fxDecalP,MODE.ringfx,p.x,p.y,hSol(p.x,p.y)+0.05,3,'#8fe0c0',0.85,{r:2.8,w:0.13,time:t});
 for(let i=0;i<n;i++){const s=((t*(st.souffle?1.5:0.6)+i*0.618)%1)*26-13,w=((i*7.3)%20)-10,x=P.x+(ca*s-sa*w)*M,z=P.y+(sa*s+ca*w)*M;for(let k=0;k<3;k++)glows.add(W(x)-ca*k*0.7,hSol(x,z)+0.3+(i%6)*0.5,W(z)-sa*k*0.7,(st.souffle?2.2:1.2)-k*0.5,pc(cE.e.teinte||'#d8a868'),st.souffle?cE.e.voile||0.42:0.3);}
 }
+if(cE&&cE.e.hampe&&ETAPE.etat)etapeLieux(G.scene,cE.e).points.forEach((p,i)=>{if(!ETAPE.etat.vus[i])return;const y=hSol(p.x,p.y),c=pc(cE.e.hampe[i]);for(let k=0;k<12;k++)glows.add(W(p.x),y+0.2+k*0.3,W(p.y),0.26,c,0.8);for(let u=0;u<5;u++)for(let v=0;v<6;v++)glows.add(W(p.x)+0.2+u*0.2,y+3.4-v*0.27+0.1*Math.sin(t*3-u*0.9),W(p.y)+0.08*Math.sin(t*3-u),0.4,c,0.55);});
 if(cE&&cE.e.k==='lumieres')etapeLieux(G.scene,cE.e).points.forEach((p,i)=>{const on=ETAPE.etat&&ETAPE.etat.vus[i],y=hSol(p.x,p.y),k=0.5+0.5*Math.sin(t*5+i*2);glows.add(W(p.x),y+1.3,W(p.y),on?(cE.e.sansFroid?0:3.4+0.3*k):0.9,pc(cE.e.sansFroid?'#eef6e8':'#ffb45a'),on?0.85:0.35+0.2*k);if(on&&!cE.e.sansFroid)decal(fxDecalP,MODE.ringfx,p.x,p.y,y+0.05,7.2,'#ffb45a',0.4,{r:7,w:0.14,time:t});});
 if(cE&&cE.e.k==='enigme')etapeLieux(G.scene,cE.e).points.forEach((p,i)=>{const st=ETAPE.etat,on=!st?0:cE.e.memoire?(st.montre!=null?st.ordre[Math.floor((t-st.montre) / 0.8)]===i&&(t-st.montre)%0.8<0.6:st.touche&&st.touche.i===i&&t-st.touche.t<0.5):st.vus[i],k=0.5+0.5*Math.sin(t*2+i),y=hSol(p.x,p.y),c=pc(cE.e.couleurs[i]);glows.add(W(p.x),y+1.1,W(p.y),on?2.6:1.3+0.2*k,c,on?0.85:0.4);decal(fxDecalP,MODE.ringfx,p.x,p.y,y+0.05,on?1.5:1.1,cE.e.couleurs[i],on?0.9:0.35,{r:on?1.3:0.9,w:0.12,time:t});});
 for(const e of G.enemies)if(e.ronde&&!e.dead){const q=(e.ronde.vu||0) / RONDE.sur;decal(teleP,MODE.cone,e.x,e.y,hSol(e.x,e.y)+0.05,RONDE.portee,q>0.05?'#ff4a2a':'#ffd070',0.32+0.4*q,{ang:e.face,half:RONDE.demi,k:1,r:RONDE.portee,time:t});}
@@ -54955,7 +55038,11 @@ if(c.e.k==='indices'||c.e.k==='lumieres'){const vus=(st&&st.vus)||{},r=L.points.
 if(c.e.k==='enigme'){const n=(st&&st.n)||0,i=(etapeOrdre(c.e,st)||[])[n];if(S.settings.auto&&i!=null)return Object.assign({i,label:c.e.label},L.points[i]);return{x:L.but.x,y:L.but.y,label:c.e.label};}
 if(c.e.k==='poursuite'&&st&&st.parti){const a=(G.acteurs||[]).find((v)=>v.id==='fuyard');if(a)return{x:a.x,y:a.y,label:c.e.label};}
 if(c.e.k==='bourrasque'&&st&&st.dit&&S.settings.auto&&st.leve){const a=L.points.slice().sort((u,v)=>dist2(u.x,u.y,P.x,P.y)-dist2(v.x,v.y,P.x,P.y))[0];return{x:a.x,y:a.y,label:c.e.label};}
-if((c.e.k==='silence'||c.e.k==='bourrasque')&&!(st&&st.dit))return{x:L.depart.x,y:L.depart.y,label:c.e.labelDepart||c.e.label};
+if(c.e.k==='filature'){const a=st&&st.parti&&(G.acteurs||[]).find((v)=>v.id==='cible');if(!a)return{x:L.trajet[0].x,y:L.trajet[0].y,label:c.e.label};if(S.settings.auto&&dist(a.x,a.y,P.x,P.y)<9*M)return{x:P.x,y:P.y,label:c.e.label};return{x:a.x,y:a.y,label:c.e.label};}
+if(c.e.k==='breches'&&st&&st.p){const V=etapeVivants(),i=st.p.map((v,j)=>({v,j})).filter((o)=>V.some((f)=>f.breche===o.j)).sort((u,v)=>v.v-u.v)[0];if(i){const f=V.find((q)=>q.breche===i.j);return{x:f.x,y:f.y,label:(c.e.noms||[])[i.j]||c.e.label};} }
+if(c.e.k==='cadran'&&st&&st.rot){const r=L.points.map((p,i)=>({x:p.x,y:p.y,i,label:c.e.label})).filter((p)=>st.rot[p.i]!==0).sort((u,v)=>dist2(u.x,u.y,P.x,P.y)-dist2(v.x,v.y,P.x,P.y))[0];if(r)return r;}
+if(c.e.k==='vase'&&st&&st.dit){const i=L.points.findIndex((p,j)=>!st.vus[j]);if(i>=0)return{x:L.points[i].x,y:L.points[i].y,label:c.e.labelPlanche||'La planche suivante'};}
+if((c.e.k==='silence'||c.e.k==='bourrasque'||c.e.k==='vase')&&!(st&&st.dit))return{x:L.depart.x,y:L.depart.y,label:c.e.labelDepart||c.e.label};
 if(c.e.k==='escorte'&&!(st&&st.parti))return{x:L.depart.x,y:L.depart.y,label:c.e.labelDepart||c.e.label};
 if(c.e.k==='escorte'){
 const a=(G.acteurs||[]).find((v)=>v.id==='escorte'),d=a?dist(a.x,a.y,P.x,P.y) / M:0;if(d>15)st.seme=1;else if(d<5)st.seme=0;
@@ -54973,13 +55060,14 @@ function acteursVider(){G.acteurs=[];}
 function etapeFoe(d,x,y){
 const e=makeEnemy(ENEMIES[d.base]?d.base:'bandit',Math.max(1,S.level+(d.niv||0)),x,y,Object.assign({aggro:d.calme?false:true},d.elite?{elite:true}:null));
 if(d.beh){e.d=Object.assign({},e.d,{beh:d.beh});e.attacks=buildAttacks(d.beh,e);}
+if(d.taille){e.taille=d.taille;e.r*=d.taille;e.size*=d.taille;}
 if(d.elem)e.elem=d.elem;e.name=storyFill(d.nom);e.aggro=!d.calme;e.combatif=!d.calme;e.ch1='etape';if(d.recit)e.recit=d.recit;e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*(d.pv||1)));e.atk*=d.atk||1;
 G.enemies.push(e);ETAPE.foes.push(e);return e;
 }
 function etapeVague(foes,L,dist0){foes.forEach((d,i)=>{const a=-Math.PI / 2+(i-(foes.length-1) / 2)*0.7,p=etapeLibre(G.scene,{x:L.x+Math.cos(a)*dist0*M,y:L.y+Math.sin(a)*dist0*M});etapeFoe(d,p.x,p.y);});}
 function etapeChasserBetes(L){for(const e of G.enemies)if(!e.ch1&&!e.isBoss&&!e.world&&!e.net&&dist(e.x,e.y,L.x,L.y)<34*M){e.dead=true;e.deathT=1;}for(const s of G.scene.spawns||[])if(dist(s.x,s.y,L.x,L.y)<34*M)s.timer=Math.max(s.timer||0,120);}
 function etapeVivants(){return ETAPE.foes.filter((e)=>!e.dead&&G.enemies.includes(e));}
-function etapeAPied(){const st=ETAPE.etat;const c=st&&st.dit?etapeIci(G.scene):null;return!!c&&(c.e.k==='forge'||c.e.k==='foudre');}
+function etapeAPied(){const st=ETAPE.etat;const c=st&&(st.dit||st.parti)?etapeIci(G.scene):null;return!!c&&(c.e.pied||c.e.k==='forge'||c.e.k==='foudre'||c.e.k==='vase'||c.e.k==='filature');}
 function etapeOccupe(){const st=ETAPE.etat;return!!(st&&(st.parti||st.dit||st.gardes||etapeVivants().length));}
 function etapeVider(){for(const e of ETAPE.foes){e.dead=true;e.hp=0;e.deathT=1;}ETAPE.foes=[];}
 function etapeRaz(){etapeVider();acteursVider();ETAPE.etat=null;}
@@ -54989,6 +55077,7 @@ playScene(id,!S.settings.auto,fin||null);
 }
 function etapeFinir(c){
 const e=c.e;etapeRaz();S.story.seen[etapeCle(c.C.id,e)]=1;
+if(e.repos)P.hp=Math.min(P.st.hp,P.hp+P.st.hp*e.repos);
 if(e.exp)gainExp(Math.round(e.exp*(50+S.level*0.3)*expMult()));if(e.comp)addComp(e.comp);if(e.or){S.gold+=e.or;toast('+'+fmt(e.or)+' or','gold');}
 sfx('quest');saveState();UI.refreshQuest&&UI.refreshQuest();etapeScene(e.fin);
 }
@@ -55055,13 +55144,14 @@ if(!st.dit){if(loin(L.but)>12)return;st.dit=1;st.n=0;etapeScene(e.scene);return;
 if(e.memoire&&!st.ordre){st.ordre=[];for(let i=0;i<e.memoire;i++){let k;do k=Math.floor(Math.random()*L.points.length);while(k===st.ordre[i-1]);st.ordre.push(k);}etapeMontrer(st);return;}
 st.tient=e.memoire&&st.montre!=null?st.tient||{x:P.x,y:P.y}:null;
 if(e.memoire&&st.montre!=null){const k=Math.floor((G.t-st.montre) / 0.8);if(k!==st.note){st.note=k;if(k>=0&&k<st.ordre.length)sfx('quest');}if(k>=st.ordre.length){st.montre=null;centerMsg('À toi','Rejoue-les dans le même ordre','now');}return;}
-if(S.settings.auto){const b=etapeBut(G.scene);if(b&&loin(b)<2.6)etapeToucher(c,b.i);}
+if(S.settings.auto&&!etapeVivants().length){const b=etapeBut(G.scene);if(b&&loin(b)<2.6)etapeToucher(c,b.i);}
 },
 lumieres(c,e,L,st,loin){
 if(!st.dit){if(!L.points.some((p)=>loin(p)<9))return;st.dit=1;st.froid=0;etapeScene(e.scene);return;}
+if(e.releve)for(const i in st.vus)if(!(G.acteurs||[]).some((a)=>a.id==='leve'+i)){const p=L.points[i];acteurPoser('leve'+i,e.releve[i%e.releve.length],p.x+0.9*M,p.y-0.3*M,{regarde:false,cap:1.2});}
 const chaud=L.points.some((p,i)=>st.vus[i]&&loin(p)<7)||loin(L.points[0])<7;const vifs=etapeVivants();if(vifs.length&&vifs.every((f)=>loin(f)>45)){etapeVider();return;}
 if(e.sansFroid)st.froid=0;else if(!vifs.length||chaud)st.froid=clamp(st.froid+(chaud?-1:0.25),0,14);
-if(st.froid>8&&!st.prevenu){st.prevenu=1;centerMsg('Le froid te gagne','Rejoins une lanterne allumée','now');sfx('warn');}else if(st.froid<3)st.prevenu=0;
+if(st.froid>8&&!st.prevenu){st.prevenu=1;centerMsg(...(c.e.prevenir||['Le froid te gagne','Rejoins une lanterne allumée']),'now');sfx('warn');}else if(st.froid<3)st.prevenu=0;
 if(st.froid>12){P.hp=Math.max(1,P.hp-P.st.hp*0.008);}
 if(S.settings.auto&&!etapeVivants().length){const b=etapeBut(G.scene);if(b&&loin(b)<2.6)etapeAllumer(c,b.i);}
 if(Object.keys(st.vus).length>=L.points.length&&!etapeVivants().length)etapeFinir(c);
@@ -55078,6 +55168,33 @@ if(!st.dit){if(loin(L.but)>4)return;st.dit=1;st.fin=G.t+e.duree;st.prochain=G.t+
 etapeChasserBetes(L.but);if(loin(L.but)>13){ETAPE.etat=null;centerMsg('Le ciel se referme','Reviens dans le cercle pour recommencer','now');return;}
 if(G.t>=st.fin&&!st.eclairs.length){etapeFinir(c);return;}
 const r=Math.floor(st.fin-G.t);if(r!==st.reste){st.reste=r;if(UI.refreshQuest&&r%5===0)UI.refreshQuest();}
+},
+vase(c,e,L,st,loin){
+if(!st.dit){if(loin(L.depart)>4)return;st.dit=1;st.vase=0;st.pied={x:L.depart.x,y:L.depart.y};etapeScene(e.scene);return;}
+etapeChasserBetes(P);L.points.forEach((p,i)=>{if(loin(p)<2&&!st.vus[i]){for(let j=0;j<=i;j++)st.vus[j]=1;st.pied={x:p.x,y:p.y};sfx('quest');} });
+if(loin(L.but)<3){etapeFinir(c);return;}if(loin(L.but)>95){ETAPE.etat=null;return;}
+if(st.vase>0.5&&!st.prevenu){st.prevenu=1;sfx('warn');centerMsg(...(e.prise||['La vase te tient','Ne t\'arrête pas : gagne une planche']),'now');}else if(st.vase<0.2)st.prevenu=0;
+},
+filature(c,e,L,st,loin){
+const T=L.trajet,a=acteurPoser('cible',e.qui,T[0].x,T[0].y,{regarde:false});
+if(!st.parti){if(loin(T[0])>13)return;st.parti=1;st.i=1;st.soupcon=0;st.t0=G.t;etapeScene(e.scene);return;}
+etapeChasserBetes(P);
+if(st.soupcon>=3||loin(a)>26){const vu=st.soupcon>=3;acteurOter('cible');ETAPE.etat=null;centerMsg(vu?'Il t\'a reconnu':'Tu l\'as perdu','Reprends la filature au départ','now');return;}
+if(st.i>=T.length){if(e.flag)S.story.flags[e.flag]=st.soupcon?'repere':'discret';etapeFinir(c);}
+},
+cadran(c,e,L,st,loin){
+if(!st.rot){if(loin(L.but)>13)return;st.rot=e.tours.slice();st.dit=1;etapeScene(e.scene);return;}
+if(st.rot.every((r)=>r===0)){if(!st.fini){st.fini=G.t;sfx('quest');}else if(G.t-st.fini>1.2)etapeFinir(c);return;}
+if(S.settings.auto){const b=etapeBut(G.scene);if(b&&loin(b)<2.6&&G.t>(st.tr||0)){st.tr=G.t+0.45;etapeTourner(c,b.i);} }
+},
+breches(c,e,L,st,loin){
+if(!st.dit){if(loin(L.but)>9)return;etapeChasserBetes(L.but);st.dit=1;st.fin=G.t+e.duree;st.p=L.points.map(()=>0);st.prochain=G.t+1;st.n=0;etapeScene(e.scene);return;}
+if(loin(L.but)>40){etapeVider();ETAPE.etat=null;return;}
+if(st.p.some((v)=>v>=1)){etapeVider();ETAPE.etat=null;centerMsg('La ligne a cédé','Reviens au centre et recommence','now');return;}
+const V=etapeVivants();for(const f of V)if(!f.combatif&&loin(f)<9){f.aggro=true;f.combatif=true;}
+if(G.t>=st.fin){if(!V.length)etapeFinir(c);else for(const f of V){f.aggro=true;f.combatif=true;}return;}
+if(G.t>=st.prochain&&V.length<6){const premier=st.n<L.points.length,i=premier?st.n:(st.der+1+Math.floor(Math.random()*(L.points.length-1)))%L.points.length,p=L.points[i],d=e.foes[st.n%e.foes.length];st.der=i;st.n++;st.prochain=G.t+(premier?1.2:e.rythme||6);const q=etapeLibre(G.scene,{x:p.x+(Math.random()-0.5)*3*M,y:p.y-2.4*M}),f=etapeFoe(Object.assign({calme:1},d),q.x,q.y);f.breche=i;sfx('warn');if(!premier)toast((e.noms||[])[i]+' est attaquée','warn');}
+const r=Math.ceil(st.fin-G.t);if(r!==st.reste){st.reste=r;if(UI.refreshQuest&&r%3===0)UI.refreshQuest();}
 },
 forge(c,e,L,st,loin){
 if(!st.dit){if(loin(L.but)>3.6)return;st.dit=1;st.n=0;st.tient={x:P.x,y:P.y};st.t0=G.t+1.2;etapeScene(e.scene);return;}
@@ -55136,7 +55253,29 @@ function etapeAbri(L){return L.points.some((p)=>dist(p.x,p.y,P.x,P.y)<2.8*M);}
 function etapeVent(dt){
 const st=ETAPE.etat;if(st&&st.tient&&S.settings.auto&&!P.dead&&dist(P.x,P.y,st.tient.x,st.tient.y)<6*M){P.x=st.tient.x;P.y=st.tient.y;}
 if(!st||!st.souffle||P.dead||G.paused)return;const c=etapeIci(G.scene);if(!c||c.e.k!=='bourrasque')return;const L=etapeLieux(G.scene,c.e);if(etapeAbri(L))return;
-const a=angTo(L.but.x,L.but.y,L.depart.x,L.depart.y);P.x+=Math.cos(a)*3.4*M*dt;P.y+=Math.sin(a)*3.4*M*dt;collideDecor(P,14);clampToScene(P,14);
+const o=c.e.gouffre&&c.e.gouffre(G.scene),a=o?angTo(P.x,P.y,o.x,o.y):angTo(L.but.x,L.but.y,L.depart.x,L.depart.y);P.x+=Math.cos(a)*3.4*M*dt;P.y+=Math.sin(a)*3.4*M*dt;collideDecor(P,14);clampToScene(P,14);
+}
+function etapeVase(dt){
+const st=ETAPE.etat;if(!st||st.vase==null||P.dead||G.paused||STORY.cur)return;const c=etapeIci(G.scene);if(!c||c.e.k!=='vase')return;const L=etapeLieux(G.scene,c.e);
+const x=st.px==null?P.x:st.px,y=st.px==null?P.y:st.py,v=dist(P.x,P.y,x,y) / M / Math.max(dt,0.001);
+if(L.points.concat([L.depart,L.but]).some((p)=>dist(p.x,p.y,P.x,P.y)<2.2*M))st.vase=Math.max(0,st.vase-dt*2.2);
+else{st.vase+=dt*(v<0.8?0.36:0.11);if(v<12){const k=clamp(st.vase,0,1)*0.45;P.x-=(P.x-x)*k;P.y-=(P.y-y)*k;} }
+if(st.vase>=1){st.vase=0;st.avale=(st.avale||0)+1;P.hp=Math.max(1,P.hp-P.st.hp*0.12);P.x=st.pied.x;P.y=st.pied.y;P.iframes=Math.max(P.iframes||0,0.6);sfx('warn');addShake(5);centerMsg(...(c.e.chute||['Englouti','Des mains te rendent à la dernière planche']),'now');}
+st.px=P.x;st.py=P.y;
+}
+function etapePousser(dt){
+const st=ETAPE.etat;if(!st||!st.p||P.dead||STORY.cur)return;const V=etapeVivants();
+st.p=st.p.map((v,i)=>{const n=V.filter((f)=>f.breche===i).length;return clamp(v+dt*(n?0.012+0.016*n:-0.07),0,1);});
+}
+function etapeTourner(c,i){const st=ETAPE.etat;if(!st||!st.rot||st.fini)return;st.rot[i]=(st.rot[i]+3)%4;st.tour={i,t:G.t};sfx(st.rot[i]?'step':'quest');if(UI.refreshQuest)UI.refreshQuest();}
+function etapeFiler(dt){
+const st=ETAPE.etat;if(!st||!st.parti||P.dead||STORY.cur)return;const c=etapeIci(G.scene);if(!c||c.e.k!=='filature')return;const T=etapeLieux(G.scene,c.e).trajet,a=(G.acteurs||[]).find((v)=>v.id==='cible'),p=T[st.i];if(!a||!p)return;
+const f=(G.t-st.t0)%6.3,n=Math.floor((G.t-st.t0) / 6.3),d=dist(a.x,a.y,P.x,P.y) / M;st.tient=null;
+if(f>3.9&&f<4.6&&st.alerte!==n){st.alerte=n;sfx('warn');centerMsg('Il va se retourner','Ne bouge plus','now');st.vu=0;st.px=null;}
+if(f<4.6){st.regard=f>3.9?1:0;const g=angTo(a.x,a.y,p.x,p.y),v=Math.min(dist(a.x,a.y,p.x,p.y),(f>3.9?1.2:c.e.vit||3)*M*dt);a.x+=Math.cos(g)*v;a.y+=Math.sin(g)*v;a.cap=g;a.vit=f>3.9?1.2:c.e.vit||3;if(dist(a.x,a.y,p.x,p.y)<0.4*M)st.i++;if(d<3.2&&!st.colle&&G.t-st.t0>3){st.colle=1;st.soupcon++;toast('Trop près : il a senti ton souffle','warn');}else if(d>6)st.colle=0;if(S.settings.auto&&(f>3.9||d<8))st.tient={x:P.x,y:P.y};return;}
+st.regard=2;a.vit=0;a.cap=angTo(a.x,a.y,P.x,P.y);if(S.settings.auto){st.tient={x:P.x,y:P.y};return;}
+if(st.px==null){st.px=P.x;st.py=P.y;return;}
+if(!st.vu&&d<18&&(dist(P.x,P.y,st.px,st.py)>0.5*M||d<5)){st.vu=1;st.soupcon++;addShake(3);sfx('warn');toast(d<5?'Tu étais trop près · soupçon '+st.soupcon+' / 3':'Il t\'a vu bouger · soupçon '+st.soupcon+' / 3','warn');}
 }
 function etapeFoudre(dt){
 const st=ETAPE.etat;if(!st||!st.eclairs||P.dead||G.paused||STORY.cur)return;const c=etapeIci(G.scene);if(!c||c.e.k!=='foudre')return;const b=etapeLieux(G.scene,c.e).but,t=G.t;if(S.settings.auto){if(st.px!=null&&dist(P.x,P.y,st.px,st.py)<3*M){P.x=st.px;P.y=st.py;} }
@@ -55152,7 +55291,7 @@ function etapeCadence(st){return Math.max(0.85,1.6-(st.n||0)*0.13);}
 function etapeFrapper(c,sur){
 const st=ETAPE.etat;if(!st||!st.dit||G.t<st.t0)return;const p=etapeCadence(st),e=Math.abs(G.t-st.t0-p);P.face=angTo(P.x,P.y,etapeLieux(G.scene,c.e).but.x,etapeLieux(G.scene,c.e).but.y);
 if(sur||e<0.22){st.n++;st.eclat=G.t;sfx('crit');addShake(3);toast(st.n+' / '+c.e.coups+(e<0.09?' · frappe parfaite':''),'gold');if(e<0.09&&!sur)st.parfaits=(st.parfaits||0)+1;}
-else{st.n=Math.max(0,st.n-1);sfx('warn');toast('Trop '+(G.t-st.t0<p?'tôt':'tard')+' : le fer refroidit','warn');}
+else{st.n=Math.max(0,st.n-1);sfx('warn');toast('Trop '+(G.t-st.t0<p?'tôt':'tard')+' : '+(c.e.rate||'le fer refroidit'),'warn');}
 st.t0=G.t+0.35;if(st.n>=c.e.coups){if(c.e.flag)S.story.flags[c.e.flag]=(st.parfaits||0)>=c.e.coups / 2?'parfait':'bon';etapeFinir(c);}else if(UI.refreshQuest)UI.refreshQuest();
 }
 function etapeMontrer(st){st.montre=(G.t||0)+0.8;st.note=-1;st.n=0;st.vus={};}
@@ -55162,9 +55301,9 @@ sfx('quest');toast((c.e.nomPoint||'Lanterne')+' '+n+' / '+N,'gold');const f=c.e.
 }
 function etapeToucher(c,i){
 const st=ETAPE.etat,e=c.e,ordre=etapeOrdre(e,st);if(!st||!st.dit||!ordre||st.montre!=null||(!e.memoire&&st.vus[i]))return;
-if(ordre[st.n||0]!==i){sfx('warn');addShake(3);centerMsg(e.erreur||'Les pierres s\'éteignent',e.rappel||'','now');if(e.memoire)etapeMontrer(st);else{st.n=0;st.vus={};}return;}
+if(ordre[st.n||0]!==i){sfx('warn');addShake(3);centerMsg(e.erreur||'Les pierres s\'éteignent',e.rappel||'','now');if(e.memoire)etapeMontrer(st);else{st.n=0;st.vus={};}if(e.piege){etapeVague([e.piege],P,5);st.erreurs=(st.erreurs||0)+1;}return;}
 if(e.memoire)st.touche={i,t:G.t||0};
-st.vus[i]=1;st.n=(st.n||0)+1;sfx('quest');toast(e.noms[i]+' · '+st.n+' / '+ordre.length,'gold');if(st.n>=ordre.length)etapeFinir(c);else if(UI.refreshQuest)UI.refreshQuest();
+st.vus[i]=1;st.n=(st.n||0)+1;sfx('quest');toast(e.noms[i]+' · '+st.n+' / '+ordre.length,'gold');if(st.n>=ordre.length){if(e.flag)S.story.flags[e.flag]=st.erreurs?'trompe':'reconnu';etapeFinir(c);}else if(UI.refreshQuest)UI.refreshQuest();
 }
 function etapeExaminer(c,i){
 const st=ETAPE.etat;if(!st||st.vus[i])return;st.vus[i]=1;const n=Object.keys(st.vus).length,N=c.e.textes.length;sfx('quest');
@@ -55199,7 +55338,7 @@ for(const k of['txt','short','lore'])Object.defineProperty(q,k,{configurable:tru
 const questProgressAvantEtapes=questProgress;
 questProgress=function(q){
 const c=q&&q===MAIN_QUESTS[S.quest]?etapeCourante():null;if(!c)return questProgressAvantEtapes(q);
-const st=ETAPE.etat,k=c.e.k,n=!st?'':k==='enigme'?(st.n||0)+'/'+(c.e.memoire||c.e.ordre.length)+' · ':k==='indices'?Object.keys(st.vus).length+'/'+c.e.textes.length+' · ':k==='lumieres'?Object.keys(st.vus).length+'/'+c.e.nombre+' · ':k==='forge'?(st.n||0)+'/'+c.e.coups+' · ':k==='foudre'&&st.fin?Math.max(0,Math.ceil(st.fin-G.t))+' s · ':'';
+const st=ETAPE.etat,k=c.e.k,n=!st?'':k==='enigme'?(st.n||0)+'/'+(c.e.memoire||c.e.ordre.length)+' · ':k==='indices'?Object.keys(st.vus).length+'/'+c.e.textes.length+' · ':k==='lumieres'?Object.keys(st.vus).length+'/'+c.e.nombre+' · ':k==='forge'?(st.n||0)+'/'+c.e.coups+' · ':k==='filature'&&st.parti?'Soupçon '+st.soupcon+'/3 · ':k==='breches'&&st.p?Math.max(0,st.reste||0)+' s · ':k==='cadran'&&st.rot?st.rot.filter((r)=>!r).length+'/'+st.rot.length+' · ':k==='foudre'&&st.fin?Math.max(0,Math.ceil(st.fin-G.t))+' s · ':'';
 return{done:false,txt:n+'Étape '+etapeRang()};
 };
 const questMapGoalAvantEtapes=questMapGoal;
@@ -55216,26 +55355,226 @@ return b;
 const findInteractAvantEtapes=findInteract;
 findInteract=function(){
 const c=etapeIci(G.scene);if(c&&c.e.k==='indices'&&!P.dead&&!P.med&&!interactOccupe()){const b=etapeBut(G.scene);if(b&&dist2(b.x,b.y,P.x,P.y)<(2.8*M)**2)return{kind:'etape',ref:b,c,label:c.e.action||'Examiner'};}
-if(c&&c.e.k==='forge'&&ETAPE.etat&&ETAPE.etat.dit&&!P.dead&&!interactOccupe()){const b=etapeBut(G.scene);if(b&&dist2(b.x,b.y,P.x,P.y)<(4.6*M)**2)return{kind:'etape',ref:b,c,label:'Frapper'};}
+if(c&&c.e.k==='forge'&&ETAPE.etat&&ETAPE.etat.dit&&!P.dead&&!interactOccupe()){const b=etapeBut(G.scene);if(b&&dist2(b.x,b.y,P.x,P.y)<(4.6*M)**2)return{kind:'etape',ref:b,c,label:c.e.geste||'Frapper'};}
+if(c&&c.e.k==='cadran'&&ETAPE.etat&&ETAPE.etat.rot&&!ETAPE.etat.fini&&!P.dead&&!interactOccupe()){const i=etapeLieux(G.scene,c.e).points.findIndex((p)=>dist2(p.x,p.y,P.x,P.y)<(2.7*M)**2);if(i>=0)return{kind:'etape',ref:{i},c,label:'Tourner le miroir'};}
 if(c&&c.e.k==='lumieres'&&ETAPE.etat&&ETAPE.etat.dit&&!P.dead&&!interactOccupe()){const b=etapeBut(G.scene);if(b&&dist2(b.x,b.y,P.x,P.y)<(2.6*M)**2)return{kind:'etape',ref:b,c,label:c.e.action||'Allumer'};}
-if(c&&c.e.k==='enigme'&&ETAPE.etat&&ETAPE.etat.dit&&!P.dead&&!P.med&&!interactOccupe()){const L=etapeLieux(G.scene,c.e),i=L.points.findIndex((p,k)=>(c.e.memoire?ETAPE.etat.montre==null:!ETAPE.etat.vus[k])&&dist2(p.x,p.y,P.x,P.y)<(2.4*M)**2);if(i>=0)return{kind:'etape',ref:{i},c,label:'Toucher : '+c.e.noms[i]};}
+if(c&&c.e.k==='enigme'&&ETAPE.etat&&ETAPE.etat.dit&&!P.dead&&!P.med&&!interactOccupe()){const L=etapeLieux(G.scene,c.e),i=L.points.findIndex((p,k)=>(c.e.memoire?ETAPE.etat.montre==null:!ETAPE.etat.vus[k])&&dist2(p.x,p.y,P.x,P.y)<(2.4*M)**2);if(i>=0)return{kind:'etape',ref:{i},c,label:(c.e.action||'Toucher')+' : '+c.e.noms[i]};}
 return findInteractAvantEtapes();
 };
 const doInteractAvantEtapes=doInteract;
 doInteract=function(it){
 if(it&&it.kind==='portal'&&S.settings.auto&&etapeIci(G.scene))return;
 if(it&&it.kind==='portal'&&ETAPE.etat&&ETAPE.etat.chef&&!ETAPE.etat.chef.dead&&dist2(ETAPE.etat.chef.x,ETAPE.etat.chef.y,P.x,P.y)<(30*M)**2){toast(ETAPE.etat.chef.name+' te barre le passage','warn');return;}
-if(it&&it.kind==='etape'){if(!interactOccupe())(it.c.e.k==='forge'?etapeFrapper:it.c.e.k==='enigme'?etapeToucher:it.c.e.k==='lumieres'?etapeAllumer:etapeExaminer)(it.c,it.ref.i);return;}
+if(it&&it.kind==='etape'){if(!interactOccupe())(it.c.e.k==='forge'?etapeFrapper:it.c.e.k==='cadran'?etapeTourner:it.c.e.k==='enigme'?etapeToucher:it.c.e.k==='lumieres'?etapeAllumer:etapeExaminer)(it.c,it.ref.i);return;}
 return doInteractAvantEtapes(it);
 };
 const updateAvantEtapes=update;
-update=function(dt){updateAvantEtapes(dt);acteursTick(dt);etapeVent(dt);etapeFoudre(dt);ETAPE.t-=dt;if(ETAPE.t<=0){ETAPE.t=0.25;etapeTick();} };
+update=function(dt){updateAvantEtapes(dt);acteursTick(dt);etapeVent(dt);etapeFoudre(dt);etapeVase(dt);etapeFiler(dt);etapePousser(dt);ETAPE.t-=dt;if(ETAPE.t<=0){ETAPE.t=0.25;etapeTick();} };
 const autoVoyageQueteAvantEtapes=autoVoyageQuete;
 autoVoyageQuete=function(){return etapeIci(G.scene)?false:autoVoyageQueteAvantEtapes();};
 const autoPortailVoyageAvantEtapes=autoPortailVoyage;
 autoPortailVoyage=function(){return etapeIci(G.scene)?null:autoPortailVoyageAvantEtapes();};
 const autoButStrictAvantEtapes=autoButStrict;
 autoButStrict=function(){return etapeIci(G.scene)?autoLieuQuete():autoButStrictAvantEtapes();};
+Object.assign(STORY_CAST,{
+geng:{name:'Vieux Geng',title:'sergent qui compte',glyph:'数',color:'#d8c8a0'},
+xiaoshun:{name:'Xiaoshun',title:'porteur d\'eau',glyph:'水',color:'#a8d8f0'},
+centieme:{name:'La Centième Année',title:'ce que la guerre est devenue',glyph:'百',color:'#d8a0ff'},
+});
+Object.assign(STORY_LOOKS,{
+geng:['garde',{female:false,hat:null,beard:'#b8b0a0',weapon:'spear',robe:'#5a5648',robe2:'#8a2a34',sash:'#2c4a7a',hair:'#a8a090'}],
+xiaoshun:['paysan',{female:false,hat:'straw',beard:null,weapon:null,taille:0.86,robe:'#6a7a80',robe2:'#c8c0a8',sash:'#8a5a3a',hair:'#1a1614'}],
+soldatculte:['garde',{female:false,hat:null,beard:null,weapon:'spear',robe:'#5a1a22',robe2:'#1c1216',sash:'#c02a3a',hair:'#141014'}],
+soldatalliance:['garde',{female:true,hat:null,beard:null,weapon:'spear',robe:'#2c4a7a',robe2:'#d8d0b8',sash:'#d8d0b8',hair:'#1a1618'}],
+});
+Object.assign(STORY_SCENES,{
+ch10_geng:{title:'Celui qui compte',lines:[
+{who:'geng',txt:'Un vieux sergent est assis sur une caisse, face à la route, un bout de craie à la main. « Quatre cent onze », dit-il. Il te regarde. « Douze. »'},
+{who:'toi',txt:'« Je ne suis pas soldat. »'},
+{who:'geng',txt:'« Personne ne l\'est, au début. » Il trace un trait. La caisse en est couverte, et les autres caisses, et le mur. « Tous les soirs, je compte. L\'Alliance, le Culte, les mules. Je m\'en fiche. Je compte ce qui respire. »'},
+{who:'toi',key:'ch10:compte',txt:'La craie attend au-dessus du bois.',choice:[
+{k:'nom',txt:'« Alors écris mon nom. Pas un trait. »',hint:'Voie orthodoxe · +4 compréhension',voie:4,comp:4,lines:[{who:'geng',txt:'Il l\'écrit. Lentement, en tirant la langue. « Ça prend plus de place », remarque-t-il. Il regarde les milliers de traits. « Ça aurait pris beaucoup plus de place. »'}]},
+{k:'zero',txt:'« Ne me compte pas. »',hint:'Voie démoniaque · +4 compréhension',voie:-3,comp:4,lines:[{who:'geng',txt:'« Ceux qui disent ça, je les compte deux fois », dit-il. Et il trace deux traits.'}]},
+{k:'combien',txt:'« Combien étiez-vous, le premier soir ? »',hint:'Voie libre · +5 compréhension',voie:0,comp:5,lines:[{who:'geng',txt:'« Moi, je suis arrivé avec onze mille. » Il réfléchit. « Il en est venu d\'autres, depuis. Il en vient toujours. C\'est ça qui m\'inquiète. »'}]},
+]},
+{who:'geng',txt:'« Le petit, là, porte l\'eau au camp. Tout le monde a soif, alors personne ne tire dessus. Sauf ceux d\'en bas. Eux, ils n\'ont pas soif. » Il montre un garçon, deux seaux, un chapeau trop grand. « Va avec lui. J\'aimerais compter juste, ce soir. »'},
+]},
+ch10_eau:{lines:[{who:'xiaoshun',txt:'« Je ne m\'arrête pas si on m\'attaque. Je pose les seaux. Doucement. Après seulement, j\'ai peur. »'}]},
+ch10_eau_fin:{title:'Pas une goutte',lines:[
+{who:'xiaoshun',txt:'Il pose les seaux au milieu du camp, juste sur un trait de craie. Des mains viennent des deux côtés. Rouge à gauche, bleu à droite. Personne ne se parle. Personne ne se bouscule. « Voilà », dit Xiaoshun. « C\'est le seul moment où ils se ressemblent. »'},
+]},
+ch10_craie_fin:{title:'Le trait de craie',lines:[
+{who:'heiyue',txt:'« Tu lis nos affaires, maintenant. » Hei Yue est debout du côté rouge, le bout de ses bottes exactement sur le trait. « Il y a cent ans que personne n\'a effacé cette ligne. Quand il pleut, on la refait. Les deux camps. Ensemble. Va comprendre. »'},
+{who:'heiyue',txt:'Elle s\'interrompt. Sous vos pieds, quelque chose de très grand se retourne dans son sommeil. « Trois brèches, à l\'est », dit-elle. « Je te prête mes hommes. Ils ne le savent pas encore. »'},
+]},
+ch10_breches:{lines:[{who:'heiyue',txt:'« Trois trous, et tu n\'as que deux jambes. Va où ça hurle. Si un seul cède, on recule tous, et on recommence demain. On recommence demain depuis cent ans. »'}]},
+ch10_breches_fin:{title:'La ligne tient',lines:[
+{who:'heiyue',txt:'La fumée retombe. Un homme du Culte recoud la manche d\'une femme de l\'Alliance. Ils s\'aperçoivent que tu regardes. Il continue. « Tu as remarqué ? » dit Hei Yue. « Ils n\'attaquent jamais assez fort pour gagner. Jamais assez faible pour qu\'on parte. »'},
+{who:'toi',txt:'« Comme si quelqu\'un tenait à ce que cela dure. »'},
+]},
+ch10_cors:{lines:[{who:'xiaoshun',txt:'« Il y a quatre cors. Celui de l\'Alliance, celui du Culte, celui de la Légion. Le quatrième, personne ne souffle dedans. Il sonne quand même. Écoute. Et refais-le pareil. Ça les trompe. »'}]},
+ch10_cors_fin:{title:'Le quatrième cor',lines:[
+{who:'narr',txt:'Tu rends l\'appel, note pour note. Le silence tombe d\'un coup sur le front. Dans ce silence, du fond du gouffre, une voix très douce demande : « Qui va là ? » C\'est la formule des sentinelles. Des deux camps.'},
+{who:'xiaoshun',txt:'« C\'est ouvert », chuchote le garçon. « Le chemin du bord. Accroche-toi aux pierres. Ça respire, là-dedans. »'},
+]},
+ch10_souffle:{lines:[{who:'toi',txt:'Le gouffre inspire. Les cailloux roulent vers le bord, sans se presser.'}]},
+ch10_souffle_fin:{title:'Au bord',lines:[
+{who:'narr',txt:'De ce côté, il n\'y a plus de camp. Il y a des bannières couchées. Des rouges, des bleues, des grises, toutes à la même poussière. Elles pointent dans la même direction. Vers le bas.'},
+]},
+ch10_bannieres:{lines:[{who:'toi',txt:'Une hampe dépasse. Elle est encore tiède, comme si on venait de la lâcher.'}]},
+ch10_bannieres_fin:{title:'Quatre bannières debout',lines:[
+{who:'heiyue',txt:'Quand la quatrième se redresse, tout le front la voit. Un cri monte, puis un autre, en face. Hei Yue t\'a rejoint. Elle a couru. « Imbécile », dit-elle avec quelque chose qui ressemble à du respect. « Tu viens de leur donner une raison de regarder du même côté. Elle ne va pas aimer. »'},
+{who:'toi',txt:'« Qui, elle ? »'},
+]},
+ch10_centieme:{title:'La Centième Année',lines:[
+{who:'centieme',txt:'Cela monte du gouffre avec deux épaulières dépareillées, une rouge, une bleue. Cela a plusieurs voix, et elles sont toutes d\'accord. « Halte. Mot de passe. »'},
+{who:'heiyue',txt:'« Il n\'y a jamais eu de mot de passe. »'},
+{who:'centieme',txt:'« Si. C\'est : *demain*. » Cela se penche, presque tendrement. « Vous le dites tous les soirs. Je suis née de cela. J\'ai cent ans cette nuit. Restez. Ce sera la même chose. Ce sera toujours la même chose. »'},
+{who:'centieme',si:{choix:{'ch10:compte':'nom'} },txt:'« Toi, il t\'a écrit en entier. Je n\'aime pas les noms. Les noms rentrent chez eux. »'},
+{who:'centieme',si:{choix:{'ch10:compte':'zero'} },txt:'« Toi, il t\'a compté deux fois. Tu vois ? Tu es déjà à moi une fois de trop. »'},
+{who:'centieme',si:{choix:{'ch10:compte':'combien'} },txt:'« Onze mille, le premier soir. Je m\'en souviens. Je les ai tous. Demande-moi leurs numéros. »'},
+]},
+ch10_centieme_fin:{title:'Demain',lines:[
+{who:'centieme',txt:'Elle tombe à genoux, et l\'on voit qu\'il n\'y a rien dans l\'armure. Seulement de la craie. « Relève… » disent les voix, une par une, de moins en moins nombreuses. « La relève… est-elle… arrivée ? »'},
+{who:'heiyue',txt:'Hei Yue ôte son gant. Elle pose la main sur l\'épaulière bleue. Pas sur la rouge. « Oui », dit-elle. « Vous pouvez y aller. »'},
+{who:'toi',key:'ch10:cor',txt:'Le quatrième cor est resté dans la craie. Il est léger. Il sonnerait pour tout le monde.',choice:[
+{k:'sonner',txt:'Sonner la relève. Que chacun rentre chez soi',hint:'Voie orthodoxe · +7 compréhension',voie:5,comp:7,lines:[{who:'narr',txt:'La note est longue, et elle est juste. Sur la ligne, des gens posent leur lance et ne savent pas quoi faire de leurs mains. Puis quelqu\'un ramasse un sac.'}]},
+{k:'garder',txt:'Le passer à ta ceinture. On ne sait jamais',hint:'Voie démoniaque · +7 compréhension',voie:-5,comp:7,lines:[{who:'heiyue',txt:'« Je ne dirai rien », dit Hei Yue. « Mais j\'ai vu. Et le jour où tu souffleras là-dedans, je regarderai d\'abord de quel côté tu te tiens. »'}]},
+{k:'briser',txt:'Le briser sur ton genou',hint:'Voie libre · +7 compréhension',voie:0,comp:7,lines:[{who:'narr',txt:'Il casse comme une branche sèche. Rien n\'en sort. Tu ne sais pas à quoi tu t\'attendais. Au loin, quelqu\'un tousse, et quelqu\'un d\'autre, en face, dit : « À tes souhaits. »'}]},
+]},
+]},
+ch10_compte:{title:'Le compte du soir',lines:[
+{who:'geng',txt:'Le vieux Geng est venu jusqu\'au bord, avec sa caisse. Il compte longtemps. Il recommence. Sa craie reste en l\'air. « Quatre cent douze », dit-il. « Comme ce matin. »'},
+{who:'xiaoshun',txt:'« Et alors ? »'},
+{who:'geng',txt:'« Comme ce *matin* », répète le vieil homme. Il s\'assied sur ses traits. « Ça n\'était jamais arrivé. » Il cherche dans sa manche, n\'y trouve rien, et te tend la craie. « Le Cœur est en dessous. Marque où tu passes. Que je te retrouve. »'},
+]},
+});
+const CH10_OMBRE={base:'demon_vide',nom:'Sentinelle creuse',pv:0.55,atk:0.55},CH10_BETE={base:'chimere',nom:'Mule du gouffre',pv:0.55,atk:0.5},CH10_NUIT={base:'horreur',nom:'Veille sans relève',pv:0.55,atk:0.5,beh:'melee'};
+const ch10Camp=()=>({x:2230,y:1900}),ch10Craie=()=>[{x:2160,y:1920},{x:2330,y:1890},{x:2470,y:1960},{x:2300,y:2060}],ch10Front=()=>({x:3060,y:2290});
+const ch10Breches=()=>[{x:2800,y:2190},{x:3070,y:2100},{x:3340,y:2190}],ch10Cors=()=>[{x:3560,y:1900},{x:3660,y:1990},{x:3560,y:2070},{x:3460,y:1990}];
+const ch10Pierres=()=>[{x:3860,y:2300},{x:3780,y:2440},{x:3860,y:2580},{x:3740,y:2690},{x:3640,y:2850}],ch10Hampes=()=>[{x:3560,y:2740},{x:3380,y:2660},{x:3200,y:2760},{x:3020,y:2680}];
+const ch10Soldats=(sc,L)=>ch10Breches().flatMap((p,i)=>[{id:'sr'+i,recit:'soldatculte',allie:1,x:p.x-1.7*M,y:p.y+1.6*M,regarde:false},{id:'sb'+i,recit:'soldatalliance',x:p.x+1.7*M,y:p.y+1.6*M,regarde:false}]);
+chapitreJoue(26,{id:'ch10',region:'abysses',passe:()=>!!(S.dungeons&&S.dungeons.coeur),etapes:[
+{id:'geng',k:'aller',lieu:()=>({x:620,y:1790}),acteurs:(sc,L)=>[{id:'geng',recit:'geng',x:L.but.x+1.4*M,y:L.but.y-0.8*M},{id:'xiaoshun0',recit:'xiaoshun',x:L.but.x+4*M,y:L.but.y+0.6*M}],fin:'ch10_geng',short:'Parler au vieux sergent',label:'Un vieux sergent compte à voix haute',txt:'Un vieux sergent compte ceux qui arrivent',lore:'« Je compte ce qui respire. »'},
+{id:'eau',k:'escorte',qui:'xiaoshun',depart:()=>({x:710,y:1800}),lieu:ch10Camp,scene:'ch10_eau',fin:'ch10_eau_fin',exp:7,or:2400,
+vagues:[{a:0.3,dit:['Ça remonte','Garde le porteur d\'eau'],foes:[CH10_OMBRE,CH10_BETE]},{a:0.7,dit:['Encore','Il a posé ses seaux'],foes:[CH10_OMBRE,CH10_OMBRE,CH10_NUIT]}],
+short:'Escorter le porteur d\'eau',label:'Le camp des deux couleurs',labelDepart:'Xiaoshun et ses seaux',txt:'Mène Xiaoshun et ses deux seaux jusqu\'au camp',lore:'« Après seulement, j\'ai peur. »'},
+{id:'craie',k:'indices',nomIndice:'Trace',points:ch10Craie,lieu:()=>({x:2310,y:1960}),fin:'ch10_craie_fin',comp:5,acteurs:(sc,L)=>[{id:'heiyue',recit:'heiyue',x:2230,y:1990},{id:'sr9',recit:'soldatculte',x:2140,y:1860},{id:'sb9',recit:'soldatalliance',x:2420,y:1880}],
+textes:['Un trait de craie coupe le camp en deux. Il coupe aussi une table. Il coupe un échiquier, au milieu d\'une partie. Les pièces sont usées.','Côté bleu, une lettre punaisée : « Votre fils est tombé à la brèche du milieu. » Dessous, d\'une autre encre : « Le mien aussi. — celle d\'en face. »','Côté rouge, un berceau taillé dans une caisse de flèches. Vide, propre. Le prénom gravé est à moitié du Culte, à moitié de l\'Alliance.','Le registre des trêves. Cent pages. Chaque hiver, on en signe une. Chaque printemps, quelqu\'un tire. La colonne « qui » est vide. Cent fois.'],
+short:'Comprendre le trait de craie',label:'Le long du trait',txt:'Observe les deux moitiés du camp',lore:'Quand il pleut, on la refait. Les deux camps. Ensemble.'},
+{id:'breches',k:'breches',duree:55,rythme:6.5,foes:[CH10_OMBRE,CH10_BETE,CH10_OMBRE,CH10_NUIT].map((f)=>Object.assign({},f,{pv:0.3,atk:0.36})),noms:['La brèche de gauche','La brèche du milieu','La brèche de droite'],points:ch10Breches,lieu:ch10Front,acteurs:ch10Soldats,scene:'ch10_breches',fin:'ch10_breches_fin',repos:0.6,exp:11,or:2800,short:'Tenir les trois brèches',label:'La ligne de front',txt:'Cours d\'une brèche à l\'autre : aucune ne doit céder',lore:'« Trois trous, et tu n\'as que deux jambes. »'},
+{id:'cors',k:'enigme',memoire:5,points:ch10Cors,lieu:()=>({x:3560,y:1985}),noms:['Cor de l\'Alliance','Cor du Culte','Cor de la Légion','Le quatrième cor'],couleurs:['#7ab0ff','#ff6a7a','#ffc060','#c090ff'],action:'Souffler',erreur:'Fausse note',rappel:'Écoute encore',piege:CH10_OMBRE,acteurs:(sc,L)=>[{id:'xiaoshun1',recit:'xiaoshun',x:L.but.x-1.4*M,y:L.but.y+0.6*M}],scene:'ch10_cors',fin:'ch10_cors_fin',comp:6,exp:4,short:'Répondre au gouffre',label:'Les quatre cors',txt:'Écoute l\'appel, puis rends-le note pour note',lore:'Le quatrième, personne ne souffle dedans.'},
+{id:'souffle',k:'bourrasque',annonce:['Le gouffre inspire','Accroche-toi à une pierre'],teinte:'#8a5ac8',voile:0.16,gouffre:()=>({x:4400,y:2500}),depart:()=>({x:3700,y:2170}),pied:1,lieu:()=>({x:3540,y:3040}),points:ch10Pierres,scene:'ch10_souffle',fin:'ch10_souffle_fin',exp:5,short:'Longer le gouffre',labelDepart:'Le chemin du bord',label:'L\'autre bout du chemin',txt:'Avance de pierre en pierre quand le gouffre expire',lore:'« Ça respire, là-dedans. »'},
+{id:'bannieres',k:'lumieres',sansFroid:1,releve:['soldatculte','soldatalliance'],hampe:['#ff5a6a','#6aa0ff','#e8e0c8','#ff5a6a'],action:'Redresser',nomPoint:'Bannière',nombre:4,points:ch10Hampes,lieu:()=>ch10Hampes()[3],garde:(n)=>n===1?[CH10_OMBRE]:n===2?[CH10_OMBRE,CH10_BETE]:n===3?[CH10_NUIT,CH10_OMBRE]:null,scene:'ch10_bannieres',fin:'ch10_bannieres_fin',repos:0.7,exp:8,short:'Redresser les bannières',label:'Une bannière couchée',txt:'Relève les quatre bannières tombées, sans regarder leur couleur',lore:'Toutes à la même poussière.'},
+{id:'centieme',k:'duel',lieu:ch10Front,chef:{base:'demon_vide',nom:'La Centième Année',pv:6,atk:0.55,niv:0,beh:'melee',taille:1.9},givre:5,motif:'lignes',seuil:0.06,acteurs:(sc,L)=>[{id:'heiyue',recit:'heiyue',allie:1,x:L.but.x-2.4*M,y:L.but.y+1.4*M}],scene:'ch10_centieme',fin:'ch10_centieme_fin',exp:17,comp:6,
+paliers:[{a:0.7,dit:['« Relève de minuit. »','Deux sentinelles sortent du rang'],foes:[CH10_OMBRE,CH10_OMBRE]},{a:0.45,dit:['« Demain. »','Les voix parlent toutes ensemble'],givre:3.9},{a:0.2,dit:['« DEMAIN. »','La craie coule de ses jointures'],vite:1.15,givre:3.2}],
+short:'Relever la Centième Année',label:'Elle monte du gouffre',txt:'La guerre est devenue quelqu\'un',lore:'« Ce sera toujours la même chose. »'},
+{id:'compte',k:'aller',lieu:()=>({x:3040,y:2480}),acteurs:(sc,L)=>[{id:'geng',recit:'geng',x:L.but.x-1.6*M,y:L.but.y+0.4*M},{id:'xiaoshun2',recit:'xiaoshun',x:L.but.x-3*M,y:L.but.y+1.2*M}],fin:'ch10_compte',short:'Entendre le compte du soir',label:'Le vieux Geng et sa caisse',txt:'Le vieux Geng compte ceux qui respirent',lore:'Sa craie reste en l\'air.'},
+]});
+STORY_SCENES['region:domaine'].lines.push(
+{who:'narr',si:{choix:{'ch10:cor':'sonner'} },txt:'Tu te retournes une fois. Très loin en bas, sur la ligne de front, il y a des feux. Moins qu\'hier. Ce n\'est pas qu\'ils meurent. Ils partent.'},
+{who:'narr',si:{choix:{'ch10:cor':'garder'} },txt:'Le cor pèse à ta ceinture. De temps en temps, il vibre un peu, tout seul, comme quelqu\'un qui va dire quelque chose et se ravise.'},
+{who:'narr',si:{choix:{'ch10:cor':'briser'} },txt:'Tu as gardé, sans y penser, un éclat de corne dans ta manche. Le soir, plus rien ne sonne. Tu mets longtemps à t\'endormir.'});
+Object.assign(STORY_CAST,{
+consigne:{name:'Gardienne de la consigne',title:'seuil du Domaine Céleste',glyph:'寄',color:'#f0e0b8'},
+moyu:{name:'Yu',title:'huit ans, depuis longtemps',glyph:'羽',color:'#ffd890'},
+wanqing:{name:'Wanqing',title:'celle qui a mis la table',glyph:'晚',color:'#ffc8b0'},
+pere:{name:'Mo Xuan',title:'trente ans, ce soir-là',glyph:'父',color:'#c7b6ff'},
+});
+Object.assign(STORY_LOOKS,{
+consigne:['noble',{female:true,hat:null,beard:null,weapon:null,robe:'#e8dcc0',robe2:'#b8902a',sash:'#a83a3a',hair:'#e8e4f0'}],
+moyu:['paysan',{female:true,hat:null,beard:null,weapon:null,taille:0.66,robe:'#e8a83a',robe2:'#f4ecd8',sash:'#c8463a',hair:'#1a1414'}],
+wanqing:['paysan',{female:true,hat:null,beard:null,weapon:null,robe:'#c87a6a',robe2:'#f0e0d0',sash:'#7a4a5a',hair:'#1c1418'}],
+pere:['erudit',{female:false,hat:null,beard:null,weapon:'sword',robe:'#4a4270',robe2:'#d8d0e8',sash:'#e8a83a',hair:'#16121c'}],
+});
+Object.assign(STORY_SCENES,{
+ch11_consigne:{title:'Rien dans les mains',lines:[
+{who:'consigne',txt:'Derrière un comptoir posé sur les nuages, une femme très droite range des objets sur des étagères sans fin. Une chaussure. Un sabre. Un « pardon » dans un bocal. « Suivant », dit-elle. Il n\'y a que toi.'},
+{who:'consigne',txt:'« On ne monte pas les mains pleines. Ce n\'est pas une épreuve, c\'est une question de poids. » Elle pousse vers toi un plateau vide. « Une chose. Vous la reprendrez en descendant. Personne ne la reprend jamais, mais je suis obligée de le dire. »'},
+{who:'toi',key:'ch11:depot',txt:'Le plateau est en étain. Il est déjà un peu cabossé.',choice:[
+{k:'colere',txt:'Y poser ta colère',hint:'Voie orthodoxe · +6 compréhension',voie:5,comp:6,lines:[{who:'consigne',txt:'Le plateau descend d\'un coup jusqu\'au comptoir. « Ah », fait-elle. Elle appelle quelqu\'un pour l\'aider à le porter.'}]},
+{k:'nom',txt:'Y poser ton nom',hint:'Voie libre · +8 compréhension',voie:0,comp:8,lines:[{who:'consigne',txt:'Le plateau ne bouge pas. « C\'est très léger », dit-elle, surprise. « D\'habitude, ils s\'y accrochent. » Elle l\'étiquette avec soin. Elle doit te demander comment l\'écrire.'}]},
+{k:'rien',txt:'« Je garde tout. »',hint:'Voie démoniaque · +6 compréhension',voie:-5,comp:6,lines:[{who:'consigne',txt:'« Comme l\'autre », dit-elle. Elle montre une étagère vide, une seule, avec un nom : Mo Xuan. « Il est monté très lourd. On a entendu craquer. »'}]},
+]},
+{who:'consigne',txt:'« Le chemin est par là. Les nuages clairs portent. Les autres se souviennent qu\'ils sont de l\'eau. »'},
+]},
+ch11_nuages:{lines:[{who:'toi',txt:'Sous le blanc, il y a du bleu. Sous le bleu, il y a tout le reste.'}]},
+ch11_nuages_fin:{title:'Une maison',lines:[
+{who:'narr',txt:'Au milieu du ciel, il y a une maison de village. Pas un palais. Une maison, avec un seuil usé et une odeur de riz. Elle n\'a plus de toit. Quelque chose l\'a emporté d\'un seul coup, proprement, et depuis, ici, c\'est toujours le soir.'},
+]},
+ch11_maison_fin:{title:'Quatre bols',lines:[
+{who:'wanqing',txt:'« Vous venez pour mon mari ? » Une femme essuie ses mains à son tablier. On voit le mur à travers elle, un peu, comme à travers du papier huilé. « Il est au village. Il répare la digue. Il a dit : avant la nuit. »'},
+{who:'toi',txt:'Tu connais la date. Tout le monde la connaît. C\'est la nuit où la Fracture s\'est ouverte.'},
+{who:'wanqing',txt:'« Asseyez-vous, il y a toujours un bol de trop. Yu ! Viens dire bonjour. Yu ? » Elle soupire. « Elle se cache. Si on ne la cherche pas, elle boude. »'},
+]},
+ch11_cache:{lines:[{who:'moyu',txt:'« Tu m\'as même pas trouvée ! Tu m\'as VUE. C\'est pas pareil ! »'}]},
+ch11_cache_fin:{title:'Trouvée',lines:[
+{who:'moyu',si:{drapeau:{'ch11:cache':'pris'} },txt:'Elle rit, à bout de souffle, les mains sur les genoux. « T\'es rapide. Mon père, il fait semblant d\'être lent. Je sais qu\'il fait semblant. Je lui dis pas. »'},
+{who:'moyu',si:{drapeau:{'ch11:cache':'accule'} },txt:'Elle s\'est arrêtée toute seule, et elle t\'attend, assise sur une pierre. « T\'es lent. Mon père aussi. Mais lui, il fait semblant. » Elle te regarde mieux. « Toi aussi, hein ? »'},
+{who:'moyu',txt:'« C\'est l\'heure du gong. Quand maman le frappe, il rentre. Il rentre toujours. » Elle fronce les sourcils. « Ce soir c\'est long. »'},
+]},
+ch11_gong:{lines:[{who:'wanqing',txt:'« Je n\'ai plus de force dans les bras. C\'est curieux, je ne me rappelle pas pourquoi. Vous voulez bien ? Régulier. Il faut qu\'il l\'entende de la digue. »'}]},
+ch11_gong_fin:{title:'Le dernier coup',lines:[
+{who:'narr',txt:'Le dernier coup s\'en va loin, très loin. Quelque chose l\'entend. Ce n\'est pas ce qu\'on appelait.'},
+{who:'wanqing',txt:'Elle prend Yu contre elle, sans paraître y penser. « Tiens », dit-elle en regardant en l\'air. « Le ciel se déchire. »'},
+]},
+ch11_nuit:{lines:[{who:'toi',txt:'Tu sais comment cette nuit se termine. Tu te mets quand même devant la porte.'}]},
+ch11_nuit_fin:{title:'On ne gagne pas un souvenir',lines:[
+{who:'narr',txt:'Tu as tenu. Il n\'en reste pas un debout. Alors le ciel s\'ouvre quand même, sans bruit, à l\'endroit prévu, et le toit s\'en va, comme la première fois. Comme toutes les fois.'},
+{who:'wanqing',txt:'« Vous êtes gentil », dit la femme. Elle remet droit un bol qui avait bougé. « Vous venez pour mon mari ? »'},
+{who:'moyu',txt:'Yu, elle, ne recommence pas. Elle te regarde. « Je sais que ça recommence », chuchote-t-elle. « Je le dis pas à maman. Il fait trop noir sur le chemin. C\'est pour ça qu\'il rentre pas. Faut allumer. »'},
+]},
+ch11_lampes:{lines:[{who:'moyu',txt:'« Je viens avec toi. Je porte la lampe. J\'ai huit ans. J\'ai eu huit ans plein de fois. »'}]},
+ch11_lampes_fin:{title:'Quelqu\'un sur le chemin',lines:[
+{who:'moyu',txt:'La dernière lampe prend. Au bout du chemin, il y a une silhouette. « PAPA ! » Elle court. Elle s\'arrête net. La silhouette a tiré son sabre.'},
+]},
+ch11_pere:{title:'Celui qui n\'est pas rentré',lines:[
+{who:'pere',txt:'Il a trente ans. Il n\'a pas de masque. Il a de la boue de digue jusqu\'aux genoux, et il tremble. « N\'allume pas ce chemin », dit-il. « Si je rentre, je les verrai. Si je les vois, c\'est arrivé. »'},
+{who:'pere',si:{choix:{'ch11:depot':'colere'} },txt:'« Tu n\'es même pas en colère contre moi. » Sa voix se casse. « Tu devrais. J\'aurais su quoi en faire. »'},
+{who:'pere',si:{choix:{'ch11:depot':'nom'} },txt:'« Je ne sais plus comment tu t\'appelles. Je t\'ai pourtant écrit pendant seize ans. »'},
+{who:'pere',si:{choix:{'ch11:depot':'rien'} },txt:'« Tu es monté avec tout ton poids. Moi aussi. Tu verras, c\'est le ciel qui casse en premier. »'},
+{who:'pere',txt:'« Tant qu\'il fait noir, elles attendent. Tu comprends ? *Elles attendent.* Je referai le monde entier s\'il le faut. Mais personne n\'allume ce chemin. »'},
+]},
+ch11_pere_fin:{title:'La digue',lines:[
+{who:'pere',txt:'Son sabre est tombé dans les nuages. On ne l\'a pas entendu arriver en bas. « J\'ai entendu le gong », dit-il. « Ce soir-là. Je l\'ai entendu. J\'ai pensé : encore une pierre. »'},
+{who:'moyu',txt:'Yu est debout entre vous, la lampe à bout de bras. Elle ne voit que de la lumière. « Il est là ? » demande-t-elle. À toi. « J\'arrive pas à voir. Il est là ? »'},
+{who:'toi',key:'ch11:lampe',txt:'L\'homme te regarde. Il secoue la tête. Il supplie.',choice:[
+{k:'verite',txt:'« Il est là. Il a honte. »',hint:'Voie orthodoxe · +8 compréhension',voie:6,comp:8,lines:[{who:'moyu',txt:'Elle réfléchit, sérieuse. Puis elle pose la lampe par terre, avance la main au hasard, et trouve une manche. « T\'es en retard », dit-elle. « C\'est froid, maintenant. Viens manger froid. »'}]},
+{k:'retard',txt:'« Il arrive. Il finit la digue. »',hint:'Voie libre · +8 compréhension',voie:0,comp:8,lines:[{who:'moyu',txt:'« Encore une pierre ? » soupire-t-elle, exactement comme une grande. Elle s\'assied au bord du chemin. « Bon. J\'attends. » L\'homme pose une main sur sa bouche. Il ne fait pas de bruit.'}]},
+{k:'prendre',txt:'Lui prendre la lampe des mains',hint:'Voie démoniaque · +8 compréhension',voie:-7,comp:8,lines:[{who:'narr',txt:'Elle est chaude. La petite reste les doigts ouverts, sans comprendre. L\'homme, lui, a compris. Là-haut, dans l\'antre, le Dragon verra cette lumière, et il la reconnaîtra. « Pas ça », dit-il. Tu montes.'}]},
+]},
+]},
+ch11_seuil:{title:'L\'antre',lines:[
+{who:'narr',txt:'Au bord de l\'antre, la cendre tombe comme une neige qui aurait changé d\'avis. Quelque chose respire. À chaque souffle, très loin derrière toi, une fenêtre s\'éclaire, puis s\'éteint, puis s\'éclaire.'},
+{who:'toi',txt:'Il les garde. Même là. Même comme ça.'},
+]},
+});
+const CH11_CENDRE={base:'esprit_primordial',nom:'Braise de cette nuit-là',pv:0.6,atk:0.5,beh:'melee'},CH11_GARDE={base:'gardien_divin',nom:'Oubli en armure',pv:0.6,atk:0.55},CH11_SERRE={base:'dragon_jeune',nom:'Éclat de la Fracture',pv:0.55,atk:0.5};
+const ch11Maison=()=>({x:2440,y:1580}),ch11Nuages=()=>[{x:1440,y:1700},{x:1640,y:1850},{x:1840,y:1720},{x:2030,y:1830}];
+const ch11Objets=()=>{const h=ch11Maison();return[{x:h.x-1.6*M,y:h.y+0.8*M},{x:h.x+3.2*M,y:h.y-0.7*M},{x:h.x,y:h.y-1.9*M},{x:h.x-3.4*M,y:h.y-1.6*M}];};
+const ch11Lampes=()=>[{x:2760,y:1620},{x:3040,y:1560},{x:3320,y:1650},{x:3600,y:1570}],ch11Digue=()=>({x:3680,y:1620});
+const ch11Famille=(yu)=>(sc,L)=>{const h=ch11Maison();return[{id:'wanqing',recit:'wanqing',x:h.x-0.2*M,y:h.y+0.2*M}].concat(yu?[{id:'moyu',recit:'moyu',x:h.x+1.1*M,y:h.y+0.9*M}]:[]);};
+chapitreJoue(28,{id:'ch11',region:'domaine',passe:()=>!!(S.bosses&&S.bosses.dragon),etapes:[
+{id:'consigne',k:'aller',lieu:()=>({x:1010,y:1640}),acteurs:(sc,L)=>[{id:'consigne',recit:'consigne',x:L.but.x+1.5*M,y:L.but.y-0.8*M}],fin:'ch11_consigne',short:'Passer la consigne',label:'Un comptoir sur les nuages',txt:'Une gardienne tient la consigne du ciel',lore:'« On ne monte pas les mains pleines. »'},
+{id:'nuages',k:'vase',depart:()=>({x:1240,y:1800}),lieu:()=>({x:2230,y:1720}),points:ch11Nuages,prise:['Le nuage cède','Ne t\'arrête pas : gagne un nuage clair'],chute:['Le vide','Un courant te rend au dernier nuage'],labelPlanche:'Le nuage qui porte',scene:'ch11_nuages',fin:'ch11_nuages_fin',exp:5,short:'Marcher sur les nuages',labelDepart:'Le bord du blanc',label:'Une fumée de cuisine',txt:'Va de nuage clair en nuage clair, sans t\'arrêter',lore:'« Les autres se souviennent qu\'ils sont de l\'eau. »'},
+{id:'maison',k:'indices',nomIndice:'Objet',points:ch11Objets,lieu:ch11Maison,acteurs:ch11Famille(false),fin:'ch11_maison_fin',comp:6,
+textes:['Quatre bols. Trois sont pleins. Le quatrième est retourné, pour qu\'il reste chaud.','Un lit d\'enfant, et un cerf-volant jaune. Sur la queue, quelqu\'un a écrit en tout petit : « Demain, s\'il y a du vent. Promis. »','Le montant de la porte est entaillé à hauteur de hanche, puis un peu plus haut, puis un peu plus haut. Huit encoches. Au-dessus, le bois est lisse.','Une robe de lettré pliée, à peine usée. Dans la poche, une lettre commencée : « Au Conseil des Sceaux. Il faut fermer la faille tant qu\'elle est petite. Je vous en supplie. » Elle n\'a pas été envoyée.'],
+short:'Regarder la maison',label:'Une maison sans toit',txt:'Regarde ce que Mo Xuan a laissé dans le ciel',lore:'Depuis, ici, c\'est toujours le soir.'},
+{id:'cache',k:'poursuite',qui:'moyu',flag:'ch11:cache',pied:1,vit:7.2,seme:'Elle est trop bien cachée',lieu:()=>({x:2740,y:1620}),trajet:()=>[{x:2740,y:1620},{x:2900,y:1580},{x:3060,y:1660},{x:3200,y:1500},{x:2960,y:1420},{x:2720,y:1470}],acteurs:ch11Famille(false),scene:'ch11_cache',fin:'ch11_cache_fin',exp:4,short:'Trouver Yu',label:'Une petite en jaune',txt:'Attrape Yu : si on ne la cherche pas, elle boude',lore:'« Mon père, il fait semblant d\'être lent. »'},
+{id:'gong',k:'forge',coups:7,flag:'ch11:gong',geste:'Frapper le gong',rate:'la note se perd',lieu:()=>{const h=ch11Maison();return{x:h.x+6.6*M,y:h.y+0.6*M};},acteurs:ch11Famille(true),scene:'ch11_gong',fin:'ch11_gong_fin',comp:5,short:'Frapper le gong du soir',label:'Le gong du soir',txt:'Frappe le gong en mesure : il faut qu\'il l\'entende de la digue',lore:'« Quand maman le frappe, il rentre. »'},
+{id:'nuit',k:'tenir',soin:0.25,soinDit:'Wanqing te tend un bol : tu reprends ton souffle',lieu:()=>{const h=ch11Maison();return{x:h.x,y:h.y+5.4*M};},acteurs:ch11Famille(true),scene:'ch11_nuit',fin:'ch11_nuit_fin',repos:0.7,exp:12,or:3600,
+vagues:[{dit:'Le toit tremble',foes:[CH11_CENDRE,CH11_CENDRE,CH11_GARDE]},{dit:'Le ciel se déchire',foes:[CH11_SERRE,CH11_CENDRE,CH11_SERRE]},{dit:'La même nuit',foes:[{base:'gardien_divin',nom:'L\'Heure exacte',pv:2,atk:0.75},CH11_CENDRE,CH11_CENDRE]}],
+short:'Défendre la maison',label:'Devant la porte',txt:'Tiens la nuit loin de la maison',lore:'Tu sais comment elle se termine.'},
+{id:'lampes',k:'lumieres',sansFroid:1,action:'Allumer',nomPoint:'Lampe',nombre:4,points:ch11Lampes,lieu:()=>ch11Lampes()[3],hampe:['#ffd070','#ffd070','#ffd070','#ffd070'],garde:(n)=>n===2?[CH11_GARDE]:n===3?[CH11_CENDRE,CH11_GARDE]:null,scene:'ch11_lampes',fin:'ch11_lampes_fin',repos:0.7,exp:7,short:'Allumer le chemin du retour',label:'Une lampe éteinte',txt:'Allume les lampes, de la maison jusqu\'à la digue',lore:'« Il fait trop noir sur le chemin. »'},
+{id:'pere',k:'duel',lieu:ch11Digue,chef:{base:'gardien_divin',nom:'Mo Xuan, ce soir-là',recit:'pere',pv:5,atk:0.5,niv:0,beh:'melee',elem:'eau'},givre:5,motif:'lignes',seuil:0.08,scene:'ch11_pere',fin:'ch11_pere_fin',repos:1,exp:18,comp:6,
+paliers:[{a:0.7,dit:['« Encore une pierre. »','Il frappe comme on bouche un trou'],givre:4.2},{a:0.45,dit:['« Je n\'ai rien entendu ! »','Le gong sonne, très loin'],foes:[CH11_CENDRE]},{a:0.2,dit:['« Elles attendent… »','Il ne regarde plus que la lumière'],vite:1.15,givre:3.4}],
+short:'Affronter Mo Xuan',label:'Quelqu\'un sur le chemin',txt:'Celui qui n\'est pas rentré ce soir-là',lore:'« Si je les vois, c\'est arrivé. »'},
+{id:'seuil',k:'aller',lieu:()=>({x:4420,y:1740}),fin:'ch11_seuil',short:'Monter à l\'antre du Dragon',label:'La cendre tombe',txt:'Le Dragon des Cendres t\'attend',lore:'Il les garde. Même comme ça.'},
+]});
+STORY_SCENES.q_dragon.lines.push(
+{who:'narr',si:{choix:{'ch11:lampe':'verite'} },txt:'Il tourne la tête vers quelque chose que tu ne vois pas. « C\'est froid », dit-il. « Oui. Oui, je sais. J\'arrive. » Et cette fois, il y va.'},
+{who:'narr',si:{choix:{'ch11:lampe':'retard'} },txt:'« Tu lui as dit que j\'arrivais. » Ce n\'est pas un reproche. Il se lève, vieux, plein de cendre, et cherche des yeux un chemin. Il y a quatre lampes. « Une dernière pierre », dit-il, et il rit un peu.'},
+{who:'narr',si:{choix:{'ch11:lampe':'prendre'} },txt:'La lampe est encore dans ta main. C\'est elle qu\'il regardait quand tu as frappé. Pas toi. Il tend les doigts. Tu ne sais pas s\'il veut la prendre ou l\'éteindre. Il n\'a pas le temps de choisir.'});
 Object.assign(STORY_CAST,{
 meixue:{name:'Mei Xue',title:'novice du Lotus de l\'Aurore',glyph:'梅',color:'#f0b8c8'},
 aubergiste:{name:'Hôtesse Lan',title:'du Relais des Pèlerins',glyph:'栈',color:'#d8b07a'},
@@ -55871,6 +56210,210 @@ STORY_SCENES['region:marecages'].lines.push(
 {who:'narr',si:{choix:{'ch7:huitieme':'pareil'} },txt:'Un pli de Sage Mu t\'attend à l\'embarcadère. « Ce matin, j\'ai servi sept bols. Ma main en a cherché un huitième. Il n\'y en avait plus besoin. »'},
 {who:'narr',si:{choix:{'ch7:huitieme':'nom'} },txt:'Un pli de Sage Mu t\'attend à l\'embarcadère. « On a regravé la cinquième stèle. Lian He tenait le ciseau. Il a écrit : Ying, trois ans. Rien d\'autre. »'},
 {who:'narr',si:{choix:{'ch7:huitieme':'souffle'} },txt:'Tu avances d\'un pas sur la planche. Ton pied droit, lui, voudrait reculer. Ce n\'est pas ta peur. Tu sais à qui elle est.'});
+Object.assign(STORY_CAST,{
+nian:{name:'Nian',title:'celle qui retient',glyph:'念',color:'#b8e0b0'},
+passeurou:{name:'Passeur Ou',title:'batelier des Noyés',glyph:'渡',color:'#c8b890'},
+fauxtang:{name:'Tang Rui ?',title:'une voix dans la brume',glyph:'唐',color:'#a8b890'},
+cantiniere:{name:'Grand-mère Lu',title:'cantinière des Abysses',glyph:'汤',color:'#f0c890'},
+});
+Object.assign(STORY_LOOKS,{
+nian:['paysan',{female:true,hat:null,beard:null,weapon:null,robe:'#3a5a48',robe2:'#c8c0a0',sash:'#a83a3a',hair:'#1a1a16'}],
+passeurou:['paysan',{female:false,hat:'straw',beard:'#6a665a',weapon:'staff',robe:'#5a5040',robe2:'#8a7a5a',sash:'#3a3a30',hair:'#4a463c'}],
+fauxtang:['noble',{female:false,hat:'coiffe',robe:'#a87c34',robe2:'#4a2a24',sash:'#5a2a2a',beard:null}],
+cantiniere:['paysan',{female:true,hat:'hood',beard:null,weapon:'staff',robe:'#8a5a3a',robe2:'#f0e0c0',sash:'#f0e0c0',hair:'#f0ece4'}],
+});
+Object.assign(STORY_SCENES,{
+ch8_nian:{title:'Celle qui retient',lines:[
+{who:'nian',txt:'Une femme jeune est assise sur un tas de cordes. Elle fait un nœud, dit un nom, fait un nœud. Elle ne lève pas la tête. « Tu es entré depuis combien de temps ? »'},
+{who:'toi',txt:'Tu ouvres la bouche. Tu cherches. Une heure ? Un jour ? Il y avait une lettre.'},
+{who:'nian',txt:'« Voilà. C\'est comme ça que ça commence. Le chiffre, d\'abord. Puis la raison. Puis le visage. » Elle te tend un bout de corde. « Dis-moi le nom. Je le noue. Tant que le nœud tient, tu sauras. »'},
+{who:'toi',key:'ch8:noeud',txt:'Le nom que tu ne veux pas perdre.',choice:[
+{k:'tang',txt:'« Tang Rui. Il m\'attend. »',hint:'Voie orthodoxe · tu es venu pour lui',voie:4,lines:[{who:'nian',txt:'Un nœud serré, double. « Celui-là, je l\'ai déjà. Quelqu\'un l\'a crié toute une nuit, du côté des Abysses. C\'est lui qui le criait. Pour ne pas l\'oublier. »'}]},
+{k:'mere',txt:'« Celui de ma mère. »',hint:'Voie libre · +5 compréhension',voie:0,comp:5,lines:[{who:'nian',txt:'Elle attend. Tu le dis, tout bas. Elle le noue sans le répéter. « Celui-là, je ne le dirai à personne », promet-elle.'}]},
+{k:'moi',txt:'« Le mien. »',hint:'Voie démoniaque · +4 compréhension',voie:-3,comp:4,lines:[{who:'nian',txt:'« Les gens intelligents disent ça. » Elle noue. « Les autres disent le nom de quelqu\'un. Je n\'ai jamais su lesquels s\'en sortaient le mieux. »'}]},
+]},
+]},
+ch8_vase:{lines:[{who:'nian',txt:'« Ne t\'arrête pas. La vase n\'est pas méchante. Elle est seule. Dès qu\'on s\'arrête, elle croit qu\'on reste. »'}]},
+ch8_vase_fin:{title:'La terre ferme',lines:[
+{who:'narr',txt:'De l\'autre côté, tu regardes tes mains. Elles sont à toi. Tu vérifies quand même.'},
+]},
+ch8_noms_fin:{title:'Le dernier pieu',lines:[
+{who:'toi',txt:'Ton nom. Gravé profond, par quelqu\'un qui avait le temps. Et dessous, une date. Demain.'},
+{who:'nian',txt:'Nian t\'a suivi sans bruit. Elle passe le doigt sur les lettres. « Ce n\'est pas une menace. C\'est une politesse. Grand-mère Lu grave toujours les noms d\'avance. Pour que personne n\'attende. »'},
+]},
+ch8_voix_fin:{title:'Trois fois Tang Rui',lines:[
+{who:'nian',txt:'« Les noyés prennent le visage qu\'on cherche. Ils ne sont pas méchants non plus. Ils voudraient qu\'on les ramène. » Elle recule d\'un pas. « L\'un des trois dit vrai. Appelle-le par son nom. Un seul répondra. »'},
+]},
+ch8_faux_fin:{title:'Celui qui se plaint',lines:[
+{who:'fauxtang',si:{drapeau:{'ch8:faux':'reconnu'} },txt:'Il éclate d\'un rire que tu connais. « Enfin. J\'ai cru que tu allais prendre le poli. » Puis il pâlit, transparent comme du thé. « Ce n\'est pas moi. C\'est ce qu\'elle m\'a déjà pris. Dépêche-toi. Il en reste moins, en bas. »'},
+{who:'fauxtang',si:{drapeau:{'ch8:faux':'trompe'} },txt:'Il croise les bras. « Tu t\'es trompé. Tu t\'es trompé, et tu as serré la main d\'un noyé. Je le raconterai à tout le monde. » Il pâlit, transparent comme du thé. « Si je m\'en souviens. Dépêche-toi. »'},
+]},
+ch8_barque:{lines:[{who:'passeurou',txt:'« Elle est envasée. Trois minutes, pas plus. Tenez-les loin de moi. Je n\'ai jamais perdu un client. Enfin. Pas avant de le faire payer. »'}]},
+ch8_barque_fin:{title:'Un client d\'avant',lines:[
+{who:'passeurou',txt:'La barque glisse enfin. Ou compte ses rames, puis tes doigts, puis se tait. « Il en est passé un, avant toi. Masque gris. Il a payé avec de l\'or tout neuf. J\'aime pas l\'or tout neuf. Je te dirai la suite au retour. Si tu te rappelles de moi. »'},
+]},
+ch8_hydre:{lines:[{who:'narr',txt:'L\'eau se soulève. Sept têtes, et dans chaque gueule une voix d\'homme qui demande son chemin.'}]},
+ch8_hydre_fin:{title:'Sept voix',lines:[
+{who:'nian',txt:'La bête s\'ouvre comme un sac. Des voix en sortent, une par une, et s\'en vont au ras de l\'eau. Nian court derrière avec sa corde, elle noue, elle noue, elle pleure de joie. « Répète ! Répète ton nom ! Encore un ! »'},
+]},
+ch8_noeuds:{lines:[{who:'nian',txt:'« Le chemin de la prison n\'a plus de lanternes. C\'est elle qui les souffle. Entre deux lumières, répète ton nœud. »'}]},
+ch8_noeuds_fin:{title:'La marmite',lines:[
+{who:'narr',txt:'La dernière lanterne éclaire une porte de fer. Devant, une table propre, huit bancs, une marmite qui fume. Cela sent le poireau et le gingembre. Cela sent chez toi.'},
+]},
+ch8_lu:{title:'Grand-mère Lu',lines:[
+{who:'cantiniere',txt:'« Assieds-toi, mon petit. Tu es maigre. » Elle remplit un bol à ras bord, sans en verser une goutte. « Ils arrivent tous en hurlant. Un bol, et ils dorment. Deux bols, et ils sourient. »'},
+{who:'cantiniere',si:{choix:{'ch7:huitieme':'nom'} },txt:'« Tu as rendu un nom à un père, là-haut. C\'est cruel, tu sais. Il ne souffrait presque plus. »'},
+{who:'cantiniere',txt:'« Ton ami est difficile. Il recrache. Il dit que c\'est trop salé. » Elle prend sa louche à deux mains. « Je ne me fâche jamais. Mais il faut manger. »'},
+]},
+ch8_lu_fin:{title:'Le dernier bol',lines:[
+{who:'cantiniere',txt:'La marmite est renversée. Elle est assise dans le bouillon, toute petite. « J\'avais des enfants », dit-elle. « Je crois. J\'ai goûté, au début. Pour savoir s\'il était bon. » Il reste un bol, plein, entre vous deux.'},
+{who:'toi',key:'ch8:bol',txt:'Le bol fume encore. Il sent chez toi.',choice:[
+{k:'renverser',txt:'Le vider dans la vase, et l\'aider à se lever',hint:'Voie orthodoxe · +5 compréhension',voie:5,comp:5,lines:[{who:'cantiniere',txt:'Elle tient ton bras. Nian est là, avec sa corde. « Combien ? » demande-t-elle. La vieille regarde ses doigts longtemps. Elle en lève trois.'}]},
+{k:'garder',txt:'Le verser dans ta gourde. Cela servira',hint:'Voie démoniaque · +6 compréhension',voie:-6,comp:6,lines:[{who:'narr',txt:'La gourde est tiède contre ta hanche. Quelqu\'un, un jour, aura quelque chose à oublier. Tu décideras quoi.'}]},
+{k:'boire',txt:'En boire une gorgée',hint:'Voie libre · +9 compréhension · quelque chose s\'en va',voie:0,comp:9,lines:[{who:'narr',txt:'C\'est bon. C\'est exactement comme avant. Avant quoi ? Une chose s\'en va, légère, sans claquer la porte. Tu ne sauras pas laquelle. Pas tout de suite.'}]},
+]},
+{who:'narr',txt:'Derrière la porte de fer, quelqu\'un chante faux, très fort, toujours la même phrase. C\'est son propre nom.'},
+]},
+});
+const CH8_GOULE={base:'goule',nom:'Noyé sans nom',pv:0.8},CH8_CRAPAUD={base:'crapaud',nom:'Crapaud des tourbières',pv:0.7,beh:'melee'},CH8_GEOLIER={base:'bandit',nom:'Geôlier repu',recit:'gris',pv:1};
+const ch8Voix=()=>[{x:2960,y:1620},{x:3140,y:1720},{x:3060,y:1880}],ch8Table=()=>({x:2920,y:2340}),ch8Bras=()=>({x:4000,y:1740});
+const ch8Pieux=()=>[{x:2420,y:1640},{x:2560,y:1500},{x:2620,y:1760},{x:2480,y:1900},{x:2740,y:1640}],ch8Lanternes=()=>[{x:3860,y:1900},{x:3560,y:1860},{x:3330,y:2000},{x:3120,y:2160}];
+const ch8Planches=()=>[{x:1420,y:1720},{x:1610,y:1880},{x:1810,y:1760},{x:2010,y:1900}];
+const ch8Trois=()=>ch8Voix().map((p,i)=>({id:'voix'+i,recit:'fauxtang',x:p.x,y:p.y-1.2*M}));
+chapitreJoue(23,{id:'ch8',region:'marecages',passe:()=>!!(S.dungeons&&S.dungeons.abysses_sang),etapes:[
+{id:'nian',k:'aller',lieu:()=>({x:900,y:1790}),acteurs:(sc,L)=>[{id:'nian',recit:'nian',x:L.but.x+1.4*M,y:L.but.y-0.8*M,pose:'genou'}],fin:'ch8_nian',short:'Demander ton chemin',label:'Une femme qui noue des cordes',txt:'Une femme noue des cordes au bord de l\'eau',lore:'« Tu es entré depuis combien de temps ? »'},
+{id:'vase',k:'vase',depart:()=>({x:1220,y:1820}),lieu:()=>({x:2220,y:1800}),points:ch8Planches,scene:'ch8_vase',fin:'ch8_vase_fin',exp:3,short:'Traverser la vase',labelDepart:'Le bord de la vase',label:'La terre ferme',txt:'Va de planche en planche, sans jamais t\'arrêter',lore:'« Dès qu\'on s\'arrête, elle croit qu\'on reste. »'},
+{id:'noms',k:'indices',nomIndice:'Pieu',action:'Lire',points:ch8Pieux,lieu:()=>({x:2580,y:1700}),fin:'ch8_noms_fin',comp:4,
+textes:['« Wen, pêcheur. Est venu chercher sa femme. » Dessous, d\'une autre main : « Laquelle ? »','« Capitaine Rong, troisième bannière. Est venu faire son devoir. » Le mot « devoir » est à moitié gratté.','« Quelqu\'un. Est venu. »','« Petite Shu, huit ans. N\'a rien oublié. S\'est assise ici pour attendre les grands. » Un bol propre est posé au pied.','Le dernier pieu est neuf. La sève en coule encore.'],
+short:'Lire les pieux des noyés',label:'Un pieu gravé',txt:'Lis les cinq pieux plantés dans l\'eau',lore:'Quelqu\'un a pris le temps de les graver.'},
+{id:'voix',k:'indices',nomIndice:'Voix',action:'Écouter',points:ch8Voix,lieu:()=>({x:3050,y:1740}),acteurs:ch8Trois,fin:'ch8_voix_fin',
+textes:[[{who:'fauxtang',txt:'« Te voilà, mon frère. Je savais que tu viendrais. Tu es le meilleur d\'entre nous. Donne-moi la main. »'}],[{who:'fauxtang',txt:'« Tu es en retard. Tu es toujours en retard. Et c\'est quoi, cette tenue ? On ne vient pas sauver un Tang habillé comme un palefrenier. »'}],[{who:'fauxtang',txt:'« J\'ai si froid. Je ne me souviens plus de l\'Académie. C\'était bien, l\'Académie ? Tu étais là ? Donne-moi la main. »'}]],
+short:'Écouter les trois voix',label:'La voix de Tang Rui',txt:'Trois Tang Rui t\'appellent dans la brume',lore:'Ils ont tous son visage.'},
+{id:'faux',k:'enigme',ordre:[1],noms:['celui qui t\'admire','celui qui se plaint','celui qui a froid'],action:'Appeler',erreur:'Sa main est glacée',rappel:'Tang Rui a-t-il jamais été aimable ?',piege:CH8_GOULE,flag:'ch8:faux',points:ch8Voix,lieu:()=>({x:3050,y:1740}),acteurs:ch8Trois,fin:'ch8_faux_fin',exp:4,comp:4,
+short:'Appeler le vrai Tang Rui',label:'Les trois voix',txt:'Appelle celui des trois qui est vraiment lui',lore:'Un seul répondra.'},
+{id:'barque',k:'tenir',soin:0.2,soinDit:'Ou te lance une gourde : tu reprends ton souffle',lieu:()=>({x:3560,y:1560}),acteurs:(sc,L)=>[{id:'passeurou',recit:'passeurou',x:L.but.x+1.5*M,y:L.but.y-1.5*M,pose:'genou'}],scene:'ch8_barque',fin:'ch8_barque_fin',exp:9,or:2200,
+vagues:[{dit:'L\'eau remue',foes:[CH8_GOULE,CH8_GOULE,CH8_CRAPAUD]},{dit:'La coque bouge',foes:[CH8_GOULE,CH8_CRAPAUD,CH8_CRAPAUD,CH8_GOULE]},{dit:'Encore un effort',foes:[{base:'goule',nom:'Le Client mécontent',pv:2.4,atk:1.1},CH8_GOULE]}],
+short:'Protéger le passeur',label:'La barque envasée',txt:'Tiens les noyés loin de la barque',lore:'« Je n\'ai jamais perdu un client. »'},
+{id:'hydre',k:'duel',lieu:ch8Bras,chef:{base:'hydre',nom:'L\'Hydre aux sept voix',pv:3.2,atk:0.55,niv:0,beh:'melee',taille:2.1},givre:6,seuil:0.05,scene:'ch8_hydre',fin:'ch8_hydre_fin',repos:0.4,exp:11,
+paliers:[{a:0.65,dit:['« Où est ma maison ? »','Deux voix se taisent'],foes:[CH8_GOULE]},{a:0.35,dit:['« Qui étais-je ? »','La bête s\'affole'],vite:1.1,givre:4.6}],
+short:'Abattre l\'Hydre aux sept voix',label:'Un bras d\'eau noire',txt:'Une bête garde les voix de ceux qu\'elle a pris',lore:'Dans chaque gueule, un homme demande son chemin.'},
+{id:'noeuds',k:'lumieres',nombre:4,points:ch8Lanternes,lieu:()=>({x:3120,y:2160}),prevenir:['Pourquoi es-tu ici ?','Rejoins une lanterne allumée'],garde:(n)=>n===2?[CH8_GOULE,CH8_GOULE]:n===3?[CH8_GEOLIER,CH8_GEOLIER]:null,scene:'ch8_noeuds',fin:'ch8_noeuds_fin',repos:0.6,exp:5,
+short:'Rallumer le chemin',label:'Une lanterne soufflée',txt:'Rallume les lanternes jusqu\'à la prison',lore:'Entre deux lumières, répète ton nœud.'},
+{id:'lu',k:'duel',lieu:ch8Table,chef:{base:'moine',nom:'Grand-mère Lu',recit:'cantiniere',pv:4,atk:0.6,niv:0,elem:'feu'},givre:5,seuil:0.1,scene:'ch8_lu',fin:'ch8_lu_fin',exp:14,comp:5,
+paliers:[{a:0.65,dit:['« Tu laisses refroidir ! »','Le bouillon éclabousse'],givre:3.8,foes:[CH8_GEOLIER]},{a:0.35,dit:['« MANGE. »','La marmite déborde'],vite:1.15,givre:3}],
+short:'Refuser le bouillon',label:'Une table mise',txt:'Grand-mère Lu garde la porte des Abysses',lore:'Cela sent chez toi.'},
+]});
+STORY_SCENES['region:citadelle'].lines.push(
+{who:'narr',si:{choix:{'ch8:bol':'renverser'} },txt:'Au poste de garde, un paquet t\'attend : du gingembre, noué d\'une corde rouge. Trois nœuds. Nian a retrouvé les trois.'},
+{who:'narr',si:{choix:{'ch8:bol':'garder'} },txt:'La gourde est toujours tiède. Le garde du poste la regarde, ouvre la bouche, puis demande : « Pardon. Qu\'est-ce que je vous demandais ? »'},
+{who:'narr',si:{choix:{'ch8:bol':'boire'} },txt:'Le garde te demande d\'où tu viens. Tu as le nom du village. Tu as la forge, le pont, l\'odeur. Il te manque la couleur de la porte. Tu ne dis rien. Tu passes.'});
+Object.assign(STORY_CAST,{
+aubergiste:{name:'Dame Hua',title:'auberge de la Grande Ourse',glyph:'宿',color:'#f0b890'},
+bai:{name:'Bai',title:'copiste au poignet bandé',glyph:'抄',color:'#c8d8f0'},
+commis:{name:'Le commis gris',title:'porteur de feuilles',glyph:'吏',color:'#b0b4bc'},
+biographe:{name:'Le Biographe',title:'celui qui t\'écrit',glyph:'史',color:'#d8c0ff'},
+});
+Object.assign(STORY_LOOKS,{
+aubergiste:['paysan',{female:true,hat:null,beard:null,weapon:null,robe:'#8a3a3a',robe2:'#f0d8b0',sash:'#d8a84a',hair:'#1c1414'}],
+bai:['erudit',{female:true,hat:null,beard:null,weapon:null,robe:'#5a6a8a',robe2:'#e8e4d8',sash:'#e8e4d8',hair:'#14141c'}],
+commis:['erudit',{female:false,hat:'erudit',beard:null,weapon:null,robe:'#6a6c74',robe2:'#a8aab0',sash:'#3a3c44',hair:'#2a2a2e'}],
+biographe:['erudit',{female:false,hat:'erudit',beard:'#e8e4f0',weapon:'staff',robe:'#2c2348',robe2:'#e8dcc0',sash:'#a83a3a',hair:'#e8e4f0'}],
+});
+Object.assign(STORY_SCENES,{
+ch9_accueil:{title:'La chambre est prête',lines:[
+{who:'aubergiste',txt:'« Ah. Te voilà. » Elle ne demande pas ton nom. Elle pose une clé sur le comptoir, et la clé est usée. « La chambre du fond. Le thé comme tu l\'aimes. Sept nuits. »'},
+{who:'toi',txt:'« Je n\'ai rien réservé. »'},
+{who:'aubergiste',txt:'« Non. C\'est payé depuis seize ans. J\'étais jeune. J\'ai fait le lit tous les matins. » Elle sourit, un peu fatiguée. « On finit par se demander à qui l\'on fait un lit. » Elle ouvre le registre. Ta ligne est déjà écrite. Il ne manque que la main.'},
+{who:'toi',key:'ch9:registre',txt:'Une ligne vide, à côté de ton nom.',choice:[
+{k:'signer',txt:'Signer, lisiblement',hint:'Voie orthodoxe · que cela se sache',voie:4,lines:[{who:'aubergiste',txt:'Elle souffle sur l\'encre. « Tu as la main plus dure que sur la lettre. » Quelle lettre ? Elle a déjà refermé le livre.'}]},
+{k:'autre',txt:'Signer du nom de quelqu\'un d\'autre',hint:'Voie libre · +5 compréhension',voie:0,comp:5,lines:[{who:'aubergiste',txt:'Elle lit. Son sourcil monte. « Ça, ce n\'était pas prévu », dit-elle, et pour la première fois elle a l\'air contente.'}]},
+{k:'arracher',txt:'Arracher la page',hint:'Voie démoniaque · +4 compréhension',voie:-4,comp:4,lines:[{who:'aubergiste',txt:'« Il a écrit que tu ferais ça. » Elle sort de sous le comptoir un second registre. La même page. La même ligne. « Pardon, mon grand. »'}]},
+]},
+{who:'aubergiste',txt:'« Celui qui a payé ? Un monsieur poli. Il a laissé un paquet au Bourg des Lettrés, pour que tu patientes. Cinq feuilles. Je ne les ai pas lues. J\'en ai lu une. »'},
+]},
+ch9_vie_fin:{title:'La main qui écrit',lines:[
+{who:'toi',txt:'La dernière feuille est humide. L\'encre brille. Elle dit : « Il lève les yeux. Un homme en gris s\'éloigne vers l\'est. Il ne le suivra pas. »'},
+{who:'narr',txt:'Tu lèves les yeux. Un homme en gris s\'éloigne vers l\'est.'},
+]},
+ch9_commis:{lines:[{who:'toi',txt:'« Il ne le suivra pas. » On va voir.'}]},
+ch9_commis_fin:{title:'La porte sans enseigne',lines:[
+{who:'commis',si:{drapeau:{'ch9:commis':'discret'} },txt:'Il pousse une porte sans enseigne, tire de sa manche une feuille, la relit, fronce les sourcils. « Il devait me perdre au tournant », murmure-t-il. Il regarde la rue vide. Pour la première fois, l\'homme gris a peur.'},
+{who:'commis',si:{drapeau:{'ch9:commis':'repere'} },txt:'Il s\'arrête devant une porte sans enseigne et parle sans se retourner. « Vous faites du bruit. C\'est écrit aussi. Mais vous deviez abandonner au tournant. » Il entre très vite.'},
+]},
+ch9_atelier:{lines:[{who:'narr',txt:'Une cour, vingt pupitres, vingt lampes. On entend les pinceaux. On dirait la pluie. Aucun ne s\'arrête quand un garde passe.'}]},
+ch9_atelier_fin:{title:'L\'atelier',lines:[
+{who:'bai',txt:'Au dernier pupitre, une jeune femme écrit avec la main gauche. La droite est bandée jusqu\'au coude. Elle te voit. Elle regarde sa feuille. Elle te regarde. « Vous êtes plus petit que dans le texte », souffle-t-elle.'},
+{who:'bai',si:{drapeau:{'ch9:atelier':'vu'} },txt:'« Et vous deviez entrer sans bruit. C\'était un beau passage. Je l\'ai recopié trois fois. »'},
+{who:'bai',txt:'« Je m\'appelle Bai. Je fais vos silences. Il y a quelqu\'un pour vos combats, quelqu\'un pour vos morts. Lui dicte. Il est dans la tour. La porte ne s\'ouvre qu\'à la lumière des étoiles. » Elle pose son pinceau. C\'est un tout petit bruit. Dix-neuf têtes se lèvent.'},
+]},
+ch9_miroirs:{lines:[{who:'bai',txt:'« Quatre miroirs. Chacun doit donner sa lumière au suivant, et le dernier à la porte. On les a tournés exprès. Il n\'aime pas les visites. »'}]},
+ch9_miroirs_fin:{title:'La porte de lumière',lines:[
+{who:'narr',txt:'La lumière saute d\'un miroir à l\'autre et frappe la porte. Rien ne s\'ouvre. Quelque chose se lève.'},
+]},
+ch9_gardien:{lines:[{who:'bai',txt:'« Ça, je ne l\'ai jamais écrit ! »'}]},
+ch9_gardien_fin:{title:'Rouages',lines:[
+{who:'bai',txt:'Le colosse tombe à genoux, puis sur le côté, comme un meuble. Dans sa poitrine tourne encore un rouleau de papier perforé. Bai le tire, l\'approche d\'une lampe. « C\'est la liste. Tous ceux qui ont payé pour vous. Laissez-moi la copier. Une fois. Pour quelqu\'un d\'autre que lui. »'},
+]},
+ch9_copie:{lines:[{who:'bai',txt:'« Je suis plus lente de la main gauche. Ne me parlez pas. »'}]},
+ch9_copie_fin:{title:'La liste',lines:[
+{who:'bai',txt:'Elle souffle sur la feuille et te la tend. « La chambre. Le cheval de la Vallée. Le marchand qui vous a fait un prix. La pluie, je crois que c\'est vraiment la pluie. » Elle hésite. « Il a payé pour tout ce qui vous a poussé. Jamais pour ce que vous avez répondu. Il laissait des blancs. Il les remplissait après. »'},
+{who:'toi',txt:'« Après. »'},
+{who:'bai',txt:'« Toujours après. Il court derrière vous depuis seize ans, et il est très fatigué. »'},
+]},
+ch9_biographe:{title:'Le Biographe',lines:[
+{who:'biographe',txt:'Un vieil homme écrit debout, devant le palais, sur un pupitre de voyage. « … et il s\'arrête à six pas. » Tu es à six pas. « Ne m\'en veux pas. J\'ai aimé ce travail. Peu de gens peuvent dire qu\'ils ont lu quelqu\'un jusqu\'au bout. »'},
+{who:'biographe',si:{choix:{'ch9:registre':'autre'} },txt:'« Ce faux nom, à l\'auberge. J\'ai dû refaire douze pages. Douze ! » Il rit malgré lui. « C\'était excellent. »'},
+{who:'biographe',si:{choix:{'ch9:registre':'signer'} },txt:'« Tu as signé de ton nom. Je l\'avais parié avec moi-même. Tu es très reposant. »'},
+{who:'biographe',si:{choix:{'ch9:registre':'arracher'} },txt:'« La page arrachée. Oui. J\'en avais fait faire deux. La colère est ce qu\'il y a de plus facile à écrire. »'},
+{who:'biographe',txt:'« Il veut que tu entres par cette porte en colère, et blessé. C\'est la dernière ligne. Je n\'ai jamais raté une dernière ligne. » Il retourne son pinceau. Le manche est une lame.'},
+]},
+ch9_biographe_fin:{title:'La dernière page',lines:[
+{who:'biographe',txt:'Le pinceau est cassé en deux. Il regarde ses mains, tachées jusqu\'au poignet. « Je ne sais pas ce que tu vas dire », avoue-t-il. Ses yeux brillent. « Seize ans. C\'est la première fois. » Sur le pupitre, il reste une feuille. Vide.'},
+{who:'toi',key:'ch9:page',txt:'La dernière page de ta vie, telle qu\'on l\'a voulue.',choice:[
+{k:'bruler',txt:'La brûler à la lampe',hint:'Voie démoniaque · +6 compréhension',voie:-4,comp:6,lines:[{who:'biographe',txt:'La feuille se tord. Il tend les doigts, puis les retire. « Bien, dit-il. Bien. Maintenant c\'est toi qui auras froid. »'}]},
+{k:'bai',txt:'La donner à Bai',hint:'Voie orthodoxe · +6 compréhension',voie:5,comp:6,lines:[{who:'bai',txt:'Elle la prend de la main gauche. Elle écrit un mot. Un seul. Elle le regarde longtemps. « C\'est le mien, dit-elle. Je n\'avais jamais écrit mon nom. »'}]},
+{k:'ecrire',txt:'Prendre ce qui reste du pinceau, et l\'écrire',hint:'Voie libre · +8 compréhension',voie:0,comp:8,lines:[{who:'narr',txt:'Tu écris trois lignes. Tu ne les montres à personne. Tu plies la feuille contre le sceau, dans ta poitrine. Il bat un peu moins vite.'}]},
+]},
+]},
+ch9_porte:{title:'La porte ouverte',lines:[
+{who:'narr',txt:'Les portes du palais sont grandes ouvertes. Deux gardes s\'inclinent. Le tapis est neuf, et il est à la mesure de ton pas.'},
+{who:'bai',txt:'« Je n\'ai rien pour la suite », dit Bai derrière toi. Elle montre ses mains vides. On voit qu\'elle en est fière. « Personne n\'a rien. Allez-y. »'},
+]},
+});
+const CH9_COPISTE={base:'garde',nom:'Garde de l\'atelier',pv:0.7,atk:0.62,beh:'melee'},CH9_AUTO={base:'automate_etoile',nom:'Automate correcteur',pv:0.5,atk:0.55,beh:'melee'},CH9_RATURE={base:'maitre_dechu',nom:'Rature',pv:0.5,atk:0.55,beh:'melee'};
+const ch9Auberge=()=>({x:940,y:1650}),ch9Feuilles=()=>[{x:1800,y:1600},{x:1950,y:1470},{x:2130,y:1410},{x:2300,y:1520},{x:2230,y:1680}];
+const ch9Trajet=()=>[{x:2380,y:1600},{x:2640,y:1650},{x:2920,y:1590},{x:3180,y:1660},{x:3420,y:1540},{x:3560,y:1470}],ch9Atelier=()=>({x:3700,y:1400});
+const ch9Miroirs=()=>[{x:3020,y:2320},{x:2860,y:2530},{x:2660,y:2330},{x:2500,y:2530}],ch9Tour=()=>({x:2350,y:2390}),ch9Copie=()=>({x:1820,y:2360}),ch9Parvis=()=>({x:2900,y:1080});
+const ch9Bai=(dx,dy,pose)=>(sc,L)=>[{id:'bai',recit:'bai',x:L.but.x+dx*M,y:L.but.y+dy*M,pose}];
+const ch9Ligne=(cle,k,txt)=>({who:'narr',si:{choix:{[cle]:k} },txt});
+chapitreJoue(24,{id:'ch9',region:'citadelle',passe:()=>!!(S.dungeons&&S.dungeons.palais),etapes:[
+{id:'accueil',k:'aller',lieu:ch9Auberge,acteurs:(sc,L)=>[{id:'aubergiste',recit:'aubergiste',x:L.but.x-1.6*M,y:L.but.y-0.7*M}],fin:'ch9_accueil',short:'Entrer à la Grande Ourse',label:'Une aubergiste te fait signe',txt:'Une aubergiste que tu ne connais pas te fait signe',lore:'La chambre est payée depuis seize ans.'},
+{id:'vie',k:'indices',nomIndice:'Feuille',action:'Lire',points:ch9Feuilles,lieu:()=>({x:2060,y:1560}),fin:'ch9_vie_fin',comp:5,
+textes:[
+[{who:'narr',txt:'« Première feuille. Il a seize ans. Le feu a pris par la grange. Il croit que c\'est un hasard. »'},ch9Ligne('ch1:clou','remettre','« Il a remis le clou. Il fait encore confiance. »'),ch9Ligne('ch1:clou','garder','« Il a gardé le clou. Il l\'écoute, la nuit. »'),ch9Ligne('ch1:clou','briser','« Il a brisé le clou sur une pierre. J\'aurais aimé voir la pierre. »')],
+[{who:'narr',txt:'« Deuxième feuille. Une lettre sent la fleur. Une femme lui dit la vérité, trop tard. »'},ch9Ligne('ch2:lian','pardon','« Il pardonne. Je n\'avais pas prévu cela. J\'ai laissé un blanc. »'),ch9Ligne('ch2:lian','garder','« Il prend la lettre et ne dit rien. Je note : rien. »'),ch9Ligne('ch2:lian','colere','« Il crie. Elle l\'écoute jusqu\'au bout. »')],
+[{who:'narr',txt:'« Troisième feuille. Un vieil homme cloué dans une forêt. »'},ch9Ligne('ch4:ermite','liberer','« Il a retiré le clou, et il a perdu une réponse. Il savait qu\'il la perdrait. »'),ch9Ligne('ch4:ermite','interroger','« Il a posé sa question d\'abord. Je l\'aurais posée aussi. »'),ch9Ligne('ch4:ermite','absorber','« Il a bu. J\'ai dû poser mon pinceau un moment. »')],
+[{who:'narr',txt:'« Quatrième feuille. Un arc par terre, entre une fille et lui. »'},ch9Ligne('ch5:arc','rendre','« Il le lui tend sans un mot. J\'ai mis : sans un mot. C\'est peu. »'),ch9Ligne('ch5:arc','laisser','« Il le laisse contre la porte. Personne n\'est venu le prendre. J\'ai vérifié. »'),ch9Ligne('ch5:arc','garder','« Il le garde. La corde est neuve. C\'est moi qui l\'ai fait changer. »')],
+[{who:'narr',txt:'« Cinquième feuille. »'},ch9Ligne('ch8:bol','renverser','« Il a tenu le bras d\'une vieille femme. Trois doigts. »'),ch9Ligne('ch8:bol','garder','« Il porte une gourde qu\'il n\'ouvre pas. »'),ch9Ligne('ch8:bol','boire','« Il a oublié la couleur d\'une porte. Elle était verte. Je le note pour lui. »')]],
+short:'Lire les cinq feuilles',label:'Une feuille t\'attend',txt:'Quelqu\'un a écrit ta vie. Lis-la',lore:'L\'encre de la dernière est encore humide.'},
+{id:'commis',k:'filature',qui:'commis',flag:'ch9:commis',trajet:ch9Trajet,lieu:()=>({x:3560,y:1470}),scene:'ch9_commis',fin:'ch9_commis_fin',exp:4,comp:3,short:'Suivre l\'homme en gris',label:'L\'homme en gris',txt:'Suis-le sans te faire voir. Quand il se retourne, ne bouge plus',lore:'« Il ne le suivra pas. »'},
+{id:'atelier',k:'camp',flag:'ch9:atelier',lieu:ch9Atelier,garde:CH9_COPISTE,rondes:[[[-7,-5],[6,-5]],[[8,-1],[5,6]],[[-8,4],[3,7]]],acteurs:ch9Bai(1.4,-1,'genou'),scene:'ch9_atelier',fin:'ch9_atelier_fin',exp:6,short:'Entrer dans l\'atelier',label:'L\'atelier aux vingt lampes',txt:'Glisse-toi entre les gardes jusqu\'au dernier pupitre',lore:'On dirait la pluie. Ce sont des pinceaux.'},
+{id:'miroirs',k:'cadran',tours:[1,3,2,1],points:ch9Miroirs,lieu:ch9Tour,acteurs:ch9Bai(-1.6,1.6),scene:'ch9_miroirs',fin:'ch9_miroirs_fin',exp:4,comp:5,short:'Aligner les miroirs',label:'Un miroir d\'étoiles',txt:'Tourne les miroirs : chacun éclaire le suivant, le dernier éclaire la porte',lore:'Il n\'aime pas les visites.'},
+{id:'gardien',k:'duel',lieu:()=>({x:2580,y:2430}),chef:{base:'automate_etoile',nom:'Le Gardien sans texte',pv:3.4,atk:0.52,niv:0,beh:'melee',taille:1.9},givre:5.5,motif:'lignes',seuil:0.05,acteurs:ch9Bai(-9,-2),scene:'ch9_gardien',fin:'ch9_gardien_fin',repos:0.5,exp:11,
+paliers:[{a:0.6,dit:['Un rouage saute','Il corrige sa trajectoire'],givre:4.4},{a:0.3,dit:['Le papier brûle','Il ne suit plus aucune ligne'],vite:1.15,givre:3.6}],
+short:'Abattre le gardien de la tour',label:'La porte se lève',txt:'Ce n\'était pas une porte',lore:'« Ça, je ne l\'ai jamais écrit ! »'},
+{id:'copie',k:'tenir',soin:0.2,soinDit:'Bai pousse vers toi sa tasse de thé : tu reprends ton souffle',lieu:ch9Copie,acteurs:ch9Bai(1.2,-1.2,'genou'),scene:'ch9_copie',fin:'ch9_copie_fin',repos:0.6,exp:9,or:2600,
+vagues:[{dit:'Les gardes de l\'atelier',foes:[CH9_COPISTE,CH9_COPISTE,CH9_COPISTE]},{dit:'Des taches d\'encre se lèvent',foes:[CH9_RATURE,CH9_RATURE,CH9_AUTO]},{dit:'La dernière ligne',foes:[{base:'garde',nom:'Le Correcteur',pv:2,atk:0.8,beh:'melee'},CH9_RATURE,CH9_RATURE]}],
+short:'Protéger la copiste',label:'Bai copie la liste',txt:'Laisse à Bai le temps de copier la liste',lore:'« Je suis plus lente de la main gauche. »'},
+{id:'biographe',k:'duel',lieu:ch9Parvis,chef:{base:'maitre_dechu',nom:'Le Biographe',recit:'biographe',pv:3.5,atk:0.38,niv:0,beh:'melee',elem:'eau'},givre:5,motif:'lignes',seuil:0.1,scene:'ch9_biographe',fin:'ch9_biographe_fin',exp:15,comp:5,
+paliers:[{a:0.7,dit:['« Il esquive à gauche. »','Il écrit pendant que tu frappes'],givre:4.2},{a:0.45,dit:['« Il se croit libre. »','Une rature sort du papier'],foes:[CH9_RATURE]},{a:0.25,dit:['« Il… il… »','Il cherche le mot'],vite:1.15,givre:3.2}],
+short:'Affronter le Biographe',label:'Un vieil homme écrit debout',txt:'Le Biographe connaît la dernière ligne',lore:'« Je n\'ai jamais raté une dernière ligne. »'},
+{id:'porte',k:'aller',lieu:()=>({x:3060,y:940}),acteurs:ch9Bai(-1.6,1),fin:'ch9_porte',short:'Rejoindre la porte du palais',label:'La porte du Palais des Étoiles',txt:'Entre au palais. Personne n\'a écrit la suite',lore:'Les portes sont ouvertes. Elles l\'ont toujours été.'},
+]});
+STORY_SCENES['region:abysses'].lines.push(
+{who:'narr',si:{choix:{'ch9:page':'bruler'} },txt:'Tes doigts sentent encore le papier brûlé. Il fait froid, au bord du ciel. Le vieux avait raison sur ce point.'},
+{who:'narr',si:{choix:{'ch9:page':'bai'} },txt:'Une lettre t\'a rattrapé en route, écrite de la main gauche. Elle ne dit pas ce que tu vas faire. Elle demande comment tu vas. C\'est signé Bai.'},
+{who:'narr',si:{choix:{'ch9:page':'ecrire'} },txt:'La feuille est toujours pliée contre le sceau. Tu ne l\'as pas relue. Tu connais les trois lignes. Tu n\'es pas encore sûr de la dernière.'});
 const GUIDE_CH={cle:'',t:0,x:0,y:0,pts:null,sc:null,te:-1,et:null};
 const GUIDE_C=64,GUIDE_MAX=2500,GUIDE_LIBRE=new WeakMap();
 function guideLibre(x,y){
@@ -61571,6 +62114,32 @@ sc.decor.push({type:'camp',x:L.x,y:L.y,s:1,v:0,r:0,bourg:true,ennemi:'bandit'});
 for(const q of CAMP_TENTES)sc.decor.push({type:'borne',x:L.x+q.x,y:L.y+q.y,s:1,v:0,r:30,bourg:true});
 buildGrid(sc);return sc;
 };
+const genRegionAvantCraie=genRegion;
+genRegion=function(R){
+const sc=genRegionAvantCraie(R);if(!sc||sc.type!=='region'||sc.id!=='abysses')return sc;
+const pres=(d,p,r)=>dist(d.x,d.y,p.x,p.y)<r*M,B=ch10Breches(),K=ch10Cors(),R2=ch10Pierres(),H=ch10Hampes(),F=ch10Front(),rouge='#8a2a34',bleu='#2c4a7a';
+const libres=[[F,13],[{x:620,y:1790},4],[{x:3560,y:1985},7],[{x:3040,y:2480},5],[{x:3700,y:2170},3],[{x:3540,y:3040},3], ...B.map((p)=>[p,6]), ...K.map((p)=>[p,3]), ...R2.map((p)=>[p,3]), ...H.map((p)=>[p,5]), ...ch10Craie().map((p)=>[p,1.6])];
+sc.decor=sc.decor.filter((d)=>d.plan||d.bourg||d.lm||!(d.r>0)||!libres.some(([p,r])=>pres(d,p,r)));
+const pose=(type,x,y,s,r,o)=>sc.decor.push(Object.assign({type,x,y,s,v:0.5,r,bourg:true},o));
+B.forEach((p,i)=>{for(const k of[-1,1])pose('palissade_front',p.x+k*3.4*M,p.y-0.6*M,1,20,{ang:-k*0.25,t:k<0?rouge:bleu});});pose('etendard_front',F.x-7*M,F.y+1*M,1,6,{t:rouge});pose('etendard_front',F.x+7*M,F.y+1*M,1,6,{t:bleu});
+K.forEach((p,i)=>pose('cor_front',p.x,p.y,1,10,{t:['#6a90c8','#b84a50','#c89a50','#7a5aa8'][i]}));for(const p of R2)pose('rock',p.x,p.y,1.7,26);
+H.forEach((p,i)=>pose('etendard_front',p.x,p.y,1,0,{t:[rouge,bleu,'#6a6660',rouge][i],bas:1,hampe:i}));
+for(let i=0;i<9;i++)pose('trait_craie',2300,1840+i*28,1,0,{ang:0.05*Math.sin(i*2)});buildGrid(sc);return sc;
+};
+const genRegionAvantMaison=genRegion;
+genRegion=function(R){
+const sc=genRegionAvantMaison(R);if(!sc||sc.type!=='region'||sc.id!=='domaine')return sc;
+const pres=(d,p,r)=>dist(d.x,d.y,p.x,p.y)<r*M,V=ch11Nuages(),H=ch11Maison(),L=ch11Lampes(),D=ch11Digue(),G2={x:H.x+6.6*M,y:H.y+0.6*M};
+const libres=[[H,10],[{x:H.x,y:H.y+5.4*M},9],[G2,3],[D,10],[{x:1010,y:1640},3],[{x:1240,y:1800},3],[{x:2230,y:1720},3], ...V.map((p)=>[p,4]), ...L.map((p)=>[p,3])];
+sc.decor=sc.decor.filter((d)=>d.lm||!(d.r>0)||(d.plan||d.bourg)&&!['tree','pine','bush','rock'].includes(d.type)||!libres.some(([p,r])=>pres(d,p,r)));
+const pose=(type,x,y,s,r,o)=>sc.decor.push(Object.assign({type,x,y,s,v:0.5,r,bourg:true},o));
+const C=[{x:1240,y:1800}, ...V,{x:2230,y:1720}];for(let i=0;i<C.length-1;i++)for(let k=0;k<3;k++){if(i===C.length-2&&k===2)continue;const u=(i?0:0.35)+k*(i?0.33:0.22),a=C[i],b=C[i+1];pose('trouee_ciel',a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u+(k-1)*14,1,0,{n:i*3+k});}
+sc.decor=sc.decor.filter((d)=>!['grass','tallgrass','flower','mushroom','cloud','patch','bush','rock','tree','pine'].includes(d.type)||!(C.slice(1,-1).some((p)=>pres(d,p,5))||pres(d,H,7)));
+sc.recit=[{x:H.x,y:H.y,r:300},{x:H.x,y:H.y+7*M,r:240},{x:D.x,y:D.y,r:240}, ...V.map((p)=>({x:p.x,y:p.y,r:170}))];
+sc.decor=sc.decor.filter((d)=>!(['bush','tree','pine','rock','lantern','shrine'].includes(d.type)&&!(d.lm)&&sc.decor.some((t)=>t.type==='trouee_ciel'&&pres(d,t,3.6))));
+for(const p of V)pose('nuage_ferme',p.x,p.y,1,0);pose('maison_souvenir',H.x,H.y,1,0,{v:0});pose('gong_soir',G2.x+1.5*M,G2.y-0.9*M,1,10,{v:0});for(const p of L)pose('lanterne_pierre',p.x,p.y-1.1*M,1,9);
+pose('table_the',1010+1.5*M,1640+0.2*M,1,10);buildGrid(sc);return sc;
+};
 const genRegionAvantNeige=genRegion;
 genRegion=function(R){
 const sc=genRegionAvantNeige(R);if(!sc||sc.type!=='region'||sc.id!=='montagnes')return sc;
@@ -61578,6 +62147,17 @@ const pres=(d,p,r)=>dist(d.x,d.y,p.x,p.y)<r*M,C=ch7Cercle(),H=ch7Seuil(),K=ch7Ro
 sc.decor=sc.decor.filter((d)=>d.plan||d.bourg||d.lm||!(d.r>0)||!(pres(d,C,12)||pres(d,H,8)||pres(d,E,7)||pres(d,B,3)||K.some((p)=>pres(d,p,3))||T.some((p)=>pres(d,p,2.5))));
 const pose=(type,x,y,s,r)=>sc.decor.push({type,x,y,s,v:0.5,r,bourg:true});
 for(const p of K)pose('rock',p.x,p.y,1.7,26);for(const p of T)pose('stele',p.x,p.y,1,12);pose('cloche',B.x,B.y,1.1,14);
+buildGrid(sc);return sc;
+};
+const genRegionAvantNoms=genRegion;
+genRegion=function(R){
+const sc=genRegionAvantNoms(R);if(!sc||sc.type!=='region'||sc.id!=='marecages')return sc;
+const pres=(d,p,r)=>dist(d.x,d.y,p.x,p.y)<r*M,V=ch8Planches(),N=ch8Pieux(),L=ch8Lanternes(),T=ch8Table(),libres=[[T,8],[ch8Bras(),10],[{x:3560,y:1560},7],[{x:1220,y:1820},3],[{x:2220,y:1800},3], ...V.map((p)=>[p,3]), ...ch8Voix().map((p)=>[p,3]), ...N.map((p)=>[p,2.4]), ...L.map((p)=>[p,2.4])];
+sc.decor=sc.decor.filter((d)=>d.plan||d.bourg||d.lm||!(d.r>0)||!libres.some(([p,r])=>pres(d,p,r)));
+const pose=(type,x,y,s,r,o)=>sc.decor.push(Object.assign({type,x,y,s,v:0.5,r,bourg:true},o));
+const C=[{x:1220,y:1820}, ...V,{x:2220,y:1800}];for(let i=0;i<C.length-1;i++)for(let k=0;k<3;k++){const u=(i?0:0.35)+k*(i?0.33:0.22),a=C[i],b=C[i+1];if(i===C.length-2&&k===2)continue;pose('nappe_vase',a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u+(k-1)*14,1,0,{n:i*3+k});}
+sc.decor=sc.decor.filter((d)=>!['grass','tallgrass','flower','mushroom','toxic','patch'].includes(d.type)||!C.slice(1,-1).some((p)=>pres(d,p,5)));
+V.forEach((p,i)=>pose('planche_vase',p.x,p.y,1,0,{ang:0.4+i*0.9}));for(const p of N)pose('pieu_nom',p.x,p.y,1,7);for(const p of L)pose('lanterne_pierre',p.x,p.y,1,9);pose('marmite_lu',T.x+2.4*M,T.y-2.2*M,1,22);
 buildGrid(sc);return sc;
 };
 const PAROLE_CEDE={activite:1,halte:1,landmark:1,crieur:1,secret:1,panneau:1};
@@ -61607,6 +62187,18 @@ const sc=genRegionAvantPierres(R);if(!sc||sc.type!=='region'||sc.id!=='plaines')
 const c=ch3Cercle(sc);sc.decor=sc.decor.filter((d)=>d.plan||d.bourg||d.lm||!(d.r>0)||dist(d.x,d.y,c.x,c.y)>9*M);
 for(const p of ch3Pierres(sc))sc.decor.push({type:'pillar',x:p.x,y:p.y,s:0.62,v:0.5,r:9,bourg:true});
 buildGrid(sc);return sc;
+};
+const genRegionAvantPlume=genRegion;
+genRegion=function(R){
+const sc=genRegionAvantPlume(R);if(!sc||sc.type!=='region'||sc.id!=='citadelle')return sc;
+const pres=(d,p,r)=>dist(d.x,d.y,p.x,p.y)<r*M,F=ch9Feuilles(),A=ch9Atelier(),V=ch9Miroirs(),T=ch9Tour(),B=ch9Parvis();
+const libres=[[A,11],[T,3],[{x:2580,y:2430},10],[ch9Copie(),8],[B,10], ...F.map((p)=>[p,2.5]), ...V.map((p)=>[p,3]), ...ch9Trajet().map((p)=>[p,3])];
+sc.decor=sc.decor.filter((d)=>d.plan||d.bourg||d.lm||!(d.r>0)||!libres.some(([p,r])=>pres(d,p,r)));
+const pose=(type,x,y,s,r,o)=>sc.decor.push(Object.assign({type,x,y,s,v:0.5,r,bourg:true},o));
+F.forEach((p,i)=>pose('pupitre',p.x,p.y,1,8,{ang:0.3+i*1.1}));for(const p of V)pose('miroir_etoile',p.x,p.y,1,9);
+for(let i=0;i<9;i++){const g=Math.PI*(1.08+i*0.105);pose('pupitre',A.x+Math.cos(g)*10.5*M,A.y+Math.sin(g)*7*M,1,8,{ang:g+Math.PI / 2,lampe:1});}
+pose('pupitre',A.x-1.2*M,A.y-1.8*M,1,8,{ang:0,lampe:1});pose('pupitre',B.x+2.6*M,B.y-2.4*M,1,8,{ang:0.2,lampe:1});
+pose('porte_etoile',T.x-0.6*M,T.y-1.8*M,1,18,{v:0});buildGrid(sc);return sc;
 };
 const genRegionAvantSeuilBrume=genRegion;
 genRegion=function(R){
@@ -61744,7 +62336,7 @@ for(const d of sc.decor){if(LISIERE_HAUT.has(d.type))hauts.met(d);if((d.r||0)>0|
 const reserve=(o,r)=>{if(o&&Number.isFinite(o.x)&&Number.isFinite(o.y))reserves.met({x:o.x,y:o.y,r});};
 for(const k in sc){
 const v=sc[k];if(!v||k==='decor'||k==='flats'||k==='yards'||k==='planLabels')continue;
-if(Array.isArray(v))for(const o of v)reserve(o,k==='hamlets'?Math.min(380,(o.r||210)+70):k==='portals'||k==='frontieres'?230:k==='spawns'?L.camp||125:100);
+if(Array.isArray(v))for(const o of v)reserve(o,k==='hamlets'?Math.min(380,(o.r||210)+70):k==='portals'||k==='frontieres'?230:k==='spawns'?L.camp||125:k==='recit'?o.r||160:100);
 else if(typeof v==='object')reserve(v,k==='safe'?0:190);
 }
 const B=sc.bourg&&sc.bourg.rect,eau=(x,y)=>(typeof cohPnjEau==='function'&&cohPnjEau(sc,x,y,100))||(!!sc.seaY&&y>sc.seaY-80);
