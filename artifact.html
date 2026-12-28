@@ -2504,7 +2504,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="93faebb2d8e5" aria-label="Identifiant de version">Version générée : 93faebb2d8e5</div>
+      <div class="meta" id="t-build" data-build="33587d213a76" aria-label="Identifiant de version">Version générée : 33587d213a76</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -9940,8 +9940,9 @@ if(S.settings.fxLow||reducePref())d*=0.5;
 G.hitstop=Math.max(G.hitstop,d);
 }
 function feel(k,d){return typeof COMBAT!=='undefined'&&COMBAT[k]!=null?COMBAT[k]:d;}
+function areneManuelle(){return!!(G&&G.arena&&G.arena.mode!=='story');}
 function combatManuel(){
-return!!(G&&G.arena)||!(S&&S.settings&&S.settings.auto);
+return areneManuelle()||!(S&&S.settings&&S.settings.auto);
 }
 function cibleOk(e){
 if(!e||e.dead||e.hp<=0)return false;
@@ -9991,7 +9992,7 @@ function cibleApercu(){
 if(P.dead)return null;
 const lockR=feel('lockRange',18)*M;
 if(P.lock&&cibleOk(P.lock)&&dist(P.lock.x,P.lock.y,P.x,P.y)<lockR)return P.lock;
-const auto=!!(S&&S.settings&&S.settings.auto)&&!(G&&G.arena)&&typeof AUTO_NAV!=='undefined'?AUTO_NAV.cible:null;
+const auto=!!(S&&S.settings&&S.settings.auto)&&!areneManuelle()&&typeof AUTO_NAV!=='undefined'?AUTO_NAV.cible:null;
 if(auto&&cibleOk(auto))return auto;
 const softR=feel('softRange',7)*M;
 if(P.soft&&P.softT>0&&cibleOk(P.soft)&&dist(P.soft.x,P.soft.y,P.x,P.y)<=softR*1.45)return P.soft;
@@ -10262,7 +10263,7 @@ tryDodge();
 if(snap&&P.dodge.t>0&&snap.t+dt>=snap.d*0.45){const f=P.face;P.face=snap.f;doBasicHit(snap.i,snap.p);P.face=f;}
 if(P.dodge.t>0)return;
 }
-if(S.settings.auto&&!G.arena&&!moveIn&&typeof autoEsquive==='function'){
+if(S.settings.auto&&!areneManuelle()&&!moveIn&&typeof autoEsquive==='function'){
 autoEsquive();
 if(P.dodge.t>0)return;
 }
@@ -10274,7 +10275,7 @@ if(P.cast.t>=P.cast.dur)finishCast();
 return;
 }
 let mx=I.mx,my=I.my;
-const autoOn=S.settings.auto&&!moveIn&&!G.arena;
+const autoOn=S.settings.auto&&!moveIn&&!areneManuelle();
 const refuge=autoOn&&typeof autoRefuge==='function'&&autoRefuge();
 const auto=autoOn&&!refuge;
 let autoTarget=null;
@@ -11645,7 +11646,7 @@ def*=1-Math.min(0.9,(o.ignoreDef||0)+P.st.spec.ignoredef);
 const red=def / (def+200+10*S.level);
 dmg*=1-red;
 if(e.isBoss||e.legend)dmg*=1+P.st.spec.bossdmg;
-if(e.arenaRival&&G.arena)dmg*=G.arena.mul;
+if(e.arenaRival&&G.arena)dmg*=G.arena.mul;if(e.arenaRival&&G.arena&&G.arena.mode==='story'&&typeof duelRecitDegats==='function')dmg=duelRecitDegats(e,dmg);
 dmg=Math.max(1,Math.round(dmg*rand(0.95,1.05)));
 const auServeur=typeof partageOuvert==='function'&&partageOuvert()&&typeof partageClef==='function'&&!!partageClef(e);
 if(!auServeur)e.hp-=dmg;
@@ -26995,6 +26996,11 @@ pierre_nom:[['box','#7c8478',0,0.62,0,0.72,1.24,0.2,-0.05],['cyl','#7c8478',0,1.
 marmite:[['cyl','#2c2a2e',0,0.62,0,0.44,0.5,0.44],['sph','#2c2a2e',0,0.42,0,0.44,0.24,0.44],['cyl','#c89a58',0,0.84,0,0.4,0.07,0.4],['sph','#8a5a30',0.12,0.88,0.08,0.07,0.05,0.07],['sph','#8a5a30',-0.14,0.88,-0.05,0.07,0.05,0.07],['cyl','#4a3222',0.5,0.16,0.12,0.06,0.62,0.06,0,0,1.2],['cyl','#4a3222',-0.46,0.16,0.16,0.06,0.62,0.06,0,0,-1.2],['cyl','#4a3222',0,0.16,0.5,0.06,0.62,0.06,1.2],['sph','#ff8a2a',0,0.14,0.2,0.26,0.16,0.18],['sph','#ffd060',0.04,0.12,0.28,0.13,0.1,0.1]],
 estrade:[['box','#7a4e30',0,0.06,0,7.4,0.12,4.6],['box','#a02c28',0,0.13,0,6.6,0.03,3.9],['box','#d8a83a',0,0.128,0,6.9,0.025,4.2],['box','#5a3420',-3.4,1.3,-2.1,0.12,2.5,0.12],['box','#5a3420',3.4,1.3,-2.1,0.12,2.5,0.12],['box','#5a3420',0,2.5,-2.1,7.2,0.12,0.14],['box','#2c4a7a',-2.1,1.75,-2.1,1.6,1.4,0.05],['box','#a02c28',0,1.75,-2.1,1.9,1.4,0.05],['box','#2c4a7a',2.1,1.75,-2.1,1.6,1.4,0.05],['cyl','#e8c050',0,1.78,-2.06,0.42,0.03,0.42,1.57],
 ['box','#6a3e24',1.9,0.5,-1.2,1.1,0.07,0.6],['box','#4a2a18',1.45,0.3,-1.2,0.08,0.36,0.5],['box','#4a2a18',2.35,0.3,-1.2,0.08,0.36,0.5],['sph','#e4ece8',1.7,0.62,-1.2,0.14,0.11,0.14],['cyl','#e4ece8',2.05,0.57,-1.1,0.06,0.07,0.06],['cyl','#e4ece8',2.2,0.57,-1.3,0.06,0.07,0.06]],
+tableau:[['box','#5a2a22',-2.5,1.7,0,0.2,3.4,0.2],['box','#5a2a22',2.5,1.7,0,0.2,3.4,0.2],['box','#3a1a16',0,3.4,0,5.8,0.2,0.5],['box','#2f5a4a',0,3.56,0,5.4,0.14,0.7],['box','#7a4a30',0,1.95,0,4.7,2.4,0.12],['box','#f2e8cc',0,1.95,0.07,4.4,2.1,0.03]]
+.concat([-1.65,-0.55,0.55,1.65].flatMap((x,k)=>[['box','#a83228',x,1.2,0.1,0.3,0.44,0.03],['box','#2a2226',x,1.62,0.09,0.04,0.36,0.02]]),[-1.1,1.1].flatMap((x)=>[['box','#2a2226',x,1.8,0.09,1.14,0.04,0.02],['box','#2a2226',x,2.06,0.09,0.04,0.5,0.02]]),[['box','#2a2226',0,2.32,0.09,2.24,0.04,0.02],['box','#c8a23a',0,2.62,0.1,0.42,0.5,0.04]]),
+cloche_basse:[['box','#5a3420',-0.95,1.05,0,0.14,2.1,0.14],['box','#5a3420',0.95,1.05,0,0.14,2.1,0.14],['box','#5a3420',0,2.12,0,2.4,0.16,0.2],['cyl','#8a7434',0,1.3,0,0.46,0.8,0.46],['sph','#8a7434',0,1.7,0,0.46,0.26,0.46],['cyl','#b89a4a',0,0.92,0,0.55,0.1,0.55],['cyl','#b89a4a',0,1.42,0,0.485,0.06,0.485],['cyl','#3a2a1a',0,2,0,0.05,0.2,0.05]],
+ratelier:[['box','#5a3a26',-0.8,0.6,0,0.09,1.2,0.4],['box','#5a3a26',0.8,0.6,0,0.09,1.2,0.4],['box','#7a5232',0,0.95,0,1.7,0.07,0.12],['box','#7a5232',0,0.4,0,1.7,0.07,0.12]].concat([-0.5,-0.16,0.18,0.52].flatMap((x,k)=>[['box','#c8d0d8',x,0.86,0.1,0.055,1.05,0.02,-0.12],['box','#c8a24a',x,1.4,0.03,0.2,0.05,0.06,-0.12],['cyl',['#6a2a22','#22384a','#2f4a2f','#4a2a5a'][k],x,1.54,0.015,0.035,0.24,0.035,-0.12]])),
+balance:[['box','#6a452c',0,0.36,0,1.5,0.08,0.7],['box','#4a2e1c',-0.66,0.17,0,0.08,0.34,0.6],['box','#4a2e1c',0.66,0.17,0,0.08,0.34,0.6],['cyl','#b89a4a',0,0.8,0,0.04,0.84,0.04],['box','#c8a24a',0,1.2,0,1.1,0.045,0.05],['cyl','#c8a24a',-0.5,0.86,0,0.2,0.04,0.2],['cyl','#c8a24a',0.5,0.86,0,0.2,0.04,0.2],['cyl','#8a7a4a',-0.5,1.03,0,0.012,0.34,0.012],['cyl','#8a7a4a',0.5,1.03,0,0.012,0.34,0.012],['sph','#ffd070',0.62,0.52,0.2,0.08,0.12,0.08],['box','#c8d0d8',-0.1,0.43,0.22,1,0.03,0.06,0,0.1]],
 enseigne:[['cyl','#5a3a26',-0.62,0.95,0,0.055,1.9,0.055],['cyl','#5a3a26',0.62,0.95,0,0.055,1.9,0.055],['box','#3a2418',0,1.88,0,1.6,0.09,0.14],['box','#7a4a2c',0,1.42,0,1.12,0.72,0.06],['box','#f6f2e6',0,1.42,0.035,0.98,0.58,0.02],['sph','#a83a2a',-0.62,1.96,0,0.08,0.08,0.08],['sph','#a83a2a',0.62,1.96,0,0.08,0.08,0.08]],
 registres:[['box','#6a452c',0,0.36,0,1.2,0.08,0.6],['box','#4a2e1c',-0.52,0.17,0,0.08,0.34,0.5],['box','#4a2e1c',0.52,0.17,0,0.08,0.34,0.5],['box','#2f6a5c',-0.3,0.48,0,0.42,0.14,0.46,0,0.1],['box','#a8482e',-0.28,0.6,0,0.4,0.1,0.44,0,-0.12],['box','#f2ead2',-0.29,0.68,0,0.38,0.05,0.42],['box','#c8a24a',0.28,0.46,0,0.44,0.1,0.46,0,-0.06],['box','#f8f2de',0.28,0.54,0.02,0.36,0.03,0.4,0,0.2],['cyl','#1c1a22',0.52,0.46,0.18,0.06,0.12,0.06]],
 farine:[['sph','#e8dcc4',0,0.28,0,0.34,0.32,0.28],['sph','#d8caac',0,0.6,0,0.12,0.12,0.1],['cyl','#8a5a38',0,0.54,0,0.13,0.04,0.11]],
@@ -57288,6 +57294,120 @@ filJoue('dieu:fil',{id:'f20',region:'citadelle',titre:'Chapitre XX · Le nom',et
 {id:'f20_signer',k:'aller',lieu:filPnj('Mo Xuan',ch18Habiller),short:'Rejoindre Mo Xuan',label:'Mo Xuan',txt:'Mo Xuan est descendu sur la dalle, à l\'ouest. Il demande une signature',lore:'La troisième ligne attend.'},
 ]});
 STORY_LOOKS.moxuan20=['noble',{female:false,hat:null,beard:null,weapon:'staff',robe:'#e4dcf4',robe2:'#2a1848',sash:'#6a4a9a',hair:'#2a2430',skin:'#e8d0b8'}];
+const TOURNOI_HALTES={
+q_tournoi_invite:{fil:'sable:fil',duel:'tang'},
+q_tournoi_gao:{fil:'finale:fil',duel:'xue',clef:'tn:lame',scene:'tn_limeur_fin'},
+};
+Object.assign(STORY_CAST,{
+greffier:{name:'Greffier Mao',title:'inscriptions, réclamations, sable',glyph:'簿',color:'#c8b888'},
+limeur:{name:'Frère Shan',title:'maître des balances',glyph:'銼',color:'#b8a8c8'},
+loge:{name:'Vieille Pei',title:'recoud les perdants',glyph:'針',color:'#d8a8a0'},
+});
+Object.assign(STORY_LOOKS,{
+greffier:['erudit',{female:false,hat:'scholar',beard:'#4a4238',weapon:null,robe:'#6a5a3a',robe2:'#e8dcb8',sash:'#a83a2a',hair:'#2a221c'}],
+limeur:['moine',{female:false,hat:null,beard:null,weapon:'staff',robe:'#4a3a5a',robe2:'#c8b8d8',sash:'#1e1626'}],
+loge:['paysan',{female:true,hat:null,beard:null,vieux:1,weapon:null,robe:'#8a4a44',robe2:'#f0dcd0',sash:'#5a2a26',hair:'#c8c0b8'}],
+candidat:['bandit',{female:false,hat:null,beard:null,weapon:'sword',robe:'#7a6a4a',robe2:'#d8c8a0',sash:'#3a4a6a',hair:'#1e1a18'}],
+candidate:['bandit',{female:true,hat:null,beard:null,weapon:'sword',robe:'#4a6a6a',robe2:'#c8dcd4',sash:'#8a3a2a',hair:'#1a1614'}],
+});
+Object.assign(STORY_SCENES,{
+ts_greffe:{chap:'Tournoi · Les éliminatoires',title:'Inscriptions',lines:[
+{who:'greffier',txt:'« Nom ? » Le greffier ne lève pas la tête. Tu réponds. Il écrit, s\'arrête, regarde ce qu\'il vient d\'écrire, puis toi, puis la file derrière toi. « Discipline ? *Tout* n\'est pas une discipline. »'},
+{who:'greffier',txt:'« Vous êtes déjà dans le tableau. C\'est ennuyeux : le tableau se remplit après les éliminatoires. Donc vous les avez gagnées. Donc il faudrait les faire. » Il tamponne. « Pour la forme. »'},
+]},
+ts_cloche:{lines:[{who:'greffier',txt:'« Première épreuve. La Cloche-qui-se-plaint. Frappez quand elle a fini de se plaindre. Si vous la coupez, elle recommence. »'}]},
+ts_cloche_fin:{title:'Mention',lines:[
+{who:'greffier',txt:'La dernière note reste longtemps en l\'air. Dans la file, un colosse s\'essuie les yeux. « Ma mère avait la même », dit-il. Le greffier écrit *passable*, rature, écrit *bien*.'},
+{who:'greffier',txt:'« Deuxième épreuve : la mêlée. Il y a trente inscrits, un cercle, et une seule place. » Il range son encrier sous sa robe. L\'habitude. « On ne vise pas le greffier. »'},
+]},
+ts_melee:{lines:[{who:'greffier',txt:'« Commencez ! » Personne ne bouge. Trente personnes regardent la même. Toi.'}]},
+ts_melee_fin:{title:'Pour la forme',lines:[
+{who:'loge',txt:'Une vieille femme passe entre les corps avec un panier d\'aiguilles. « Lui, trois points. Elle, deux. Toi, assis, tu saignes sur mon sable. » Elle te regarde. « Toi, rien. C\'est vexant pour les autres. »'},
+{who:'greffier',txt:'« C\'est conforme », annonce le greffier. Il souffle sur l\'encre. « Tang Rui vous attend sur le sable. Il est là depuis l\'aube. Il s\'échauffe en regardant votre nom. »'},
+]},
+tn_gao:{chap:'Tournoi · La nuit du tableau',title:'Limé',lines:[
+{who:'gaoming',txt:'Gao Ming est assis dans l\'infirmerie, l\'épaule bandée, son sabre en deux sur les genoux. « Je ne suis pas venu m\'excuser d\'avoir perdu », dit-il. « Regardez la cassure. »'},
+{who:'loge',txt:'« Elle est droite », dit Vieille Pei sans quitter son aiguille. « Une lame qui casse, ça déchire. Celle-là, on l\'a *préparée*. J\'en ai recousu sept, depuis hier, avec des cassures droites. »'},
+{who:'gaoming',txt:'« Je vous ai traité de sans-talent », dit Gao Ming. C\'est difficile à sortir. « Si quelqu\'un a limé ma lame, je veux savoir de combien je vous étais inférieur. Exactement. »'},
+]},
+tn_loges_fin:{title:'Quatre lames',lines:[
+{who:'narr',txt:'Toutes les lames limées ont perdu contre la bonne personne. Il suffit de les mettre en ligne pour lire le tableau à l\'envers : quelqu\'un a écrit la finale avant le premier jour.'},
+{who:'loge',txt:'« Les armes passent toutes par la pesée », dit Pei. « La tente du fond. Il pèse, il note, il rend. Un homme très propre. »'},
+]},
+tn_pesee:{lines:[{who:'narr',txt:'La tente du maître des balances. De la lumière dessous. Et un petit bruit régulier, patient, comme un insecte. Une lime.'}]},
+tn_pesee_fin:{title:'La pesée',lines:[
+filDrapeau('tn:pesee','cache','limeur','« Encore deux grains », murmure Frère Shan. Il souffle la limaille. L\'étiquette pend au pommeau : *Xue Mo*. Puis il sent l\'air sur sa nuque, et la lime s\'arrête.'),
+filDrapeau('tn:pesee','vu','limeur','Frère Shan n\'a pas bougé pendant la bagarre. Il a fini son geste. Il souffle la limaille. L\'étiquette pend au pommeau : *Xue Mo*. « Vous m\'avez fait dépasser d\'un grain », dit-il.'),
+{who:'limeur',txt:'« Je ne fais perdre personne. J\'*équilibre*. Dame Su veut une belle finale. Les gens aussi. Vous croyez qu\'ils paient pour la vérité ? » Il renverse la lampe, et il court.'},
+]},
+tn_fuite:{lines:[{who:'limeur',txt:'« Je connais mon poids ! » crie-t-il en sautant une barrière. « Et le vôtre ! »'}]},
+tn_fuite_fin:{lines:[{who:'limeur',txt:'Il se retourne, dos à la grande cour vide. Il lève son bâton à deux mains, l\'incline, le corrige d\'un doigt. Il est parfaitement horizontal. « Bien », dit-il. « Pesons. »'}]},
+tn_limeur:{lines:[{who:'limeur',txt:'« Vous penchez à droite », observe-t-il. « Tout le monde penche. C\'est pour ça qu\'il faut quelqu\'un comme moi. »'}]},
+tn_limeur_fin:{title:'L\'épée de l\'autre',lines:[
+{who:'limeur',txt:'Son bâton a roulé. Il le cherche du regard. Il est de travers. Il est assis de travers, lui aussi, et il a l\'air de trouver ça reposant.'},
+{who:'narr',txt:'L\'épée de Xue Mo est restée dans l\'herbe. Elle a l\'air neuve. Il faut passer l\'ongle pour sentir l\'entaille, juste sous la garde. Demain, au troisième choc, elle cassera.'},
+{who:'toi',key:'tn:lame',txt:'Personne ne t\'a vu la ramasser. La finale est à l\'aube.',choice:[
+{k:'prevenir',txt:'La rapporter à Xue Mo, et lui montrer l\'entaille',hint:'Voie orthodoxe · il se battra à pleine force',voie:3,comp:6,lines:[{who:'xuemo',txt:'Xue Mo passe l\'ongle. Longtemps. « Tu aurais gagné », dit-il. Tu réponds que oui. Il décroche du mur une autre épée, plus vieille, plus laide. « Celle-ci, c\'était mon père », dit-il. « Ne me ménage pas. »'}]},
+{k:'limer',txt:'Limer la tienne, pareil',hint:'Voie libre · deux lames qui cassent, le même jour',voie:0,comp:6,lines:[{who:'loge',txt:'« Tu es bête », dit Vieille Pei en te regardant faire. Elle s\'assied à côté de toi. « Plus profond. La sienne est plus profonde. » Elle tient la lampe jusqu\'au bout.'}]},
+{k:'taire',txt:'La remettre à sa place, sans rien dire',hint:'Voie démoniaque · il sera affaibli, et il le saura',voie:-3,comp:6,lines:[{who:'narr',txt:'Tu la reposes sur le râtelier, l\'étiquette bien droite. En sortant, tu croises ton reflet dans une lame. Il a l\'air propre. Très propre.'}]},
+]},
+]},
+});
+if(STORY_SCENES.q_tournoi_xue&&!STORY_SCENES.q_tournoi_xue.lame){STORY_SCENES.q_tournoi_xue.lame=1;STORY_SCENES.q_tournoi_xue.lines.push(
+filLigne('tn:lame','prevenir','xuemo','« Tu m\'as rendu ma finale », dit Xue Mo. Il nettoie la vieille épée laide avec soin. « Mon père aurait aimé te détester. »'),
+filLigne('tn:lame','limer','xuemo','Les deux lames ont cassé presque ensemble. Il y a eu un silence. Puis Xue Mo a regardé ton moignon d\'épée, le sien, et il a éclaté de rire. C\'est un rire rouillé. Il ne s\'en était pas servi depuis longtemps.'),
+filLigne('tn:lame','taire','xuemo','Il ramasse le morceau de lame. Il passe l\'ongle sur la cassure. Elle est droite. Il lève les yeux vers toi, et il ne dit rien. C\'est pire.'));}
+const tnCour=()=>({x:3350,y:1740}),TS_CANDIDAT={base:'renegat',nom:'Candidat',recit:'candidat',pv:0.5,atk:0.4,beh:'melee'},TS_CANDIDATE=Object.assign({},TS_CANDIDAT,{nom:'Candidate',recit:'candidate'});
+const tnTableau=()=>epObjet('tableau','tableau',tnCour().x,tnCour().y-6*M,0),tnPei=(dx,dy)=>({id:'loge',recit:'loge',x:tnCour().x+dx*M,y:tnCour().y+dy*M});
+const tsFile=()=>[5,6.6,8.2,9.8].map((x,i)=>({id:'file'+i,recit:i%2?'candidate':'candidat',x:tnCour().x+x*M,y:tnCour().y+(i%2?1.4:0.6)*M}));
+filJoue('sable:fil',{id:'ts',region:'citadelle',titre:'Tournoi · Les éliminatoires',halte:'tang',etapes:[
+{id:'ts_greffe',k:'aller',lieu:tnCour,acteurs:()=>[tnTableau(),{id:'greffier',recit:'greffier',x:tnCour().x+1.4*M,y:tnCour().y-1.4*M}, ...tsFile()],fin:'ts_greffe',short:'S\'inscrire au tournoi',label:'Greffier Mao',txt:'Le tournoi s\'ouvre à la Citadelle. Va t\'inscrire',lore:'Tout n\'est pas une discipline.'},
+{id:'ts_cloche',k:'forge',coups:5,geste:'Frapper la cloche',rate:'Tu la coupes : elle recommence',lieu:()=>({x:tnCour().x-4*M,y:tnCour().y}),acteurs:()=>[tnTableau(),epObjet('cloche','cloche_basse',tnCour().x-5.5*M,tnCour().y-1*M,0.3),{id:'greffier',recit:'greffier',x:tnCour().x-1.6*M,y:tnCour().y-1.2*M}, ...tsFile()],scene:'ts_cloche',fin:'ts_cloche_fin',exp:3,comp:3,short:'Frapper la cloche',label:'La Cloche-qui-se-plaint',txt:'Frappe quand elle a fini de se plaindre',lore:'Si on la coupe, elle recommence.'},
+{id:'ts_melee',k:'tenir',soin:0.2,soinDit:'Vieille Pei te jette une serviette : tu reprends ton souffle',lieu:tnCour,acteurs:()=>[tnTableau(),{id:'greffier',recit:'greffier',x:tnCour().x-9*M,y:tnCour().y-5*M},tnPei(-10.5,-4)],scene:'ts_melee',fin:'ts_melee_fin',repos:0.7,exp:8,vagues:[{dit:'Ceux qui sont pressés',foes:[TS_CANDIDAT,TS_CANDIDATE,TS_CANDIDAT,TS_CANDIDATE,TS_CANDIDAT]},{dit:'Ceux qui attendaient',foes:[TS_CANDIDATE,TS_CANDIDAT,TS_CANDIDATE,TS_CANDIDAT,TS_CANDIDATE]},{dit:'Le colosse',foes:[{base:'ours',nom:'Fils de la cloche',recit:'candidat',pv:1.8,atk:0.5,taille:1.3,beh:'melee'},TS_CANDIDATE]}],short:'Gagner la mêlée',label:'Le cercle',txt:'Reste debout dans le cercle. Les autres auront la même idée',lore:'On ne vise pas le greffier.'},
+{id:'ts_sable',k:'aller',lieu:()=>({x:tnCour().x,y:tnCour().y-4*M}),acteurs:()=>[tnTableau(),{id:'greffier',recit:'greffier',x:tnCour().x+2*M,y:tnCour().y-5*M}],short:'Entrer sur le sable',label:'Le tableau',txt:'Ton nom est au tableau. Tang Rui t\'attend de l\'autre côté',lore:'Il s\'échauffe en regardant ton nom.'},
+]});
+filJoue('finale:fil',{id:'tn',region:'citadelle',titre:'Tournoi · La nuit du tableau',halte:'xue',etapes:[
+{id:'tn_gao',k:'aller',nuit:0.7,lieu:tnCour,acteurs:()=>[tnTableau(),{id:'gao',recit:'gaoming',x:tnCour().x+1.4*M,y:tnCour().y-1.2*M,pose:'genou'},tnPei(2.8,-1.6)],fin:'tn_gao',short:'Voir Gao Ming',label:'L\'infirmerie',txt:'Gao Ming veut te montrer son sabre cassé',lore:'La cassure est droite.'},
+{id:'tn_loges',k:'indices',nuit:0.7,nomIndice:'Lame',action:'Passer l\'ongle',points:()=>{const c=tnCour();return[[-6,-2],[-2.4,-4.4],[2.6,-4],[6,-1.4]].map(([x,y])=>({x:c.x+x*M,y:c.y+y*M}));},lieu:tnCour,acteurs:(sc,L)=>[tnPei(0,1.8), ...L.points.map((p,i)=>epObjet('rat'+i,'ratelier',p.x,p.y-0.8*M,(i-1.5)*0.15))],textes:['Le sabre d\'un perdant du premier jour. Sous la garde, une entaille fine comme un cheveu.','Une lance. L\'entaille est au milieu, là où on ne regarde jamais. De la cire par-dessus, pour la couleur.','Une épée intacte. Son propriétaire a gagné, lui. Il a pleuré de joie pendant une heure.','Le sabre de Gao Ming. À côté, un petit tas de limaille, balayé avec soin sous le râtelier.'],fin:'tn_loges_fin',exp:3,comp:4,short:'Examiner les lames',label:'Les râteliers',txt:'Examine les lames des perdants',lore:'Sept cassures droites depuis hier.'},
+{id:'tn_pesee',k:'camp',nuit:0.8,flag:'tn:pesee',lieu:()=>({x:2640,y:1900}),garde:{base:'garde',nom:'Garde de la pesée',pv:0.8,atk:0.5,beh:'melee'},rondes:[[[-7,-4],[6,-5]],[[7,0],[4,6]],[[-7,4],[-1,7]]],acteurs:(sc,L)=>[epObjet('balance','balance',L.but.x,L.but.y-1.6*M,0),{id:'limeur',recit:'limeur',x:L.but.x+1.5*M,y:L.but.y-1.6*M,pose:'genou'}],scene:'tn_pesee',fin:'tn_pesee_fin',exp:6,short:'Entrer à la pesée',label:'La pesée',txt:'Approche du maître des balances sans être vu',lore:'Un petit bruit régulier, patient.'},
+{id:'tn_fuite',k:'poursuite',nuit:0.8,qui:'limeur',flag:'tn:fuite',vit:7.3,seme:'Il connaît chaque barrière',lieu:()=>({x:2700,y:1960}),trajet:()=>[{x:2700,y:1960},{x:2860,y:1990},{x:3020,y:1940},{x:3180,y:1860},tnCour()],scene:'tn_fuite',fin:'tn_fuite_fin',exp:4,comp:2,short:'Rattraper Frère Shan',label:'Frère Shan',txt:'Rattrape le maître des balances',lore:'« Et le vôtre ! »'},
+{id:'tn_limeur',k:'duel',nuit:0.8,lieu:tnCour,chef:{base:'maitre_dechu',nom:'Frère Shan',recit:'limeur',pv:3.8,atk:0.46,niv:0,beh:'melee',elem:'metal'},givre:4,motif:'lignes',seuil:0.12,acteurs:()=>[tnTableau(),tnPei(-9,2)],scene:'tn_limeur',fin:'tn_limeur_fin',exp:11,comp:3,repos:0.5,paliers:[{a:0.6,dit:['« Vous frappez trop fort à gauche. »','Il compense'],givre:3.5},{a:0.3,dit:['« Ça ne... ça ne s\'équilibre pas ! »','Il perd son centre'],vite:1.2,givre:3.1}],short:'Arrêter Frère Shan',label:'Frère Shan',txt:'Il pèse chaque coup. Donne-lui-en un de trop',lore:'Tout le monde penche.'},
+{id:'tn_sable',k:'aller',lieu:()=>({x:tnCour().x,y:tnCour().y-4*M}),acteurs:()=>[tnTableau(),{id:'greffier',recit:'greffier',x:tnCour().x+2*M,y:tnCour().y-5*M}],short:'Entrer en finale',label:'Le tableau',txt:'L\'aube. Xue Mo est déjà sur le sable',lore:'La finale était écrite. Presque.'},
+]});
+function tournoiHalte(fil){return Object.values(TOURNOI_HALTES).find((h)=>h.fil===fil)||null;}
+function tournoiHalteDue(duel){const h=Object.values(TOURNOI_HALTES).find((v)=>v.duel===duel);return h&&filReste(FILS_JOUES[h.fil]).length?h:null;}
+function tournoiHalteAttend(h){return!!(h.clef&&!((S.voie&&S.voie.choix)||{})[h.clef]);}
+const filCourantAvantTournoi=filCourant;
+filCourant=function(){
+if(S&&S.story&&S.story.seen&&S.story.seen['tournoi:fil']){const c=(S.voie&&S.voie.choix)||{};if(!c['tournoi:su'])for(const h of Object.values(TOURNOI_HALTES))if(S.story.seen[h.fil]&&!c['tournoi:'+h.duel]&&FILS_JOUES[h.fil]&&!(tournoiHalteAttend(h)&&!filReste(FILS_JOUES[h.fil]).length))return FILS_JOUES[h.fil];}
+return filCourantAvantTournoi();
+};
+const tournoiApresSansHalte=tournoiApres;
+tournoiApres=function(id){
+const h=TOURNOI_HALTES[id];
+if(h&&S&&S.story&&S.story.seen['tournoi:fil']&&!(STORY&&STORY.cur)&&!(S.voie.choix||{})['tournoi:'+h.duel]&&filReste(FILS_JOUES[h.fil]).length&&!(typeof storyAuto==='function'&&!storyAuto())){S.story.seen[h.fil]=1;saveGame();return;}
+tournoiApresSansHalte(id);
+};
+const tournoiEtapeCoupeeSansHalte=tournoiEtapeCoupee;
+tournoiEtapeCoupee=function(){const e=tournoiEtapeCoupeeSansHalte(),h=e&&e.duel&&tournoiHalteDue(e.duel);if(h){S.story.seen[h.fil]=1;return null;}
+const a=e&&e.duel&&Object.values(TOURNOI_HALTES).find((v)=>v.duel===e.duel);return a&&S.story.seen[a.fil]&&tournoiHalteAttend(a)?{scene:a.scene}:e;};
+const DUEL_RECIT={debit:0.045,reserve:0.12,mul:{tang:4.6,fu:4,gao:6,xue:3},atk:{tang:0.6,fu:0.62,gao:0.68,xue:1} };
+function duelRecitDegats(e,dmg){
+const A=G.arena,t=G.t||0;A.reserve=Math.min(DUEL_RECIT.reserve,(A.reserve==null?DUEL_RECIT.reserve:A.reserve)+Math.max(0,t-(A.tReserve||t))*DUEL_RECIT.debit);A.tReserve=t;
+const d=Math.min(dmg,Math.max(1,A.reserve*0.5*e.maxHp));A.reserve-=d / e.maxHp;return d;
+}
+const storyDuelSansLame=storyDuel;
+storyDuel=function(id){const ok=storyDuelLame(id),e=ok&&G.arena&&G.arena.e;if(e&&e.atk){G.arena.mul*=DUEL_RECIT.mul[id];const k=DUEL_RECIT.atk[id]*clamp(P.st.hp / refStats(S.level||1).hp,0.8,1.8);e.atk*=k;if(e.qatk)e.qatk*=k;}return ok;};
+function storyDuelLame(id){
+const T=TOURNOI_DUELS[id],c=(S&&S.voie&&S.voie.choix)||{};if(id!=='xue'||!T||!c['tn:lame'])return storyDuelSansLame(id);
+const p=T.power,s=T.skill;T.power=c['tn:lame']==='taire'?0.7:c['tn:lame']==='prevenir'?1.15:0.9;if(c['tn:lame']==='prevenir')T.skill=0.68;
+try{return storyDuelSansLame(id);}finally{T.power=p;T.skill=s;}
+}
+const TN_TIC={t:0},updateAvantTournoiHalte=update;
+update=function(dt){
+updateAvantTournoiHalte(dt);if((TN_TIC.t-=dt)>0)return;TN_TIC.t=0.5;const C=filCourant();
+if(C&&C.halte&&!filReste(C).length&&!STORY.cur&&!G.arena&&!P.dead&&G.scene&&G.scene.type==='region')storyDuel(C.halte);
+};
 const GUIDE_CH={cle:'',t:0,x:0,y:0,pts:null,sc:null,te:-1,et:null};
 const GUIDE_C=64,GUIDE_MAX=2500,GUIDE_LIBRE=new WeakMap();
 function guideLibre(x,y){
@@ -57865,7 +57985,7 @@ s.faction=Object.keys(FACTIONS)[0];s.cult.chosen=true;s.settings.coach='off';s.s
 s.quest=MAIN_QUESTS.length;s.story.prologue=true;
 const vu=(id)=>{const sc=id&&STORY_SCENES[id];if(!sc)return;s.story.seen[id]=1;for(const L of sc.lines)if(L.choice&&L.key)s.voie.choix[L.key]=L.choice[0].k;};
 for(const id of['prologue','ouv_pierre','ouv_serment'])vu(id);for(const q of MAIN_QUESTS){vu(q.scene);vu(q.after);}
-for(const id of['q_tournoi_invite','q_tournoi_tang','q_tournoi_fu','q_tournoi_gao','q_tournoi_xue','q_tournoi_final'])vu(id);s.story.seen['tournoi:fil']=s.story.seen['porte:fil']=1;
+s.story.seen['tournoi:fil']=1;
 return s;
 }
 function decouvertePreparer(){
