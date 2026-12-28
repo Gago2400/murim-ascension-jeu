@@ -2504,7 +2504,7 @@ html[data-grand] #tcri { zoom: var(--k, 1); }
       <div class="title-rule" aria-hidden="true"></div>
       <div class="tag2">Cultive · Perce · Transcende</div>
       <div class="btns"><button class="btn primary" id="t-continue" hidden>Continuer</button><button class="btn" id="t-new">Nouvelle voie</button></div>
-      <div class="meta" id="t-build" data-build="d2730fc822f1" aria-label="Identifiant de version">Version générée : d2730fc822f1</div>
+      <div class="meta" id="t-build" data-build="9ea9590ad5d7" aria-label="Identifiant de version">Version générée : 9ea9590ad5d7</div>
       <div class="meta" id="t-meta">Sauvegarde automatique dans ce navigateur. Jouable au doigt ou au clavier.</div>
     </div>
   </div>
@@ -11202,7 +11202,9 @@ else{N.xLieu=P.x;N.yLieu=P.y;N.tLieu=0;}
 if(typeof autoVoyageQuete==='function'&&autoVoyageQuete()){
 if(Math.hypot(P.x-(N.xVoy||P.x),P.y-(N.yVoy||P.y))<90)N.tVoy=(N.tVoy||0)+dt;
 else{N.xVoy=P.x;N.yVoy=P.y;N.tVoy=0;}
-}else N.tVoy=0;
+if(N.xLarge!=null&&Math.hypot(P.x-N.xLarge,P.y-N.yLarge)<12*M){N.tLarge=(N.tLarge||0)+dt;if(N.tLarge>25){N.tVoy=Math.max(N.tVoy,10.1);N.tLarge=20;} }
+else{N.xLarge=P.x;N.yLarge=P.y;N.tLarge=0;}
+}else{N.tVoy=0;N.xLarge=null;}
 const refuge=typeof autoRefuge==='function'&&autoRefuge();
 const combat=P.atk&&P.atk.ph!=='idle';
 if(!moving&&!combat&&!refuge&&!P.dead&&!P.cast&&!P.med){
@@ -22190,6 +22192,7 @@ const c=d.t||'#8a2a34';if(d.bas){put('cyl','t','#4a3626',0,0.14,0,0.07,3.2,0.07,
 put('cyl','t','#4a3626',0,1.9,0,0.07,3.8,0.07);put('sph','t','#c89a50',0,3.85,0,0.12,0.16,0.12);put('box','t','#4a3626',0.42,3.55,0,0.95,0.06,0.06);
 for(let k=0;k<4;k++)put('box','t',k%2?c:nuanceHex(c,seedRng(9),0.12),0.45+(k>2?0.08:0),3.22-k*0.52,0.03*k,0.82-(k>2?0.24:0),0.54,0.05,0.05*k,0,0);put('box','t','#e8d8b0',0.45,2.7,0.06,0.3,0.3,0.03,0,0,0.78);break;
 }
+case'objet_recit':for(const[g,c, ...q]of OBJETS_RECIT[d.objet]||[])put(g,'t',c, ...q);break;
 case'trouee_ciel':{
 const n=d.n||0,tr=(k)=>{const q=Math.sin(n*12.9898+k*78.233)*43758.5453;return q-Math.floor(q);};
 for(let k=0;k<3;k++){const x=(tr(k)-0.5)*3,z=(tr(k+5)-0.5)*4.4,w=2.5+tr(k+9)*1.3,q=1.9+tr(k+13)*1.2,a=tr(k+17)*3;put('sph','t','#f4f0ff',x,0.015,z,w*1.1,0.05,q*1.1,0,a,0);put('sph','b',k%2?'#24407e':'#2c4c92',x,0.032,z,w,0.055,q,0,a,0);}
@@ -26974,12 +26977,28 @@ v.root.position.set(0,-500,0);v.root.visible=true;
 const hidden=[];v.root.traverse((o)=>{if(!o.visible){hidden.push(o);o.visible=true;} });
 try{v.root.updateMatrixWorld(true);ren.compile(v.root,cam,scn);}catch(err){}finally{for(const o of hidden)o.visible=false;v.root.visible=false;}
 }
-const ACTEURS=new Map();
+const ACTEURS=new Map(),ENVOL={k:0,t:0,n:0,x:0,y:0,p:makePoints(720)};
+const OBJETS_RECIT={
+saule:[['cyl','#7a5636',0,1.05,0,0.07,2.1,0.07,0.04],['cyl','#7a5636',0.2,1.75,0,0.035,0.7,0.035,0,0,-0.6],['cyl','#7a5636',-0.2,1.7,0.05,0.035,0.7,0.035,0,0,0.6],['sph','#4a2e1c',0,0.03,0,0.45,0.07,0.45],['sph','#6f9a3c',0,2.12,0,0.46,0.22,0.44],['sph','#86ae48',0.12,2.26,0.06,0.3,0.16,0.3]].concat(Array.from({length:18},(_,k)=>{const a=k*2.4,r=0.3+((k*5)%7)*0.05,h=0.5+((k*7)%6)*0.11;return['cyl',['#668f36','#7ba342','#93b850'][k%3],Math.cos(a)*r,2.08-h / 2,Math.sin(a)*r,0.022,h,0.022,Math.sin(a)*-0.12,0,Math.cos(a)*0.12];})),
+meridien:[['cyl','#6c7480',0,0.12,0,0.6,0.24,0.6],['cyl','#8a94a4',0,0.75,0,0.3,1.1,0.3],['sph','#a8dcff',0,1.42,0,0.24,0.24,0.24],['cyl','#c8a24a',0,0.34,0,0.36,0.07,0.36],['cyl','#c8a24a',0,1.2,0,0.35,0.07,0.35]],
+pupitre_blanc:[['box','#7a5232',0,0.42,0,0.9,0.06,0.6],['box','#5a3a22',-0.38,0.2,0,0.06,0.4,0.5],['box','#5a3a22',0.38,0.2,0,0.06,0.4,0.5],['box','#fbf6e6',-0.15,0.47,0,0.3,0.04,0.4,0,0,0.06],['box','#fbf6e6',0.15,0.47,0,0.3,0.04,0.4,0,0,-0.06],['cyl','#2a2226',0.38,0.5,-0.18,0.07,0.08,0.07]],
+caisse:[['box','#8a6238',0,0.3,0,1.1,0.56,0.7],['box','#5a3c22',0,0.12,0,1.16,0.08,0.76],['box','#5a3c22',0,0.5,0,1.16,0.08,0.76]].concat([-0.36,-0.12,0.12,0.36].map((x,k)=>['sph','#f2eee6',x,0.62,k%2?0.12:-0.1,0.13,0.17,0.07,-1.1,0,k*0.4-0.6])),
+billet:[['cyl','#6a4a30',0,0.5,0,0.045,1.0,0.045],['box','#f4ecd4',0,1.0,0.05,0.42,0.56,0.02,-0.12],['box','#3a2a24',-0.08,1.04,0.075,0.03,0.36,0.01,-0.12],['box','#3a2a24',0.06,1.06,0.075,0.03,0.3,0.01,-0.12]],
+lampion:[['cyl','#6a3a26',0,0.75,0,0.05,1.5,0.05],['box','#6a3a26',0.2,1.48,0,0.5,0.05,0.05],['sph','#f4dcb0',0.4,1.16,0,0.24,0.28,0.24],['cyl','#8a2e22',0.4,1.4,0,0.12,0.05,0.12],['cyl','#8a2e22',0.4,0.92,0,0.12,0.05,0.12]],
+farine:[['sph','#e8dcc4',0,0.28,0,0.34,0.32,0.28],['sph','#d8caac',0,0.6,0,0.12,0.12,0.1],['cyl','#8a5a38',0,0.54,0,0.13,0.04,0.11]],
+};
 function acteurVueOter(v){oublierOmbres(v.root);dyn.remove(v.root);if(v.face)dyn.remove(v.face);v.mats.forEach(libererMat);if(v.md)disposeModel(v.md.m);}
 function updateActeurs3D(){
-const L=G.acteurs||[];if(!L.length&&!ACTEURS.size&&!ETAPE.cle)return;const t=G.t,ici=new Set();
+const L=G.acteurs||[];ENVOL.p.begin();if(!L.length&&!ACTEURS.size&&!ETAPE.cle&&ENVOL.k<0.01){ENVOL.p.end();return;}const t=G.t,ici=new Set();
 for(const a of L){
-if(a.sc&&a.sc!==G.scene)continue;let v=ACTEURS.get(a.id);if(v&&(v.recit!==a.recit||v.monde!==world)){acteurVueOter(v);ACTEURS.delete(a.id);v=null;}
+if(a.sc&&a.sc!==G.scene)continue;let v=ACTEURS.get(a.id);
+if(a.objet){
+if(v&&v.monde!==world){acteurVueOter(v);ACTEURS.delete(a.id);v=null;}if(!v){const root=group(dyn);for(const[g,c, ...q]of OBJETS_RECIT[a.objet]||[])mesh(root,g,sharedToon(c), ...q);v={objet:a.objet,monde:world,root,mats:[]};ACTEURS.set(a.id,v);root.position.set(W(a.x),hSol(a.x,a.y),W(a.y));root.rotation.y=a.tour||0;}
+ici.add(a.id);if(a.ne)v.root.scale.setScalar(clamp((t-a.ne)*1.6,0.05,1));v.root.visible=Math.hypot(a.x-P.x,a.y-P.y)<60*M;
+if(a.objet==='lampion'&&NK.v>0.1&&v.root.visible){const y=hSol(a.x,a.y)+1.16,x=W(a.x)+0.4,z=W(a.y),q=NK.v*(0.92+0.08*Math.sin(t*5+a.x));glows.add(x,y,z,0.62,pc('#ffd890'),0.95*q);glows.add(x,y,z,2.6,pc('#ff9a40'),0.42*q);decal(fxDecalP,MODE.ringfx,a.x+0.4*M,a.y,y-1.1,2.6,'#ff9a48',0.16*q,{r:0.6,w:1.2,time:t});}
+continue;
+}
+if(v&&(v.recit!==a.recit||v.monde!==world)){acteurVueOter(v);ACTEURS.delete(a.id);v=null;}
 if(!v){
 const lk=storyLook(a.recit);if(!lk||!MDL.lib.joueur)continue;const root=group(dyn),mats=[],o=pnjLook(lk[0],'recit:'+a.recit,lk[1]);o.pnj=true;
 if(lk[1].vieux){o.hair='#d8d2c6';if(!o.female)o.beard='#d8d2c6';}const md=buildHumanModel(root,o,mats);blobShadow(root,0.42,0.42);if(lk[1].taille)root.scale.setScalar(lk[1].taille);
@@ -26992,6 +27011,12 @@ if(coup<durC){v.md.m.fige=Math.min(durC*0.98,coup);poseHumanModel(v.md,'attack',
 v._t=t;
 }
 for(const[id,v]of ACTEURS)if(!ici.has(id)){acteurVueOter(v);ACTEURS.delete(id);}
+const cV=etapeIci(G.scene),nV=cV&&cV.e.envol||0;ENVOL.k=clamp(ENVOL.k+(nV?1:PLAN.on?0:-1)*clamp(t-ENVOL.t,0,0.1)*0.35,0,1);ENVOL.t=t;if(nV){ENVOL.n=nV;ENVOL.x=P.x;ENVOL.y=P.y;}
+if(ENVOL.k>0.01)for(let i=0;i<ENVOL.n;i++){
+const g=i*2.39996,r=4+((i*7.31)%44),u=(t*(0.022+(i%5)*0.004)+i*0.381)%1,h=u*(5+r*0.3),f=ENVOL.k*Math.min(1,u*9,(1-u)*4),x=W(ENVOL.x)+Math.cos(g)*r+Math.sin(t*0.3+i)*0.5+u*3,z=W(ENVOL.y)+Math.sin(g)*r+Math.cos(t*0.23+i*2)*0.4,y=hSol(ENVOL.x,ENVOL.y)+0.6+h;
+ENVOL.p.add(x,y,z,0.36,pc('#fff0c0'),f);ENVOL.p.add(x,y-0.14,z,0.72,pc('#ffb050'),f);ENVOL.p.add(x,y,z,2,pc('#ff8030'),0.35*f);
+}
+ENVOL.p.end();
 const cE=etapeIci(G.scene);if(cE&&cE.e.k==='indices'&&ETAPE.etat)(etapeLieux(G.scene,cE.e)||{points:[]}).points.forEach((p,i,tous)=>{if(!ETAPE.etat.vus[i]&&!(cE.e.piste&&tous.some((q,j)=>j<i&&!ETAPE.etat.vus[j]))){const y=hSol(p.x,p.y),k=0.5+0.5*Math.sin(t*2.4+i);glows.add(W(p.x),y+0.35,W(p.y),1.5+0.4*k,pc('#ffd070'),0.45+0.25*k);glows.add(W(p.x),y+0.3+((t*0.5+i*0.3)%1)*1.3,W(p.y),0.2,pc('#fff0c0'),0.8*(1-((t*0.5+i*0.3)%1)));} });
 if(cE&&cE.e.k==='silence'&&ETAPE.etat&&ETAPE.etat.ecoute){for(let i=0;i<9;i++){const g=i*TAU / 9+0.3,r=(8+(i*7)%4)*M,x=P.x+Math.cos(g)*r,y=P.y+Math.sin(g)*r,h=hSol(x,y)+1.5+(i%3)*0.5;for(const s of[-0.16,0.16])glows.add(W(x)+s,h,W(y),0.34,pc('#ffd24a'),0.95);}decal(fxDecalP,MODE.ringfx,P.x,P.y,hSol(P.x,P.y)+0.05,1.6,'#ffd24a',0.8,{r:1.5,w:0.12,time:t});}
 if(cE&&cE.e.k==='forge'&&ETAPE.etat&&ETAPE.etat.dit){
@@ -28254,11 +28279,14 @@ glows.add(X,1.3,Z,3.4,pc('#ffb45a'),0.34*k);
 glows.add(X-fy*1.6,2.0,Z+fx*1.6,1.8,pc('#ffc878'),0.26*k);glows.add(X+fy*1.6,2.0,Z-fx*1.6,1.8,pc('#ffc878'),0.26*k);
 }
 }
+if(NK.v>0.1)for(const v of ACTEURS.values())if(v.objet==='lampion'&&v.root.visible){
+const L=v.lampe||(v.lampe={X:v.root.position.x+0.4,Y:v.root.position.y+1.1,Z:v.root.position.z,lamp:new T.Color('#ff9a48')}),d2=(L.X-cx)**2+(L.Z-cz)**2;if(d2<22*22)near.push([d2,L,0.9]);
+}
 near.sort((a,b)=>a[0]-b[0]);
 const dimFactor=curScene&&curScene.type==='dungeon'?1.6:(R3.mood&&R3.mood.sunI<1.5?1.2:0.7);
 const nk=nuitK();if(nk>0.001&&R3.mood){
 sun.intensity=R3.sunBase*(1-0.75*nk);hemiLamps();hemi.intensity*=1-(nuitDeRecit()?0.2:0.6)*nk;
-if(R3.fogBase){const c=R3.fogBase.clone().lerp(NUIT_C,(nuitDeRecit()?0.96:0.6)*nk);fog.color.copy(c);scn.background=c;}
+if(R3.fogBase){const c=R3.fogBase.clone().lerp(NUIT_C,(nuitDeRecit()||NUIT_ETAPE.v>0.05?0.96:0.6)*nk);fog.color.copy(c);scn.background=c;}
 }else if(R3.nkPrev>0.001&&R3.mood){sun.intensity=R3.sunBase;hemiLamps();if(R3.fogBase){fog.color.copy(R3.fogBase);scn.background=R3.fogBase.clone();} }
 const crypte=curScene&&curScene.dungeon==='crypte_sceau';
 ren.toneMappingExposure=1.15*(1-0.38*nk);
@@ -29011,7 +29039,13 @@ const NUIT_C=new T.Color('#1c2238'),NK={v:0};
 function nuitK(){
 const sc=curScene;if(!sc||sc.type!=='region'||!R3.fogBase)return 0;
 if(R3.nuitForce!=null)return R3.nuitForce;
-return nuitMonde();
+return Math.max(nuitMonde(),nuitEtape());
+}
+const NUIT_ETAPE={v:0,t:0,sc:null};
+function nuitEtape(){
+const t=G.t||0,dt=clamp(t-NUIT_ETAPE.t,0,0.1);NUIT_ETAPE.t=t;if(NUIT_ETAPE.sc!==curScene){NUIT_ETAPE.sc=curScene;NUIT_ETAPE.v=0;}
+const c=etapeIci(G.scene),but=c&&c.e.nuit||0,v=NUIT_ETAPE.v;if(but>v)NUIT_ETAPE.v=Math.min(but,v+dt*0.3);else if(!PLAN.on)NUIT_ETAPE.v=Math.max(but,v-dt*0.06);
+return NUIT_ETAPE.v;
 }
 function hemiLamps(){if(R3.hemiBase)hemi.intensity=R3.hemiBase+JOUR.lampe*(3-lamps.filter((l)=>l.visible&&l.userData.on).length);}
 const PROLO={on:false,art:'',t0:0,k:0,gens:null,caches:new Set()};
@@ -33229,6 +33263,7 @@ const R=REGIONS.find((r)=>r.boss===id);
 return R?R.id:(S.start||null);
 }
 if(q.t==='nexus'){const R=REGIONS.find((r)=>r.nexus);return R?R.id:null;}
+if(q.t==='episode'){const c=etapeCourante();return c?c.C.region:null;}
 if(q.t==='talk'||q.t==='kill'||q.t==='combat')return(G.scene&&G.scene.type==='region'&&G.scene.region&&G.scene.region.id)||S.region||S.start||null;
 return null;
 }
@@ -35240,20 +35275,20 @@ const btn=row.querySelector('button');
 if(!R||!btn||!regionUnlockInfo(R).ok||(sc.region&&sc.region.id===R.id))continue;
 const fee=voyageFee(R.id,relay);
 const box=row.querySelector('div');
-if(box)box.append(el('small',null,'Voyage : '+fmt(fee)+' or'));
+if(box)box.append(el('small',null,fee?'Voyage : '+fmt(fee)+' or':'La caravane refuse ton or'));
 if(S.gold<fee){
 btn.disabled=true;
 btn.textContent='Il faut '+fmt(fee)+' or';
 btn.onclick=null;
 }else{
 btn.disabled=false;
-btn.textContent='Voyager · '+fmt(fee);
+btn.textContent=fee?'Voyager · '+fmt(fee):'Voyager · offert';
 btn.onclick=()=>{
 const due=voyageFee(R.id,relay);
 if(S.gold<due){toast('Il faut '+fmt(due)+' or','bad');return;}
 S.gold-=due;
 sfx('coin');
-toast('Voyage : −'+fmt(due)+' or','gold');
+toast(due?'Voyage : −'+fmt(due)+' or':'La caravane refuse ton or','gold');
 closePanel();closeNpc();enterRegion(R.id);
 };
 }
@@ -55298,6 +55333,7 @@ st.t0=G.t+0.35;if(st.n>=c.e.coups){if(c.e.flag)S.story.flags[c.e.flag]=(st.parfa
 function etapeMontrer(st){st.montre=(G.t||0)+0.8;st.note=-1;st.n=0;st.vus={};}
 function etapeAllumer(c,i){
 const st=ETAPE.etat;if(!st||!st.dit||st.vus[i])return;st.vus[i]=1;st.froid=0;const n=Object.keys(st.vus).length,N=c.e.points(G.scene).length;
+if(c.e.objet){const p=etapeLieux(G.scene,c.e).points[i];acteurPoser('objet'+i,null,p.x,p.y,{objet:c.e.objet,regarde:false,ne:G.t||0});}
 sfx('quest');toast((c.e.nomPoint||'Lanterne')+' '+n+' / '+N,'gold');const f=c.e.garde&&c.e.garde(n);if(f&&f.length)etapeVague(f,P,7);if(UI.refreshQuest)UI.refreshQuest();
 }
 function etapeToucher(c,i){
@@ -55338,7 +55374,7 @@ for(const k of['txt','short','lore'])Object.defineProperty(q,k,{configurable:tru
 }
 const questProgressAvantEtapes=questProgress;
 questProgress=function(q){
-const c=q&&q===MAIN_QUESTS[S.quest]?etapeCourante():null;if(!c)return questProgressAvantEtapes(q);
+const c=q&&q===MAIN_QUESTS[S.quest]?etapeCourante():null;if(!c)return q&&q.t==='episode'?{done:q===MAIN_QUESTS[S.quest],txt:''}:questProgressAvantEtapes(q);
 const st=ETAPE.etat,k=c.e.k,n=!st?'':k==='enigme'?(st.n||0)+'/'+(c.e.memoire||c.e.ordre.length)+' · ':k==='indices'?Object.keys(st.vus).length+'/'+c.e.textes.length+' · ':k==='lumieres'?Object.keys(st.vus).length+'/'+c.e.nombre+' · ':k==='forge'?(st.n||0)+'/'+c.e.coups+' · ':k==='filature'&&st.parti?'Soupçon '+st.soupcon+'/3 · ':k==='breches'&&st.p?Math.max(0,st.reste||0)+' s · ':k==='cadran'&&st.rot?st.rot.filter((r)=>!r).length+'/'+st.rot.length+' · ':k==='foudre'&&st.fin?Math.max(0,Math.ceil(st.fin-G.t))+' s · ':'';
 return{done:false,txt:n+'Étape '+etapeRang()};
 };
@@ -55370,11 +55406,14 @@ if(it&&it.kind==='etape'){if(!interactOccupe())(it.c.e.k==='forge'?etapeFrapper:
 return doInteractAvantEtapes(it);
 };
 const updateAvantEtapes=update;
-update=function(dt){updateAvantEtapes(dt);acteursTick(dt);etapeVent(dt);etapeFoudre(dt);etapeVase(dt);etapeFiler(dt);etapePousser(dt);ETAPE.t-=dt;if(ETAPE.t<=0){ETAPE.t=0.25;etapeTick();} };
+update=function(dt){updateAvantEtapes(dt);acteursTick(dt);etapeVent(dt);etapeFoudre(dt);etapeVase(dt);etapeFiler(dt);etapePousser(dt);ETAPE.t-=dt;if(ETAPE.t<=0){ETAPE.t=0.25;etapeTick();const q=currentQuest();if(q&&q.t==='episode'&&!STORY.cur&&!etapeCourante())questEvent('episode');} };
 const autoVoyageQueteAvantEtapes=autoVoyageQuete;
-autoVoyageQuete=function(){return etapeIci(G.scene)?false:autoVoyageQueteAvantEtapes();};
+autoVoyageQuete=function(){if(etapeIci(G.scene))return false;const q=currentQuest();return!!(q&&q.t==='episode'&&etapeCourante())||autoVoyageQueteAvantEtapes();};
 const autoPortailVoyageAvantEtapes=autoPortailVoyage;
-autoPortailVoyage=function(){return etapeIci(G.scene)?null:autoPortailVoyageAvantEtapes();};
+autoPortailVoyage=function(){
+if(etapeIci(G.scene))return null;const q=currentQuest(),c=q&&q.t==='episode'&&G.scene&&G.scene.type==='region'?etapeCourante():null;
+return c&&G.scene.id!==c.C.region?autoHopFrontiere(c.C.region):autoPortailVoyageAvantEtapes();
+};
 const autoButStrictAvantEtapes=autoButStrict;
 autoButStrict=function(){return etapeIci(G.scene)?autoLieuQuete():autoButStrictAvantEtapes();};
 Object.assign(STORY_CAST,{
@@ -56415,6 +56454,380 @@ STORY_SCENES['region:abysses'].lines.push(
 {who:'narr',si:{choix:{'ch9:page':'bruler'} },txt:'Tes doigts sentent encore le papier brûlé. Il fait froid, au bord du ciel. Le vieux avait raison sur ce point.'},
 {who:'narr',si:{choix:{'ch9:page':'bai'} },txt:'Une lettre t\'a rattrapé en route, écrite de la main gauche. Elle ne dit pas ce que tu vas faire. Elle demande comment tu vas. C\'est signé Bai.'},
 {who:'narr',si:{choix:{'ch9:page':'ecrire'} },txt:'La feuille est toujours pliée contre le sceau. Tu ne l\'as pas relue. Tu connais les trois lignes. Tu n\'es pas encore sûr de la dernière.'});
+Object.assign(STORY_CAST,{
+ren:{name:'Vieille Ren',title:'fut Masque trente ans',glyph:'任',color:'#c8b8a8'},
+suyin:{name:'Suyin',title:'quatorze ans, mauvaise élève',glyph:'素',color:'#ffb070'},
+shuo:{name:'Shuo',title:'celui qui refait le masque',glyph:'朔',color:'#b8a8e8'},
+azhi:{name:'Ah Zhi',title:'dix ans, fils du moulin',glyph:'枝',color:'#e8d8a0'},
+gosse:{name:'Une petite voix',title:'Hameau des Saules',glyph:'童',color:'#ffd890'},
+luo:{name:'Luo',title:'Masque sans maître',glyph:'洛',color:'#b0b8c0'},
+traqueur:{name:'Chasseuse de primes',title:'cent sacs par masque',glyph:'賞',color:'#e08a6a'},
+});
+Object.assign(STORY_LOOKS,{
+ren:['paysan',{female:true,hat:null,beard:null,weapon:null,robe:'#5a5660',robe2:'#8a8078',sash:'#3a3438',hair:'#d8d4d0'}],
+suyin:['paysan',{female:true,hat:null,beard:null,weapon:'sword',taille:0.86,robe:'#b8602a',robe2:'#e8dcc0',sash:'#3a4a5a',hair:'#1a1412'}],
+shuo:['bandit',{female:false,hat:null,beard:null,weapon:'sword',robe:'#3a3450',robe2:'#6a6080',sash:'#c8b0ff',hair:'#1a1420'}],
+azhi:['paysan',{female:false,hat:'straw',beard:null,weapon:null,taille:0.72,robe:'#c8b078',robe2:'#7a6a4a',sash:'#8a4a3a',hair:'#1a1410'}],
+gosse:['paysan',{female:true,hat:null,beard:null,weapon:null,taille:0.62,robe:'#6a9ab8',robe2:'#e8dcc0',sash:'#c8463a',hair:'#1c1410'}],
+luo:['bandit',{female:false,hat:'straw',beard:null,weapon:null,robe:'#5a5a5e',robe2:'#7a7670',sash:'#4a4644',hair:'#2a2422'}],
+traqueur:['bandit',{female:true,hat:null,beard:null,weapon:'spear',robe:'#7a3a2a',robe2:'#3a2a24',sash:'#d8a040',hair:'#2a1a14'}],
+});
+const EP_LIGNE=(cle,k,who,txt)=>({who,si:{choix:{[cle]:k} },txt});
+Object.assign(STORY_SCENES,{
+ep30_ren:{title:'Quarante masques',lines:[
+{who:'aubergiste',txt:'« Ah ! Toi. » L\'aubergiste sort de derrière son comptoir, un balai à la main, sans savoir quoi en faire. « Dis-lui de partir. Elle veut se rendre. Se rendre à qui ? J\'ai des chambres, moi. J\'ai pas de prison. »'},
+{who:'ren',txt:'Une vieille femme est assise sur une caisse, très droite, les mains à plat. « J\'ai fait le tour. L\'Alliance m\'a donné un numéro. La Légion m\'a demandé si j\'avais un numéro. » Elle tapote la caisse. « Il y en a quarante. Lavés. Je les ai repris un par un. Personne ne sait où les poser. »'},
+{who:'ren',txt:'« Quarante, et je suis comptable. Il devrait y en avoir quarante et un. » Elle baisse la voix. « Il manque le sien. Celui du Voilé. Quelqu\'un l\'a ramassé avant moi. »'},
+]},
+ep30_route:{lines:[{who:'ren',txt:'« J\'ai marché derrière des gens toute ma vie. Allez devant, j\'ai l\'habitude. »'}]},
+ep30_choix:{title:'Où poser quarante visages',lines:[
+{who:'ren',txt:'Elle regarde ceux qui l\'attendaient, couchés dans l\'herbe. « Je leur ai appris à lire », dit-elle. « Ça n\'a servi qu\'à les lettres d\'ordre. »'},
+{who:'toi',key:'ep:masques',txt:'La caisse est ouverte. Quarante visages blancs regardent le ciel.',choice:[
+{k:'bruler',txt:'Les brûler, tous, ici',hint:'Voie orthodoxe · +5 compréhension',voie:4,comp:5,lines:[{who:'ren',txt:'Le bois peint siffle. Elle en retire un du feu, à mains nues, puis l\'y remet. « C\'était le mien », explique-t-elle. « Je voulais voir si ça brûlait pareil. »'}]},
+{k:'enterrer',txt:'Les enterrer, avec un nom sur chacun',hint:'Voie libre · +5 compréhension',voie:0,comp:5,lines:[{who:'ren',txt:'« Je les connais tous. » Elle te les dicte, un par un, jusqu\'au soir. Au trente-deuxième, elle s\'arrête, s\'excuse, et doit réfléchir longtemps. C\'était son mari.'}]},
+{k:'garder',txt:'Les lui laisser. À elle de juger',hint:'Voie démoniaque · +5 compréhension',voie:-4,comp:5,lines:[{who:'ren',txt:'« Vous n\'avez pas peur que je les redistribue ? » Tu ne réponds pas. Elle referme la caisse, s\'assied dessus. « Alors je vais les garder », dit-elle. « Garder, c\'est un métier. »'}]},
+]},
+]},
+ep31_cours:{lines:[{who:'narr',txt:'Vingt disciples, vingt sabres de bois, et vingt façons de tomber. On t\'a demandé une leçon. Ils veulent la technique de l\'Aube. Ils n\'ont pas encore de pieds.'}]},
+ep31_cours_fin:{title:'La mauvaise élève',lines:[
+{who:'narr',txt:'Dix-neuf sabres retombent ensemble. Le vingtième est appuyé contre un mur, avec une fille devant, qui mange une poire.'},
+{who:'suyin',txt:'« C\'est joli. On dirait des gens qui battent un tapis. » Elle jette le trognon. « Contre quelqu\'un qui triche, il se passe quoi ? »'},
+]},
+ep31_duel_fin:{title:'Le sable',lines:[
+{who:'suyin',txt:'Elle est par terre. Elle a du sable plein les mains, et tu en as plein les yeux. Elle rit. « Ça a failli marcher. Mon frère, ça marchait à chaque fois. »'},
+{who:'suyin',txt:'Elle arrête de rire. « Il est parti avec les Masques. Il devait envoyer de l\'argent. Vous l\'avez peut-être tué. » Elle dit ça comme on demande l\'heure. « Je viens avec vous. Si vous le croisez, je veux être là pour le reconnaître. »'},
+{who:'toi',key:'ep:suyin',txt:'Vingt disciples font semblant de ne pas écouter.',choice:[
+{k:'eleve',txt:'« Prends tes affaires. »',hint:'Voie orthodoxe · +4 compréhension',voie:3,comp:4,lines:[{who:'suyin',txt:'« Je les ai sur moi. » C\'est vrai. C\'est tout ce qu\'elle a, et elle vient seulement de s\'en rendre compte.'}]},
+{k:'non',txt:'« Non. »',hint:'Voie libre · +4 compréhension',voie:0,comp:4,lines:[{who:'suyin',txt:'« D\'accord », dit-elle. Le lendemain, elle est à cinquante pas derrière toi. Le surlendemain, à quarante.'}]},
+{k:'sable',txt:'« Montre-moi le coup du sable. »',hint:'Voie démoniaque · +4 compréhension',voie:-3,comp:4,lines:[{who:'suyin',txt:'Elle te le montre. Trois fois. Personne ne lui avait jamais demandé d\'enseigner quelque chose. Elle est très sévère.'}]},
+]},
+]},
+ep35_moulin:{title:'Un sac de farine',lines:[
+{who:'azhi',txt:'« C\'est VOUS ? » Le garçon du moulin te regarde, puis regarde tes pieds, comme s\'il s\'attendait à ce qu\'ils ne touchent pas le sol. « Mon père dit que vous avez porté un sac d\'ici aux Saules, une fois. Et qu\'il y avait des loups. »'},
+{who:'suyin',txt:'« Un sac de farine », répète Suyin. « Voilà. Voilà comment ça commence, la légende. Avec un sac de farine. »'},
+{who:'azhi',txt:'« Aujourd\'hui c\'est mon tour. J\'ai dix ans. » Il empoigne le sac. Le sac ne bouge pas. « Mais si vous alliez dans la même direction, moi, ça ne me dérangerait pas. »'},
+]},
+ep35_route:{lines:[{who:'azhi',txt:'« Les loups, maintenant, ils regardent. Ils font que regarder. Ce qui me fait peur, c\'est les gens. »'}]},
+ep35_fin:{title:'La même route',lines:[
+{who:'narr',txt:'Ceux qui vous barraient le chemin n\'avaient pas de masque. Seulement des joues creuses, et des sabres d\'autrefois, de trois armées différentes. La guerre est finie. Personne ne leur a dit quoi manger ensuite.'},
+{who:'azhi',txt:'Ah Zhi a posé le sac. Il regarde l\'homme assis dans la poussière. L\'homme regarde le sac.'},
+{who:'toi',key:'ep:farine',txt:'La farine est aux Saules. On l\'attend.',choice:[
+{k:'moitie',txt:'Ouvrir le sac. Une moitié ici',hint:'Voie orthodoxe · +5 compréhension',voie:4,comp:5,lines:[{who:'azhi',txt:'Le garçon compte à voix basse, comme son père. « Je dirai qu\'il y avait un trou », décide-t-il. Et il fait un trou, très soigneusement, avec son couteau.'}]},
+{k:'moulin',txt:'« Le moulin cherche des bras. »',hint:'Voie libre · +5 compréhension',voie:0,comp:5,lines:[{who:'azhi',txt:'« C\'est vrai ça ! Papa a mal au dos ! » L\'homme met longtemps à se lever. Il époussette sa veste. Il demande si le meunier est quelqu\'un qui crie.'}]},
+{k:'route',txt:'Reprendre la route',hint:'Voie démoniaque · +5 compréhension',voie:-4,comp:5,lines:[{who:'suyin',txt:'Suyin reste un peu en arrière. Quand elle vous rejoint, il lui manque sa poire du soir, et elle te défie du regard d\'en parler.'}]},
+]},
+]},
+ep36_jeux_fin:{title:'Le rôle de la Fracture',lines:[
+{who:'gosse',txt:'« Y a un problème », t\'explique une toute petite, mains sur les hanches. « Personne veut faire la Fracture. On peut pas jouer sans Fracture. Vous, vous êtes grand. »'},
+{who:'suyin',txt:'« Oh, dit Suyin. S\'il te plaît. Dis oui. S\'il te plaît. »'},
+{who:'narr',txt:'Alors tu fais la Fracture. Tu ouvres grand les bras. Onze enfants te referment en hurlant.'},
+]},
+ep36_lanternes:{lines:[{who:'gosse',txt:'« Maintenant le jeu des lanternes. Je les allume, et vous refaites pareil. Le maître, il y arrive toujours. Il dit que c\'est lui qui l\'a inventé, mais c\'est moi. »'}]},
+ep36_lanternes_fin:{title:'Ce que le maître regardait',lines:[
+{who:'narr',txt:'La dernière lanterne s\'allume. Tu as levé la tête, comme il y a longtemps, pour les voir monter. Celles-ci restent où elles sont. On les a attachées. Personne n\'a eu besoin de dire pourquoi.'},
+{who:'gosse',txt:'« Vous pleurez ? » « Elle a de la fumée dans les yeux », répond Suyin à ta place. Puis, tout bas, quand la petite est partie : « Il y avait de la fumée dans les miens aussi. »'},
+]},
+ep37_suivre:{lines:[{who:'suyin',txt:'« Celui-là, au monastère. Il a payé avec une pièce de la Cendre. Il a acheté du miel et de l\'écorce de saule. » Elle fronce le nez. « Drôle d\'armée. »'}]},
+ep37_suivre_fin:{title:'Miel, écorce de saule',lines:[
+{who:'narr',si:{drapeau:{'ep:luo':'discret'} },txt:'Il n\'a rien entendu. Il pousse une porte, pose son panier, et tu l\'entends dire, d\'une voix que tu n\'attendais pas : « Qui est-ce qui a bu son eau ? »'},
+{who:'narr',si:{drapeau:{'ep:luo':'repere'} },txt:'Il s\'est arrêté devant la porte. Il ne se retourne pas. « Je sais que vous êtes là », dit-il. « Entrez, ou n\'entrez pas. Mais fermez derrière vous, ils prennent froid. »'},
+{who:'narr',txt:'Neuf enfants sur neuf paillasses, la fièvre aux joues. Au mur, neuf masques blancs, tout petits. On les taillait donc à cette taille-là.'},
+{who:'luo',txt:'« On les prenait jeunes », dit l\'homme. « Quand le Voilé est tombé, les autres sont partis en courant. Quelqu\'un devait rester. J\'étais de garde ce jour-là. C\'est tout. J\'étais de garde. »'},
+{who:'suyin',txt:'Suyin a décroché un des masques. Il lui irait encore. Dehors, des chevaux.'},
+]},
+ep37_primes:{lines:[{who:'traqueur',txt:'« Cent sacs par masque », crie une voix. « J\'en compte dix, là-dedans. On nous a pas précisé la taille. »'}]},
+ep37_choix:{title:'La taille des masques',lines:[
+{who:'luo',txt:'« Il en viendra d\'autres. » Il n\'a pas quitté la porte. Il avait un tisonnier. « Dites-moi où aller. Je sais obéir, c\'est tout ce que je sais. »'},
+{who:'toi',key:'ep:cellule',txt:'Neuf paires d\'yeux au-dessus de neuf couvertures.',choice:[
+{k:'kong',txt:'« Au monastère. Kong ne posera pas de question. »',hint:'Voie orthodoxe · +5 compréhension',voie:4,comp:5,lines:[{who:'luo',txt:'« Et si c\'est moi qui en pose ? » demande Luo. C\'est peut-être la première de sa vie. Il a l\'air d\'avoir marché sur quelque chose.'}]},
+{k:'rester',txt:'« Reste. Je m\'occupe de la route. »',hint:'Voie libre · +5 compréhension',voie:0,comp:5,lines:[{who:'luo',txt:'Il hoche la tête. Le soir même, les chasseurs de primes apprennent que la prime est payable, mais seulement par toi, et en personne. On n\'en voit plus un dans le Col.'}]},
+{k:'masques',txt:'Payer la prime. Neuf masques, neuf cents sacs',hint:'Voie démoniaque · +5 compréhension',voie:-4,comp:5,lines:[{who:'suyin',txt:'Suyin jette les neuf masques aux pieds de la chasseuse. « Voilà. Ils sont morts. Écrivez-le. » La chasseuse regarde les masques, puis la porte. Elle sait compter. Elle écrit.'}]},
+]},
+]},
+ep38_mots_fin:{title:'Je sors un peu',lines:[
+{who:'suyin',txt:'« Il a laissé un mot pour le chat », dit Suyin. « Il n\'y a pas de chat. »'},
+{who:'toi',txt:'Le dernier billet est le plus court : « Je sors un peu. » Le thé, à côté, est froid depuis hier. Et la brume se lève.'},
+]},
+ep38_lanternes:{lines:[{who:'narr',txt:'Il a éteint les lanternes derrière lui, une par une. Par politesse, sans doute. Pour qu\'on ne se donne pas la peine.'}]},
+ep38_kong:{title:'La brume et l\'abbé',lines:[
+{who:'kong',txt:'« Ah. » L\'Abbé Kong est assis au Seuil, son bol retourné sur les genoux. « Je vous attendais. Non. J\'attendais quelqu\'un. » Il te regarde avec une grande politesse. « Nous nous connaissons ? »'},
+{who:'suyin',txt:'Suyin ouvre la bouche. Pour une fois, elle la referme.'},
+{who:'kong',txt:'« La brume m\'a rendu tous les noms des autres. Elle a pris le loyer. » Il rit, un petit rire surpris. « Ce n\'est pas triste. Je bois mon thé, et chaque matin, il est excellent. Je n\'en avais jamais bu, vous comprenez. »'},
+EP_LIGNE('ep:cellule','kong','kong','« Il y a neuf enfants chez moi », ajoute-t-il, soudain inquiet. « Je ne sais pas d\'où ils viennent. Ils ont l\'air de savoir où sont les bols. »'),
+{who:'narr',txt:'Vous rentrez à trois, lentement. À chaque lanterne, il demande qui l\'a allumée. À chaque lanterne, Suyin répond : « C\'est vous. » À la dernière, il ne demande plus. Il lui tient la manche.'},
+]},
+ep39_ling:{title:'On t\'appelle',lines:[
+{who:'ling',txt:'« Ils sont douze, ils ont des torches, et ils ont raison. » Ling ne se retourne pas. « Une Fileuse, plus grosse que ma cabane. Elle emballe les arbres. Les arbres ! Le bûcheron Gan ne peut plus rien couper depuis la lune dernière. Ils montent ce soir. »'},
+{who:'ling',txt:'« Moi, je dis : va voir d\'abord. Sans bruit. Elle ne chasse pas. Une bête qui ne chasse pas, soit elle est malade, soit elle travaille. »'},
+]},
+ep39_silence:{lines:[{who:'suyin',txt:'« Et si elle nous entend ? » « Alors tu te figes. » « Et si j\'éternue ? » « Alors tu meurs figée. »'}]},
+ep39_silence_fin:{title:'La soie',lines:[
+{who:'narr',txt:'Sous la soie, l\'écorce est noire. Les clous de cendre sont tombés l\'an dernier ; les trous, eux, étaient restés. Elle les a bouchés, tous, un par un. Au bord du plus vieux pansement, il y a une feuille.'},
+{who:'suyin',txt:'« Elle les soigne », souffle Suyin. Puis elle éternue.'},
+]},
+ep39_fileuse_fin:{title:'Celle qui travaille',lines:[
+{who:'narr',txt:'Elle est tombée sur le côté. Elle pourrait te mordre. Elle étire une patte, avec une peine infinie, jusqu\'à l\'arbre le plus proche, et recolle un fil.'},
+{who:'ling',txt:'Les torches arrivent entre les troncs. Ling a son arc à la main. Elle ne sait pas encore vers qui.'},
+{who:'toi',key:'ep:fileuse',txt:'Douze hommes, douze torches, une bête qui coud.',choice:[
+{k:'montrer',txt:'Soulever la soie. Leur montrer la feuille',hint:'Voie orthodoxe · +5 compréhension',voie:4,comp:5,lines:[{who:'ling',txt:'Le bûcheron Gan s\'approche, la torche haute, puis basse. Il touche la feuille du bout du doigt. « Bon », dit-il aux autres. « On coupera à l\'ouest. »'}]},
+{k:'barrer',txt:'T\'asseoir devant elle',hint:'Voie libre · +5 compréhension',voie:0,comp:5,lines:[{who:'ling',txt:'Tu t\'assieds. Suyin s\'assied. Ling soupire, et s\'assied aussi. Au bout d\'une heure, il pleut, et douze hommes rentrent chez eux en disant que c\'est à cause de la pluie.'}]},
+{k:'fil',txt:'Couper son fil. Qu\'elle parte plus loin',hint:'Voie démoniaque · +5 compréhension',voie:-4,comp:5,lines:[{who:'ling',txt:'Elle s\'en va vers le nord en boitant. Les arbres du nord sont malades aussi, tu le sais. « C\'est du travail pour cent ans », dit Ling. « Elle n\'a pas l\'air pressée. »'}]},
+]},
+]},
+ep40_tao:{title:'Quatre bâtons',lines:[
+{who:'tao',txt:'« J\'ai fait des épées soixante ans », dit Vieux Tao. Il te tend un fagot. Quatre bâtons, avec de la boue au bout. « Le petit a eu une idée. Elle est idiote. Aide-moi. »'},
+{who:'dou',txt:'Dou a perdu une dent et gagné une tête. « C\'est des saules ! » annonce-t-il. « La dame à la manche en a envoyé de Qinghe. On les met où y avait les rochers. Comme ça, quand le vent souffle, y aura de l\'ombre ET du vent ! »'},
+{who:'suyin',txt:'« Dans de la cendre », dit Suyin. « Des saules. Dans de la cendre. » Elle en prend deux.'},
+]},
+ep40_plants:{lines:[{who:'toi',txt:'Un trou. Un bâton. Une gourde. Ce sont les gestes les plus lents que tes mains aient faits depuis des années.'}]},
+ep40_garde:{lines:[{who:'dou',txt:'« Y a un truc sous le sable. Y a un truc qui aime l\'eau ! »'}]},
+ep40_fin:{title:'Trois sur quatre',lines:[
+{who:'narr',txt:'Le ver est reparti sous les dunes. Il a mangé un saule. Dou le pleure pendant tout le repas, avec beaucoup de dignité.'},
+{who:'tao',txt:'« Trois sur quatre », dit Tao. « À la forge, je n\'ai jamais fait mieux. » Il s\'assied au pied du plus maigre, dans une ombre grande comme la main, et il y met la main.'},
+]},
+ep41_camp:{lines:[{who:'suyin',txt:'« C\'est l\'écriture de mon frère, sur les caisses. Il fait ses *huit* comme des poissons. » Elle a la voix toute plate. « Doucement. S\'il te plaît. Doucement. »'}]},
+ep41_camp_fin:{title:'Le moule',lines:[
+{who:'narr',txt:'Sur l\'établi, du plâtre frais. Un visage en creux, parfaitement lisse, sans bouche. Tu l\'as vu de près, une fois. Tu l\'as vu tomber. Quelqu\'un le refait, d\'après mémoire, et c\'est très ressemblant.'},
+{who:'suyin',txt:'À côté, un bol de riz encore chaud. Suyin le touche. Puis elle crie, de toutes ses forces, en plein camp : « SHUO ! »'},
+{who:'narr',txt:'Dehors, quelqu\'un lâche une caisse, et se met à courir.'},
+]},
+ep41_fuite:{lines:[{who:'suyin',txt:'« Il tourne toujours à gauche ! Toujours ! »'}]},
+ep41_fuite_fin:{title:'Le quarante et unième',lines:[
+{who:'shuo',si:{drapeau:{'ep:shuo':'pris'} },txt:'Tu l\'as par le col. Il a vingt ans, des mains de sculpteur, et du plâtre jusque dans les cils. Il ne se débat pas. Il regarde par-dessus ton épaule. « Tu as grandi », dit-il.'},
+{who:'shuo',si:{drapeau:{'ep:shuo':'accule'} },txt:'Il s\'est arrêté au bord de la dune, à bout de souffle. Il a vingt ans, et du plâtre jusque dans les cils. « Tu as grandi », dit-il. Ce n\'est pas à toi qu\'il parle.'},
+{who:'suyin',txt:'« Tu devais envoyer de l\'argent. »'},
+{who:'shuo',txt:'« Ils sont trois cents, Suyin. Trois cents, sur les routes, qui se lèvent le matin et attendent qu\'on leur dise quoi. Ils se laissent mourir de faim en rang. J\'ai pensé : s\'il y avait quelqu\'un sous le masque. N\'importe qui. Moi. »'},
+{who:'narr',txt:'Il jette une poignée de sable. C\'est très bien fait. Quand tu rouvres les yeux, il n\'y a plus que Suyin, debout, une main tendue vers rien. « À chaque fois », dit-elle. « Je vous l\'avais dit. »'},
+]},
+});
+const EP_FIDELE={base:'bandit',nom:'Masque fidèle',recit:'gris',pv:0.8},EP_TIR={base:'renegat',nom:'Jeteur de cendre',recit:'hulie',pv:0.7,beh:'melee'},EP_FAIM={base:'brigand',nom:'Soldat sans armée',pv:0.7,atk:0.8};
+const EP_PRIME={base:'nomade',nom:'Chasseur de primes',pv:0.8,beh:'melee'},EP_BRUME={base:'spectre_brume',nom:'Brume du soir',pv:0.6,beh:'melee'},EP_SCORP={base:'scorpion',nom:'Scorpion assoiffé',pv:0.7};
+const epSaules=(sc)=>{const h=(sc.hamlets||[])[0]||sc.safe;return{x:h.x,y:h.y};},epMoulin=(sc)=>{const h=(sc.hamlets||[])[1]||sc.safe;return{x:h.x,y:h.y};};
+const epObjet=(id,objet,x,y,tour)=>({id,objet,x,y,tour,regarde:false}),epJeux=(sc)=>{const h=epSaules(sc);return{x:h.x-4*M,y:h.y-7.2*M};};
+const epPlants=()=>ch6Abris().map((p)=>({x:p.x,y:p.y+2.2*M}));
+const epLampions=(sc)=>{const c=epJeux(sc);return[[-3.4,-2.4],[3.4,-2.4],[3.4,2.8],[-3.4,2.8]].map(([x,y])=>({x:c.x+x*M,y:c.y+y*M}));};
+const epSuyin=(dx,dy,o)=>(sc,L)=>[Object.assign({id:'suyin',recit:'suyin',x:L.but.x+dx*M,y:L.but.y+dy*M},o)];
+function episode(index,region,txt,short,lore,etapes){const q=MAIN_QUESTS[index];delete q.n;Object.assign(q,{t:'episode',txt,short,lore});chapitreJoue(index,{id:'ep'+index,region,etapes:etapes.map((e)=>Object.assign(e,{id:'ep'+index+'_'+e.id}))});}
+episode(30,'citadelle','Une vieille femme veut se rendre, et personne ne la prend','Quarante masques','La Divinité n\'éteint pas le Murim. Les routes restent à garder.',[
+{id:'ren',k:'aller',lieu:ch9Auberge,acteurs:(sc,L)=>[{id:'ren',recit:'ren',x:L.but.x+1.5*M,y:L.but.y-0.6*M,pose:'genou'},{id:'aubergiste',recit:'aubergiste',x:L.but.x-1.6*M,y:L.but.y-0.7*M},epObjet('caisse','caisse',L.but.x+2.7*M,L.but.y-0.2*M,0.3)],fin:'ep30_ren',short:'Écouter l\'aubergiste',label:'L\'auberge',txt:'L\'aubergiste de la Citadelle te réclame',lore:'« J\'ai pas de prison. »'},
+{id:'route',k:'escorte',qui:'ren',depart:()=>({x:1360,y:1760}),lieu:ch9Copie,scene:'ep30_route',fin:'ep30_choix',exp:6,vagues:[{a:0.45,dit:['« Traîtresse »','Garde Ren derrière toi'],foes:[EP_FIDELE,EP_FIDELE,EP_TIR]},{a:0.8,dit:['Ils sont encore là','Elle les appelle par leur nom'],foes:[EP_FIDELE,EP_TIR,EP_FIDELE]}],short:'Accompagner Vieille Ren',labelDepart:'Vieille Ren',label:'Hors des murs',txt:'Mène Ren et sa caisse hors des murs',lore:'« J\'ai marché derrière des gens toute ma vie. »'},
+]);
+episode(31,'citadelle','Vingt disciples attendent une leçon','La leçon','« Contre quelqu\'un qui triche, il se passe quoi ? »',[
+{id:'cours',k:'forge',coups:6,flag:'ep:cours',geste:'Donner la mesure',rate:'les sabres se cognent',lieu:ch9Copie,acteurs:(sc,L)=>[-3,-1,1,3].map((k,i)=>({id:'dis'+i,recit:'soldatalliance',x:L.but.x+k*1.1*M,y:L.but.y-3.4*M})).concat([{id:'suyin',recit:'suyin',x:L.but.x+5.6*M,y:L.but.y-1.6*M}]),scene:'ep31_cours',fin:'ep31_cours_fin',comp:4,short:'Donner la mesure',label:'La cour d\'entraînement',txt:'Donne la mesure aux disciples, coup après coup',lore:'Ils n\'ont pas encore de pieds.'},
+{id:'suyin',k:'duel',lieu:ch9Copie,chef:{base:'maitre_dechu',nom:'Suyin',recit:'suyin',pv:2.4,atk:0.3,niv:0,beh:'melee',elem:'terre'},givre:5.5,seuil:0.2,fin:'ep31_duel_fin',exp:6,paliers:[{a:0.6,dit:['« Trop lent ! »','Elle a ramassé quelque chose'],givre:4}],short:'Affronter la mauvaise élève',label:'Suyin',txt:'Montre-lui ce qui se passe contre quelqu\'un qui triche',lore:'Elle mange une poire.'},
+]);
+episode(35,'qinghe','Un sac de farine, du moulin aux Saules','Un sac de farine','La même route que la première fois.',[
+{id:'moulin',k:'aller',lieu:epMoulin,acteurs:(sc,L)=>[{id:'azhi',recit:'azhi',x:L.but.x+1.5*M,y:L.but.y-0.6*M},{id:'suyin',recit:'suyin',x:L.but.x-1.7*M,y:L.but.y-0.5*M},epObjet('sac','farine',L.but.x+2.3*M,L.but.y-0.2*M)],fin:'ep35_moulin',short:'Passer au moulin',label:'Le Moulin de la Rivière',txt:'Le moulin de la rivière tourne de nouveau',lore:'C\'est là que tu as porté ton premier sac.'},
+{id:'route',k:'escorte',qui:'azhi',depart:epMoulin,lieu:epSaules,scene:'ep35_route',fin:'ep35_fin',exp:6,vagues:[{a:0.5,dit:['Trois hommes sur le chemin','Ils regardent le sac'],foes:[EP_FAIM,EP_FAIM,EP_FAIM]}],short:'Porter la farine aux Saules',labelDepart:'Ah Zhi',label:'Le Hameau des Saules',txt:'Accompagne Ah Zhi et son sac jusqu\'aux Saules',lore:'« Ce qui me fait peur, c\'est les gens. »'},
+]);
+episode(36,'qinghe','Au Hameau des Saules, on joue à la Fracture','Le jeu de la Fracture','Personne ne veut faire la Fracture.',[
+{id:'jeux',k:'indices',nomIndice:'Jeu',action:'Regarder',lieu:epJeux,points:(sc)=>{const c=epJeux(sc);return[{x:c.x-4.5*M,y:c.y+0.6*M},{x:c.x+0.6*M,y:c.y-2.4*M},{x:c.x+5*M,y:c.y+1.2*M}];},
+acteurs:(sc,L)=>L.points.map((p,i)=>({id:'gosse'+i,recit:i===1?'azhi':'gosse',x:p.x+0.9*M,y:p.y-0.7*M})),
+textes:['Un garçon marche avec un seau sur la tête, très lentement. C\'est toi. « Je suis triste ET fort », précise-t-il aux autres.','Deux petites se battent pour le même rôle. « C\'est moi Tang Rui ! » « Non, moi ! T\'as pas les cheveux ! »','Un tout-petit, assis dans l\'herbe, un drap sur la tête. Il fait Mo Xuan. On lui a dit d\'attendre là. Il attend. Quelqu\'un lui a apporté un gâteau.'],
+fin:'ep36_jeux_fin',comp:4,short:'Regarder les enfants jouer',label:'Des enfants qui jouent',txt:'Regarde à quoi jouent les enfants des Saules',lore:'« Je suis triste ET fort. »'},
+{id:'lanternes',k:'enigme',memoire:5,lieu:epJeux,points:epLampions,noms:['Lanterne rouge','Lanterne bleue','Lanterne jaune','Lanterne verte'],couleurs:['#ff7a5a','#8fc0ff','#ffd860','#a0e8a0'],erreur:'« Raté ! »',rappel:'« Regarde mieux ! »',acteurs:(sc,L)=>[{id:'gosse',recit:'gosse',x:L.but.x,y:L.but.y-1.6*M},{id:'suyin',recit:'suyin',x:L.but.x+5.4*M,y:L.but.y}].concat(L.points.map((p,i)=>epObjet('lampion'+i,'lampion',p.x-0.4*M,p.y-0.5*M))),scene:'ep36_lanternes',fin:'ep36_lanternes_fin',comp:5,exp:4,short:'Jouer aux lanternes',label:'Le jeu des lanternes',txt:'Regarde les lanternes s\'allumer, puis rejoue la suite',lore:'« Le maître, il y arrive toujours. »'},
+]);
+episode(37,'col','Un Masque achète du miel au monastère','Miel, écorce de saule','Drôle d\'armée.',[
+{id:'luo',k:'filature',qui:'luo',flag:'ep:luo',trajet:()=>ch4Lanternes(),lieu:()=>ch4Lanternes()[4],scene:'ep37_suivre',fin:'ep37_suivre_fin',exp:4,comp:3,short:'Suivre l\'homme au panier',label:'L\'homme au panier',txt:'Suis-le sans te faire voir. Quand il se retourne, ne bouge plus',lore:'Il a payé avec une pièce de la Cendre.'},
+{id:'primes',k:'tenir',soin:0.25,soinDit:'Luo te lance le pot de miel : tu reprends ton souffle',lieu:()=>({x:3700,y:1500}),acteurs:(sc,L)=>[{id:'luo',recit:'luo',x:L.but.x+0.6*M,y:L.but.y-1.6*M},{id:'suyin',recit:'suyin',allie:1,x:L.but.x-1.6*M,y:L.but.y-0.8*M}],scene:'ep37_primes',fin:'ep37_choix',repos:0.5,exp:9,vagues:[{dit:'Cent sacs par masque',foes:[EP_PRIME,EP_PRIME,EP_TIR]},{dit:'Ils font le tour',foes:[EP_PRIME,EP_TIR,EP_PRIME]},{dit:'La chasseuse descend de cheval',foes:[{base:'nomade',nom:'Chasseuse de primes',recit:'traqueur',pv:2.2,atk:0.9,beh:'melee'},EP_PRIME]}],short:'Garder la porte',label:'La cabane',txt:'Neuf enfants là-dedans : personne n\'entre',lore:'« On nous a pas précisé la taille. »'},
+]);
+episode(38,'col','L\'Abbé Kong n\'est pas rentré','L\'abbé dans la brume','« Je sors un peu. »',[
+{id:'mots',k:'indices',nomIndice:'Billet',action:'Lire',lieu:ch2Yun,points:(sc)=>{const y=ch2Yun(sc);return[{x:y.x+3.4*M,y:y.y+2.4*M},{x:y.x-3.6*M,y:y.y+2.8*M},{x:y.x+0.4*M,y:y.y+5.4*M}];},textes:['Collé à la théière : « Ceci est une théière. L\'eau d\'abord. »','Collé à la porte, à hauteur d\'yeux : « La jeune fille en orange s\'appelle Suyin. Elle est moins insolente qu\'elle n\'en a l\'air. »','Glissé sous un bol : « Pour le chat. » Et dessous, d\'une main plus tremblée : « Je sors un peu. »'],acteurs:(sc,L)=>L.points.map((p,i)=>epObjet('billet'+i,'billet',p.x,p.y-0.7*M,0.2*(i-1))),fin:'ep38_mots_fin',comp:3,short:'Lire les billets de Kong',label:'Un billet',txt:'Kong a laissé des petits mots partout',lore:'« Ceci est une théière. »'},
+{id:'lanternes',k:'lumieres',nombre:5,piste:1,points:ch4Lanternes,lieu:()=>ch4Lanternes()[4],garde:(n)=>n===3?[EP_BRUME,EP_BRUME]:null,scene:'ep38_lanternes',exp:5,short:'Rallumer derrière lui',label:'Une lanterne éteinte',txt:'Rallume les lanternes que l\'abbé a éteintes derrière lui',lore:'Par politesse, sans doute.'},
+{id:'kong',k:'aller',lieu:ch4Seuil,acteurs:(sc,L)=>[{id:'kong',recit:'kong',x:L.but.x+1.4*M,y:L.but.y-0.8*M,pose:'genou'},{id:'suyin',recit:'suyin',x:L.but.x-1.7*M,y:L.but.y+0.3*M}],fin:'ep38_kong',comp:6,exp:3,short:'Retrouver l\'Abbé Kong',label:'Quelqu\'un d\'assis',txt:'Il y a quelqu\'un au Seuil, un bol sur les genoux',lore:'Le thé est froid depuis hier.'},
+]);
+episode(39,'foret','Partout où l\'on t\'appelle : la forêt, cette fois','Celle qui coud les arbres','« Une bête qui ne chasse pas travaille. »',[
+{id:'ling',k:'aller',lieu:ch2Yun,acteurs:epSuyin(-2,0.8),fin:'ep39_ling',short:'Répondre à Ling',label:'Chasseuse Ling',txt:'Chasseuse Ling t\'a fait appeler',lore:'« Ils sont douze, ils ont des torches, et ils ont raison. »'},
+{id:'silence',k:'silence',flag:'ep:fil',depart:()=>({x:2200,y:1700}),lieu:()=>({x:2480,y:2430}),foe:{base:'araignee',nom:'Petite fileuse',pv:0.7,beh:'melee'},reveil:'Elles t\'ont entendu',scene:'ep39_silence',fin:'ep39_silence_fin',exp:4,short:'Approcher sans bruit',labelDepart:'La lisière',label:'Les arbres emballés',txt:'Avance, et fige-toi quand la forêt écoute',lore:'« Et si j\'éternue ? »'},
+{id:'fileuse',k:'duel',lieu:()=>({x:2670,y:2620}),chef:{base:'araignee',nom:'La Grande Fileuse',pv:4.2,atk:0.7,niv:0,beh:'melee',taille:2.3},givre:5,seuil:0.3,acteurs:(sc,L)=>[{id:'ling',recit:'ling',x:L.but.x-6*M,y:L.but.y-3*M}],fin:'ep39_fileuse_fin',repos:0.6,exp:10,comp:4,paliers:[{a:0.65,dit:['Elle recule vers les arbres','Ses petites accourent'],foes:[{base:'araignee',nom:'Petite fileuse',pv:0.5,beh:'melee'},{base:'araignee',nom:'Petite fileuse',pv:0.5,beh:'melee'}]}],short:'Calmer la Grande Fileuse',label:'La Grande Fileuse',txt:'Elle défend ses arbres. Calme-la sans l\'achever',lore:'Au bord du pansement, il y a une feuille.'},
+]);
+episode(40,'desert','Vieux Tao veut planter des saules dans la cendre','Trois sur quatre','L\'idée est idiote. Aide-moi.',[
+{id:'tao',k:'aller',lieu:ch2Yun,acteurs:(sc,L)=>[{id:'dou',recit:'dou',x:L.but.x+2*M,y:L.but.y+1.2*M},{id:'suyin',recit:'suyin',x:L.but.x-2.2*M,y:L.but.y+0.8*M}],fin:'ep40_tao',short:'Voir Vieux Tao',label:'Vieux Tao',txt:'Vieux Tao ne forge plus. Il a une idée',lore:'Il te tend un fagot.'},
+{id:'plants',k:'lumieres',sansFroid:1,action:'Planter',nomPoint:'Saule',nombre:4,objet:'saule',points:epPlants,lieu:()=>epPlants()[3],garde:(n)=>n===2?[EP_SCORP,EP_SCORP]:n===3?[EP_SCORP]:null,scene:'ep40_plants',exp:5,short:'Planter les saules',label:'Un trou dans la cendre',txt:'Plante les quatre saules à l\'abri des rochers',lore:'De l\'ombre, et du vent.'},
+{id:'garde',k:'tenir',lieu:()=>({x:2790,y:2040}),acteurs:(sc,L)=>[{id:'dou',recit:'dou',x:L.but.x+1*M,y:L.but.y-1*M},{id:'suyin',recit:'suyin',allie:1,x:L.but.x-1.6*M,y:L.but.y-0.6*M}].concat(epPlants().map((p,i)=>epObjet('saule'+i,'saule',p.x,p.y))),scene:'ep40_garde',fin:'ep40_fin',repos:0.5,exp:9,vagues:[{dit:'Le sable bouge',foes:[EP_SCORP,EP_SCORP,EP_SCORP]},{dit:'Quelque chose de gros',foes:[{base:'ver',nom:'Le Buveur de sources',pv:2.4,atk:0.8,taille:1.6},EP_SCORP]}],short:'Garder les saules',label:'Les jeunes saules',txt:'Protège les saules : quelque chose, là-dessous, aime l\'eau',lore:'Une gourde par bâton.'},
+]);
+episode(41,'desert','Le dernier atelier de la Cendre travaille encore','Le quarante et unième masque','Il fait ses huit comme des poissons.',[
+{id:'camp',k:'camp',flag:'ep:camp',lieu:ch6Camp,garde:Object.assign({},EP_FIDELE,{pv:0.8}),rondes:[[[-7,-6],[6,-6]],[[8,-1],[5,6]],[[-8,4],[3,7]],[[-5,-2],[-6,3]]],acteurs:epSuyin(1.4,-1.4),scene:'ep41_camp',fin:'ep41_camp_fin',exp:6,comp:2,short:'Entrer dans l\'atelier',label:'L\'établi',txt:'Atteins l\'établi, sans te faire voir si tu peux',lore:'« Doucement. S\'il te plaît. »'},
+{id:'shuo',k:'poursuite',qui:'shuo',flag:'ep:shuo',vit:7.4,pied:1,seme:'Il t\'a semé',lieu:()=>({x:4120,y:2260}),trajet:()=>[{x:4120,y:2260},{x:3950,y:2380},{x:3760,y:2520},{x:3560,y:2560},{x:3380,y:2640},{x:3180,y:2560}],scene:'ep41_fuite',fin:'ep41_fuite_fin',exp:5,comp:4,short:'Rattraper Shuo',label:'Celui qui court',txt:'Rattrape celui qui refait le masque',lore:'« Il tourne toujours à gauche ! »'},
+]);
+Object.assign(STORY_CAST,{
+rang:{name:'Un Masque en rang',title:'attend un ordre',glyph:'列',color:'#b8bcc4'},
+vieuxhe:{name:'He le Lent',title:'quatre-vingt-un ans, jamais vaincu',glyph:'遲',color:'#d8cdb0'},
+fourche:{name:'Mère Tian',title:'fourche, premier rang',glyph:'田',color:'#d8b080'},
+});
+Object.assign(STORY_LOOKS,{
+rang:['bandit',{female:false,hat:null,beard:null,weapon:null,robe:'#54565e',robe2:'#8a8a8e',sash:'#d8d4cc',hair:'#2a2628'}],
+vieuxhe:['erudit',{female:false,hat:null,beard:null,vieux:1,weapon:'sword',robe:'#7a6a50',robe2:'#d8cdb0',sash:'#4a3a2a',hair:'#e4e0d8'}],
+fourche:['paysan',{female:true,hat:'straw',beard:null,weapon:'spear',robe:'#8a5a38',robe2:'#d8c49a',sash:'#4a6a4a',hair:'#3a2a20'}],
+voilefaux:['bandit',{female:false,hat:null,beard:null,weapon:'sword',robe:'#2a2438',robe2:'#c8c4d0',sash:'#c8b0ff',hair:'#e8e4f0'}],
+});
+Object.assign(STORY_SCENES,{
+ep42_tang:{title:'Le pire professeur du monde',lines:[
+{who:'tang',txt:'« J\'ai répété tout seul. Dans une grange. » Tang Rui a de la paille dans les cheveux et une manche brûlée. « Je ne dirai pas ce qui est arrivé à la grange. »'},
+{who:'suyin',txt:'« C\'est lui, Tang Rui ? » chuchote Suyin, très fort. « Les petites des Saules se battent pour faire *lui* ? »'},
+{who:'tang',txt:'« On se bat pour me faire ? » Il se redresse. Il enlève la paille. « Bon. Montre-moi. Lentement. Et si tu ris, je m\'en vais. »'},
+]},
+ep42_cours:{lines:[{who:'tang',txt:'« Donc on inspire quand ça monte. Et on expire... non, dis rien. On expire quand ça fait mal. Je connais, ça. »'}]},
+ep42_cours_fin:{title:'Une lumière de rien',lines:[
+{who:'narr',txt:'Au creux de ses mains, il y a une lueur grosse comme une graine. Il ne crie pas. Il ne la montre à personne. Il a une cicatrice au front, là où était le clou, et pour la première fois elle n\'est plus dans l\'ombre.'},
+{who:'tang',txt:'« Si je la lâche, elle s\'éteint ? » « Oui. » « Et si je me bats avec ? » Il te regarde. Tu connais ce regard. Il a dix ans, ce regard.'},
+]},
+ep43_front:{title:'Des fourches',lines:[
+{who:'heiyue',txt:'« J\'ai demandé des renforts », dit Hei Yue. Elle désigne la crête du menton. « Voilà les renforts. »'},
+{who:'fourche',txt:'Quarante villageois, des fourches, des lanternes, une marmite. « On vient des Marécages, du Col, d\'un peu partout », dit une femme au premier rang. « On s\'est dit que ça ne pouvait pas toujours être les mêmes. »'},
+{who:'geng',txt:'Geng a sorti sa craie. Il regarde le mur, le trait du matin, tous les traits. Puis il range la craie. « Je compterai demain », dit-il. « Là, il faut que j\'apprenne à quarante personnes à tenir une fourche par le bon bout. »'},
+]},
+ep43_breches:{lines:[{who:'fourche',txt:'« Monsieur le Gardien ? C\'est normal, le bruit ? » « Oui. » « Ah bon. » Elle plante ses pieds. « Alors ça va. »'}]},
+ep43_fin:{title:'Le rang du matin',lines:[
+{who:'narr',txt:'Personne n\'est mort. On recompte trois fois, parce que personne n\'y croit. La femme à la fourche rit, s\'assied, et se met à trembler si fort que Geng doit lui tenir le bol.'},
+{who:'suyin',txt:'Suyin n\'a rien vu du combat. Elle a trouvé un papier dans la manche d\'un éclaireur gris. Des huit comme des poissons. « Dernière lune. Marécages, la Table. Tous. *En rang.* » Elle le plie en quatre. « Il les rassemble », dit-elle.'},
+]},
+ep44_mu:{title:'Le pouls',lines:[
+{who:'mu',txt:'Sage Mu a posé deux doigts sur le sol, comme on prend un poignet. « Chut. » Un long moment passe. « Irrégulier », dit-il. « Le monde a eu la fièvre dix-sept ans. On a fermé la plaie. Personne n\'a regardé si le sang tournait. »'},
+{who:'suyin',txt:'« Vous prenez le pouls de la *montagne* ? » « Toi, tu parles à ton sabre », répond Mu. « Je t\'ai entendue. Chacun ses malades. »'},
+]},
+ep44_bornes:{lines:[{who:'mu',txt:'« Quatre bornes. Elles battent, l\'une après l\'autre. Écoute dans quel ordre, et réponds-leur pareil. Une montagne qu\'on écoute se calme. C\'est aussi vrai pour les gens. »'}]},
+ep44_bornes_fin:{lines:[
+{who:'mu',txt:'« Là. » Le sol a cessé de frémir. Mu relève la tête, soudain vieux. « Maintenant il va falloir rallumer le cœur. D\'habitude, on attend un orage. Mais j\'ai quatre-vingt-seize ans, et je n\'aime plus attendre. »'},
+]},
+ep44_ciel:{lines:[{who:'toi',txt:'Le même cercle. La même foudre. La première fois, tu étais venu lui prendre quelque chose.'}]},
+ep44_ciel_fin:{title:'Un battement',lines:[
+{who:'narr',txt:'Sous tes pieds, très loin, quelque chose d\'immense a un sursaut. Puis un autre. Puis ça s\'installe, lent et large, comme quelqu\'un qui se rendort. Une source, qu\'on croyait morte, se remet à couler entre deux pierres, un peu gênée.'},
+{who:'mu',txt:'Mu écoute, deux doigts au sol. « Il est meilleur que le mien », dit-il. Et il a l\'air de trouver ça parfaitement juste.'},
+]},
+ep45_rangs_fin:{title:'En rang',lines:[
+{who:'suyin',txt:'Ils sont trois cents, debout dans la brume. Ils ne parlent pas. Certains n\'ont plus de chaussures. « Ils ne sont même pas méchants », murmure Suyin. « Ils sont *rangés*. »'},
+{who:'narr',txt:'Au bout du rang, il y a une table. Derrière la table, un visage blanc, sans bouche. Tu l\'as vu tomber. Ton cœur, lui, n\'écoute pas les explications.'},
+]},
+ep45_shuo:{lines:[
+{who:'voile',txt:'« Vous voyez ? » dit le masque. La voix est presque la bonne. « Ils se sont levés, ce matin. Tous. Il a suffi que quelqu\'un le leur demande. Ne prenez pas ça. *S\'il vous plaît*, ne leur prenez pas ça. »'},
+EP_LIGNE('ep:suyin','sable','suyin','« Fermez les yeux quand il baisse l\'épaule gauche », souffle Suyin. « Je vous l\'ai appris. »'),
+]},
+ep45_shuo_fin:{title:'Celui qui était dessous',lines:[
+{who:'suyin',txt:'C\'est Suyin qui le lui enlève. Des deux mains, doucement, comme on enlève une écharde. Dessous, il a pleuré, et le plâtre a coulé. « Tu fais très mal la voix », dit-elle.'},
+{who:'rang',txt:'Dans le rang, un homme lève la main. Personne ne lève la main, d\'habitude. « Excusez-moi », dit-il. « Du coup, demain, on se lève à quelle heure ? »'},
+{who:'toi',key:'ep:trois_cents',txt:'Trois cents personnes attendent. Le masque est dans les mains de Suyin.',choice:[
+{k:'routes',txt:'« À l\'aube. Il y a des routes à refaire. »',hint:'Voie orthodoxe · +8 compréhension',voie:5,comp:8,lines:[{who:'shuo',txt:'« Des routes », répète Shuo. Il regarde ses mains de sculpteur. « Il faudrait des bornes. Tous les mille pas. Avec quelque chose dessus, qu\'on ait envie d\'arriver à la suivante. » Il cherche déjà une pierre du regard.'}]},
+{k:'heure',txt:'« À l\'heure que vous voulez. »',hint:'Voie libre · +8 compréhension',voie:0,comp:8,lines:[{who:'rang',txt:'Un silence effrayé. Puis quelqu\'un, au fond, s\'assied. Rien ne se passe. Un autre s\'assied. Une heure plus tard, trois cents personnes dorment dans l\'herbe, en désordre, et Shuo marche entre elles sur la pointe des pieds.'}]},
+{k:'masque',txt:'Prendre le masque. « Quand je vous le dirai. »',hint:'Voie démoniaque · +8 compréhension',voie:-7,comp:8,lines:[{who:'suyin',txt:'Elle ne te le donne pas tout de suite. Trois cents visages se tournent vers toi, soulagés. C\'est le pire : ils sont soulagés. « Je vous surveille », dit Suyin. Elle le dit très sérieusement. Elle le fera.'}]},
+]},
+]},
+ep46_yun:{title:'Un livre vide',lines:[
+{who:'yun',txt:'« On me demande ton manuel. » Maîtresse Yun pose un livre sur l\'herbe. Il est blanc. « Quatre écoles se battent pour savoir ce qu\'il y a dedans. L\'une d\'elles en vend déjà des copies. »'},
+{who:'suyin',txt:'« J\'en ai acheté une », avoue Suyin. « Page trois, il faut se tenir sur une main pendant huit jours. »'},
+{who:'yun',txt:'« Va t\'asseoir aux quatre endroits où tu as compris quelque chose, ici, dans cette vallée. N\'écris pas ce que tu sais faire. Écris ce que tu aurais voulu qu\'on te dise. »'},
+]},
+ep46_page:{title:'La première phrase',lines:[
+{who:'narr',txt:'Le soir tombe. Tu as quatre pages, et tu en as déchiré trente. Il manque la première phrase. C\'est toujours la première qu\'on écrit en dernier.'},
+{who:'toi',key:'ep:manuel',txt:'Le pinceau est lourd. Suyin fait semblant de dormir.',choice:[
+{k:'relever',txt:'« Tu vas tomber. Ce livre commence après. »',hint:'Voie orthodoxe · +10 compréhension',voie:3,comp:10,lines:[{who:'suyin',txt:'Suyin ouvre un œil. « C\'est tout ? » Elle le referme. Bien plus tard, dans le noir : « C\'est bien. Laissez comme ça. »'}]},
+{k:'fermer',txt:'« Ferme ce livre. Va voir dehors. »',hint:'Voie libre · +10 compréhension',voie:0,comp:10,lines:[{who:'yun',txt:'Yun rit pour de bon, la main devant la bouche. « Les quatre écoles vont écrire deux cents volumes pour expliquer cette phrase », dit-elle. « Aucun ne sera lu dehors. »'}]},
+{k:'prix',txt:'« Tout ce qui suit m\'a coûté quelqu\'un. »',hint:'Voie démoniaque · +10 compréhension',voie:-4,comp:10,lines:[{who:'yun',txt:'Yun lit la phrase. Elle te rend le livre, puis le reprend, puis le garde contre elle un moment. « Celle-là », dit-elle, « ils ne la recopieront pas. »'}]},
+]},
+]},
+ep47_defi:{title:'La file',lines:[
+{who:'suyin',txt:'« Y a une file d\'attente », annonce Suyin. « Pour vous battre. J\'ai distribué des numéros. Il y a un vendeur de brochettes. »'},
+{who:'narr',txt:'On ne reste pas longtemps le meilleur sans que quelqu\'un vienne vérifier. Ils sont trois. Le premier a l\'air d\'un mur. La deuxième n\'a pas l\'air d\'être là. Le troisième est assis au bout, sur une pierre, et il dort.'},
+]},
+ep47_fin:{title:'He le Lent',lines:[
+{who:'vieuxhe',txt:'Le vieil homme est assis par terre, son sabre dans l\'herbe. Il regarde ses mains vides avec une joie immense. « Ça y est », dit-il. « Quatre-vingt-un ans. Personne ne voulait me battre. Ils faisaient exprès de perdre, à la fin. Par respect. C\'était épouvantable. »'},
+{who:'vieuxhe',txt:'« Promettez-moi quelque chose. Quand ce sera votre tour... » Il cherche ses mots. Il est vraiment très lent. « Ne le leur faites pas attendre trop longtemps. »'},
+{who:'suyin',txt:'Suyin ne dit rien. Elle regarde ton sabre, puis le sien. C\'est la première fois qu\'elle a l\'air d\'avoir peur.'},
+]},
+ep48_duel:{title:'La dernière leçon',lines:[
+{who:'suyin',txt:'« Je triche plus », prévient-elle. Elle retourne ses poches. Il en tombe du sable, une poire, un clou de cendre émoussé, un masque d\'enfant. « Voilà. Y a plus que moi. »'},
+EP_LIGNE('ep:suyin','non','suyin','« Vous aviez dit non », ajoute-t-elle. « Je suis à cinq pas. J\'ai compté. »'),
+]},
+ep48_duel_fin:{title:'Une touche',lines:[
+{who:'narr',txt:'Elle est tombée onze fois. À la douzième, tu sens quelque chose de froid contre ta manche. La pointe de son sabre. Elle n\'a rien déchiré. Elle est posée là, exactement là, et elle ne tremble pas.'},
+{who:'suyin',txt:'« J\'ai touché », dit-elle. Puis, tout de suite, paniquée : « Vous avez fait exprès ? Dites que vous n\'avez pas fait exprès. »'},
+{who:'toi',txt:'Tu n\'as pas fait exprès.'},
+{who:'toi',key:'ep:releve',txt:'Elle attend, la bouche ouverte. Elle a quinze ans depuis hier. Elle ne l\'a dit à personne.',choice:[
+{k:'sabre',txt:'Lui donner ton sabre',hint:'Voie orthodoxe · +10 compréhension',voie:4,comp:10,lines:[{who:'suyin',txt:'Il est trop grand. Elle le tient comme on tient un nouveau-né, terrifiée de l\'aimer. « Je vais l\'abîmer », dit-elle. « Oui. » « Ah. Bon. »'}]},
+{k:'partir',txt:'« La route est à toi. Choisis un côté. »',hint:'Voie libre · +10 compréhension',voie:0,comp:10,lines:[{who:'suyin',txt:'Elle regarde à gauche. Elle regarde à droite. « Mon frère tourne toujours à gauche », dit-elle. Elle prend à droite. Au bout de vingt pas, elle revient. « Je reste pour la fête. Après, je pars. »'}]},
+{k:'encore',txt:'« Encore. »',hint:'Voie démoniaque · +10 compréhension',voie:-4,comp:10,lines:[{who:'suyin',txt:'Elle te regarde comme si tu l\'avais giflée. Puis elle comprend, et son visage s\'ouvre lentement. « Encore », répète-t-elle. Elle ramasse son sabre. Vous n\'arrêtez qu\'à la nuit.'}]},
+]},
+]},
+ep49_accrocher:{lines:[{who:'gosse',txt:'« Ce soir c\'est la nuit des lanternes ! Y en avait plus depuis... depuis avant moi. Il en manque cinq. Il faut être grand. »'}]},
+ep49_ciel:{title:'La même heure',lines:[
+{who:'narr',txt:'Tout le village est dehors. Les lanternes montent. Et là-haut, à l\'endroit exact, le ciel se plisse, comme il l\'a fait il y a dix-huit ans.'},
+{who:'narr',txt:'Personne ne court. C\'est cela que tu remarques. Les mères ont pris les petits par la main, les vieux se sont levés, et tous, en silence, ont regardé vers toi.'},
+{who:'tang',txt:'« Une dernière ? » demande Tang Rui, à ta gauche. Au creux de sa main, il y a une lumière. Elle est grosse comme une lanterne, maintenant.'},
+]},
+ep49_ciel_fin:{title:'Rien',lines:[
+{who:'narr',txt:'Le pli s\'efface. Il n\'y a plus, là-haut, que des étoiles, et cinq cents lanternes qui essaient d\'en être. Un enfant applaudit. Il croyait que c\'était le spectacle.'},
+]},
+ep49_fin:{title:'La nuit des lanternes',lines:[
+{who:'yan',txt:'« Dix-huit ans », dit Yan Shuang. Elle s\'est assise dans l\'herbe, en robe du dimanche, et elle a l\'air de ne pas savoir quoi faire de ses mains. « C\'est cette nuit-là que je t\'ai porté jusqu\'ici. Tu avais mordu. »'},
+EP_LIGNE('ep:trois_cents','routes','suyin','« Mon frère a envoyé quelque chose », dit Suyin. C\'est une petite borne de pierre. Dessus, il a sculpté un visage. Il a une bouche. Il sourit de travers.'),
+EP_LIGNE('ep:trois_cents','heure','suyin','« Mon frère dort jusqu\'à midi », dit Suyin. « Il paraît que c\'est contagieux. Il y a un village entier qui fait ça, maintenant, dans les Marécages. »'),
+EP_LIGNE('ep:trois_cents','masque','suyin','Suyin s\'assied à côté de toi. Elle a vérifié ton sac, ce matin. Comme tous les matins. Le masque y est toujours, face contre le fond. « C\'est bien », dit-elle. « Demain je revérifie. »'),
+{who:'gosse',txt:'La petite des Saules te tend la dernière lanterne, à deux mains. « On a gardé celle-là. Faut faire un vœu. Mais faut pas le dire. »'},
+{who:'toi',key:'ep:voeu',txt:'Elle est légère. On voit la flamme à travers le papier.',choice:[
+{k:'lacher',txt:'La laisser monter',hint:'+10 compréhension',voie:0,comp:10,lines:[{who:'narr',txt:'Elle hésite, frôle le saule, trouve le vent. Tu la suis des yeux jusqu\'à ne plus savoir laquelle c\'est. Alors tu les regardes toutes.'}]},
+{k:'fenetre',txt:'L\'accrocher à une fenêtre',hint:'+10 compréhension',voie:0,comp:10,lines:[{who:'narr',txt:'Tu la pends au-dessus d\'une porte, à hauteur d\'homme. Pour celui qui rentrera tard. Il y en a toujours un.'}]},
+{k:'rendre',txt:'« Fais-le, toi. »',hint:'+10 compréhension',voie:0,comp:10,lines:[{who:'gosse',txt:'Elle ferme les yeux très fort. Ses lèvres bougent. Puis elle ouvre les mains. « J\'ai demandé que vous restiez manger », dit-elle. « Oh non. Je l\'ai dit. »'}]},
+]},
+]},
+});
+const EP_CREUX={base:'demon_vide',nom:'Sentinelle creuse',pv:0.3,atk:0.36},EP_MULE={base:'chimere',nom:'Mule du gouffre',pv:0.3,atk:0.36},EP_PLI={base:'ombre',nom:'Pli du ciel',pv:0.6,atk:0.5,beh:'melee'},EP_ECLAT={base:'dragon_jeune',nom:'Dernier éclat',pv:0.6,atk:0.5};
+const epDefi=(sc)=>{const h=ch2Hameau(sc,1),c=ch2Camp(sc);return{x:h.x+(c.x-h.x)*0.5,y:h.y+(c.y-h.y)*0.5};},epBornes=()=>{const c=ch7Cercle();return[[-4.6,0],[0,-4],[4.6,0],[0,4]].map(([x,y])=>({x:c.x+x*M,y:c.y+y*M}));};
+const epFete=(sc)=>{const c=epJeux(sc);return[[-6,0],[-3.2,-3],[0.4,-2.6],[4,-2.8],[6.6,0.4]].map(([x,y])=>({x:c.x+x*M,y:c.y+y*M}));};
+episode(42,'plaines','Tang Rui veut apprendre l\'Aube','L\'élève Tang Rui','« Et si tu ris, je m\'en vais. »',[
+{id:'tang',k:'aller',lieu:ch3Cercle,acteurs:(sc,L)=>[{id:'tang',recit:'tang',x:L.but.x+1.5*M,y:L.but.y-0.7*M},{id:'suyin',recit:'suyin',x:L.but.x-1.7*M,y:L.but.y-0.3*M}],fin:'ep42_tang',short:'Retrouver Tang Rui',label:'Tang Rui',txt:'Tang Rui t\'attend au cercle de pierres',lore:'Il a répété tout seul. Dans une grange.'},
+{id:'cours',k:'forge',coups:7,flag:'ep:aube',geste:'Guider le souffle',rate:'la lueur s\'éteint',lieu:ch3Cercle,acteurs:(sc,L)=>[{id:'tang',recit:'tang',x:L.but.x+2.4*M,y:L.but.y-1.6*M,pose:'genou'},{id:'suyin',recit:'suyin',x:L.but.x-4.6*M,y:L.but.y-1.6*M}],scene:'ep42_cours',fin:'ep42_cours_fin',comp:5,short:'Guider son souffle',label:'Le cercle de pierres',txt:'Guide le souffle de Tang Rui, temps après temps',lore:'On expire quand ça fait mal.'},
+{id:'duel',k:'duel',lieu:ch3Cercle,chef:{base:'maitre_dechu',nom:'Tang Rui',recit:'tang',pv:3.6,atk:0.42,niv:0,beh:'melee',elem:'feu'},givre:4.6,motif:'lignes',seuil:0.2,acteurs:(sc,L)=>[{id:'suyin',recit:'suyin',x:L.but.x-9*M,y:L.but.y-3*M}],exp:9,paliers:[{a:0.6,dit:['« Je la tiens ! Regarde, je la tiens ! »','Il se bat d\'une seule main'],givre:3.8}],short:'Te battre avec Tang Rui',label:'Tang Rui',txt:'Il veut savoir si elle tient quand on se bat',lore:'Il a dix ans, ce regard.'},
+]);
+episode(43,'abysses','Des villageois montent tenir la frontière','Le bon bout de la fourche','« Ça ne pouvait pas toujours être les mêmes. »',[
+{id:'front',k:'aller',lieu:ch10Camp,acteurs:(sc,L)=>[{id:'heiyue',recit:'heiyue',x:L.but.x+1.5*M,y:L.but.y-0.7*M},{id:'geng',recit:'geng',x:L.but.x-1.6*M,y:L.but.y-0.6*M},{id:'f0',recit:'fourche',x:L.but.x+3.4*M,y:L.but.y+0.4*M}],fin:'ep43_front',short:'Rejoindre le camp',label:'Le camp du Front',txt:'Hei Yue a demandé des renforts',lore:'Voilà les renforts.'},
+{id:'breches',k:'breches',duree:50,rythme:6,foes:[EP_CREUX,EP_MULE,EP_CREUX,EP_CREUX],noms:['La brèche de l\'Alliance','La brèche du milieu','La brèche du Culte'],points:ch10Breches,lieu:ch10Front,acteurs:()=>ch10Breches().flatMap((p,i)=>[{id:'fa'+i,recit:'fourche',allie:1,x:p.x-1.7*M,y:p.y+1.6*M,regarde:false},{id:'fb'+i,recit:i===1?'suyin':'soldatculte',x:p.x+1.7*M,y:p.y+1.6*M,regarde:false}]),scene:'ep43_breches',fin:'ep43_fin',repos:0.6,exp:13,or:1500,short:'Tenir avec les villageois',label:'La ligne',txt:'Trois brèches, quarante fourches : cours où ça cède',lore:'« C\'est normal, le bruit ? »'},
+]);
+episode(44,'montagnes','Sage Mu prend le pouls de la montagne','Le pouls du monde','Irrégulier.',[
+{id:'mu',k:'aller',lieu:ch2Yun,acteurs:epSuyin(-2,0.8),fin:'ep44_mu',short:'Écouter Sage Mu',label:'Sage Mu',txt:'Sage Mu, deux doigts au sol, te fait signe',lore:'« Personne n\'a regardé si le sang tournait. »'},
+{id:'bornes',k:'enigme',memoire:6,points:epBornes,lieu:ch7Cercle,noms:['Borne du Couchant','Borne du Nord','Borne du Levant','Borne du Sud'],couleurs:['#ffb070','#8fc0ff','#ffe890','#a0e8b0'],action:'Poser la main',erreur:'Le sol tressaute',rappel:'Écoute encore',acteurs:(sc,L)=>[{id:'mu',recit:'mu',x:L.but.x-8*M,y:L.but.y-2*M,pose:'genou'}].concat(L.points.map((p,i)=>epObjet('borne'+i,'meridien',p.x,p.y-0.9*M))),scene:'ep44_bornes',fin:'ep44_bornes_fin',comp:6,exp:5,short:'Répondre à la montagne',label:'Les quatre bornes',txt:'Regarde les bornes battre, puis réponds dans le même ordre',lore:'Une montagne qu\'on écoute se calme.'},
+{id:'ciel',k:'foudre',duree:30,lieu:ch7Cercle,acteurs:(sc,L)=>[{id:'mu',recit:'mu',x:L.but.x-13.5*M,y:L.but.y-1*M,pose:'genou'}],scene:'ep44_ciel',fin:'ep44_ciel_fin',exp:7,comp:6,repos:0.6,short:'Rallumer le cœur',label:'Le cercle du ciel',txt:'Tiens dans le cercle, et rends la foudre à la terre',lore:'La première fois, tu étais venu prendre.'},
+]);
+episode(45,'marecages','Trois cents Masques, en rang, dans la brume','En rang','Dernière lune. Marécages, la Table. Tous.',[
+{id:'rangs',k:'indices',nomIndice:'Masque',action:'Lui parler',points:ch8Voix,lieu:()=>({x:3050,y:1740}),acteurs:(sc,L)=>L.points.flatMap((p,i)=>[0,1,2].map((k)=>({id:'rg'+i+k,recit:'rang',x:p.x+(k-1)*1.6*M,y:p.y-1.3*M,regarde:k===1}))).concat([{id:'suyin',recit:'suyin',x:L.but.x-2*M,y:L.but.y+1*M}]),textes:['« Je ne peux pas vous parler, je suis en rang. » Il réfléchit. « Est-ce que vous pourriez m\'ordonner de vous parler ? »','Une femme. Elle a cousu un petit bouton rouge à l\'intérieur de sa manche, là où personne ne le voit. Elle te le montre très vite, et le cache.','Celui-là dort debout. Son voisin le tient par le coude. « Il était de garde », chuchote-t-il. « On ne sait plus de quoi. »'],fin:'ep45_rangs_fin',comp:4,short:'Passer dans les rangs',label:'Des Masques en rang',txt:'Parle à ceux qui attendent un ordre',lore:'« Ils ne sont même pas méchants. »'},
+{id:'shuo',k:'duel',lieu:ch8Table,chef:{base:'maitre_dechu',nom:'Le Voilé, d\'après mémoire',recit:'voilefaux',pv:5,atk:0.48,niv:0,beh:'melee',elem:'eau'},givre:4.6,motif:'lignes',seuil:0.08,acteurs:(sc,L)=>[-2,-1,0,1,2].map((k)=>({id:'rg'+k,recit:'rang',x:L.but.x+k*2.2*M,y:L.but.y-9*M})).concat([{id:'suyin',recit:'suyin',x:L.but.x-8*M,y:L.but.y+2*M}]),scene:'ep45_shuo',fin:'ep45_shuo_fin',repos:0.8,exp:16,comp:5,paliers:[{a:0.7,dit:['« Ils ont besoin de moi ! »','Il baisse l\'épaule gauche'],givre:4},{a:0.4,dit:['« ILS ONT BESOIN DE QUELQU\'UN ! »','Le plâtre se fend'],vite:1.15,givre:3.4}],short:'Affronter le masque',label:'La table',txt:'Quelqu\'un porte le visage du Voilé',lore:'La voix est presque la bonne.'},
+]);
+episode(46,'vallee','Maîtresse Yun te tend un livre blanc','Ton propre manuel','Quatre écoles se battent pour savoir ce qu\'il y a dedans.',[
+{id:'yun',k:'aller',lieu:ch2Yun,acteurs:epSuyin(-2,0.8),fin:'ep46_yun',short:'Voir Maîtresse Yun',label:'Maîtresse Yun',txt:'Maîtresse Yun t\'attend, un livre à la main',lore:'Il est blanc.'},
+{id:'pages',k:'indices',nomIndice:'Page',action:'S\'asseoir et écrire',lieu:(sc)=>ch2Hameau(sc,0),points:(sc)=>{const h=ch2Hameau(sc,0);return[{x:h.x-9*M,y:h.y-5*M},{x:h.x+10*M,y:h.y-4*M},{x:h.x+9*M,y:h.y+6*M},{x:h.x-8*M,y:h.y+7*M}];},acteurs:(sc,L)=>L.points.map((p,i)=>epObjet('pup'+i,'pupitre_blanc',p.x,p.y-0.9*M,0.3*(i-1.5))),
+textes:['Ici, tu as perdu un duel que tu aurais pu gagner. Tu écris : « La colère frappe fort. Elle frappe toujours au même endroit. »','Ici, quelqu\'un t\'a tendu un bol sans demander ton nom. Tu écris : « Mange quand on t\'offre à manger. C\'est aussi une technique. »','Ici, tu es resté une nuit entière sans réussir à te lever. Tu écris : « Certains jours, tenir, c\'est rester assis. » Tu hésites à barrer. Tu ne barres pas.','Ici, il ne s\'est rien passé. Il y avait du soleil, et tu n\'avais mal nulle part. Tu écris la date.'],fin:'ep46_page',comp:8,exp:5,short:'Écrire quatre pages',label:'Un endroit où t\'asseoir',txt:'Assieds-toi aux quatre endroits où tu as compris quelque chose',lore:'Écris ce que tu aurais voulu qu\'on te dise.'},
+]);
+episode(47,'vallee','Il y a la queue pour te battre','Ceux qui veulent ta place','« J\'ai distribué des numéros. »',[
+{id:'file',k:'tenir',lieu:epDefi,soin:0.35,soinDit:'Suyin te lance une brochette : tu reprends ton souffle',acteurs:(sc,L)=>[{id:'suyin',recit:'suyin',x:L.but.x-9*M,y:L.but.y-2*M},{id:'pu0',recit:'pelerin',x:L.but.x-10.4*M,y:L.but.y-3*M},{id:'pu1',recit:'aubergiste',x:L.but.x-10.6*M,y:L.but.y-0.8*M}],scene:'ep47_defi',repos:0.5,exp:12,vagues:[{dit:'Numéro un : le Mur de Meishan',foes:[{base:'gardien_pierre',nom:'Le Mur de Meishan',pv:2.6,atk:0.8,beh:'melee',taille:1.2}]},{dit:'Numéro deux : on ne l\'a pas vue arriver',foes:[{base:'assassin',nom:'Celle qui n\'est pas là',pv:1.8,atk:0.8,beh:'melee'},{base:'ombre',nom:'Là non plus',pv:0.5,atk:0.6},{base:'ombre',nom:'Ni là',pv:0.5,atk:0.6}]}],short:'Recevoir les deux premiers',label:'La file d\'attente',txt:'Trois personnes veulent ta place. Commence par la première',lore:'Il y a un vendeur de brochettes.'},
+{id:'he',k:'duel',lieu:epDefi,chef:{base:'maitre_dechu',nom:'He le Lent',recit:'vieuxhe',pv:4.6,atk:0.62,niv:0,beh:'melee',elem:'metal'},givre:3.8,seuil:0.1,acteurs:(sc,L)=>[{id:'suyin',recit:'suyin',x:L.but.x-9*M,y:L.but.y-2*M}],fin:'ep47_fin',exp:13,comp:6,paliers:[{a:0.5,dit:['« Oh », dit-il. « Vous êtes vraiment bon. »','Il sourit. Il accélère, un peu'],givre:3}],short:'Réveiller le troisième',label:'He le Lent',txt:'Le troisième dort au bout de la file. Il n\'a jamais perdu',lore:'Quatre-vingt-un ans.'},
+]);
+episode(48,'qinghe','Suyin veut te toucher, une fois','La dernière leçon','« Je triche plus. »',[
+{id:'suyin',k:'duel',lieu:epJeux,chef:{base:'maitre_dechu',nom:'Suyin',recit:'suyin',pv:5.2,atk:0.45,niv:0,beh:'melee',elem:'terre'},givre:3.8,motif:'lignes',seuil:0.15,scene:'ep48_duel',fin:'ep48_duel_fin',exp:14,comp:6,paliers:[{a:0.75,dit:['Elle se relève','Troisième chute'],givre:3.5},{a:0.5,dit:['Elle se relève','Septième chute'],vite:1.1,givre:3.2},{a:0.28,dit:['Elle se relève','Onzième chute. Elle ne tremble plus'],vite:1.15,givre:2.9}],short:'Donner la dernière leçon',label:'Suyin',txt:'Suyin t\'attend dans le pré des Saules, les poches vides',lore:'Y a plus qu\'elle.'},
+]);
+episode(49,'qinghe','Ce soir, c\'est la nuit des lanternes','La nuit des lanternes','Le Murim se souvient de ceux qui restent après le titre.',[
+{id:'accrocher',nuit:0.84,k:'lumieres',sansFroid:1,action:'Accrocher',nomPoint:'Lanterne',nombre:5,objet:'lampion',points:epFete,lieu:epJeux,acteurs:(sc,L)=>[{id:'gosse',recit:'gosse',x:L.but.x+1.2*M,y:L.but.y+1.4*M},{id:'azhi',recit:'azhi',x:L.but.x-1.6*M,y:L.but.y+1.8*M}],scene:'ep49_accrocher',exp:4,short:'Accrocher les lanternes',label:'Une place pour une lanterne',txt:'Accroche les cinq lanternes qui manquent',lore:'« Il faut être grand. »'},
+{id:'ciel',nuit:0.84,envol:90,k:'tenir',soin:0.25,soinDit:'Yan Shuang pose une main sur ton épaule : tu reprends ton souffle',lieu:(sc)=>epJeux(sc),acteurs:(sc,L)=>[{id:'tang',recit:'tang',allie:1,x:L.but.x-2*M,y:L.but.y+1.2*M},{id:'suyin',recit:'suyin',allie:1,x:L.but.x+2*M,y:L.but.y+1.2*M},{id:'yan',recit:'yan',allie:1,x:L.but.x,y:L.but.y+2.2*M}].concat(epFete(sc).map((p,i)=>epObjet('lampion'+i,'lampion',p.x,p.y-0.6*M))),scene:'ep49_ciel',fin:'ep49_ciel_fin',repos:1,exp:18,vagues:[{dit:'Le ciel se plisse',foes:[EP_PLI,EP_PLI,EP_PLI]},{dit:'Il se souvient',foes:[EP_ECLAT,EP_PLI,EP_ECLAT]},{dit:'Une dernière fois',foes:[{base:'gardien_divin',nom:'La Dernière Heure',pv:3.4,atk:0.8,taille:1.4},EP_PLI,EP_PLI]}],short:'Tenir la dernière garde',label:'Le pré des Saules',txt:'Le ciel se plisse, à la même heure, au même endroit',lore:'Personne ne court.'},
+{id:'fin',nuit:0.84,envol:230,k:'aller',lieu:(sc)=>{const c=epJeux(sc);return{x:c.x+1*M,y:c.y+1*M};},acteurs:(sc,L)=>[{id:'yan',recit:'yan',x:L.but.x+1.6*M,y:L.but.y-0.8*M,pose:'genou'},{id:'suyin',recit:'suyin',x:L.but.x-1.7*M,y:L.but.y-0.6*M},{id:'tang',recit:'tang',x:L.but.x+3.4*M,y:L.but.y+0.2*M},{id:'gosse',recit:'gosse',x:L.but.x+0.2*M,y:L.but.y-1.8*M}].concat(epFete(sc).map((p,i)=>epObjet('lampion'+i,'lampion',p.x,p.y-0.6*M))),fin:'ep49_fin',exp:3,short:'T\'asseoir avec eux',label:'Une place dans l\'herbe',txt:'Ils t\'ont gardé une place dans l\'herbe',lore:'Il reste une lanterne.'},
+]);
+STORY_SCENES.q_epilogue.lines.push(
+EP_LIGNE('ep:releve','sabre','narr','On raconte aussi qu\'une fille en orange marche sur les routes avec un sabre trop grand. Elle dit qu\'il n\'est pas à elle. Elle dit qu\'elle le garde.'),
+EP_LIGNE('ep:releve','partir','narr','On raconte aussi qu\'une fille en orange a traversé onze provinces en ne tournant qu\'à droite. Un soir, forcément, elle est revenue aux Saules. Elle a dit : « Voilà, j\'ai fait le tour. »'),
+EP_LIGNE('ep:releve','encore','narr','On raconte aussi que tous les soirs, dans le pré des Saules, deux sabres se répondent. Les enfants comptent les chutes. Certains soirs, ils ne savent plus de qui.'),
+EP_LIGNE('ep:manuel','relever','narr','Le livre commence par : « Tu vas tomber. » Dans les écoles, on l\'apprend par cœur. Dans les cours, on l\'essaie.'),
+EP_LIGNE('ep:manuel','fermer','narr','Le livre est le plus vendu du Murim. On le trouve partout ouvert à la première page, au bord des chemins, là où quelqu\'un l\'a posé.'),
+EP_LIGNE('ep:manuel','prix','narr','Du livre, il n\'existe qu\'un exemplaire. Yun le prête à ceux qui ne demandent pas la technique, mais les noms.'));
+function epCaravane(){
+const q=currentQuest(),sc=G.scene;if(!q||q.t!=='episode'||!sc||sc.type!=='region')return null;
+const c=etapeCourante(),R=c&&REGION_BY_ID[c.C.region];return R&&sc.id!==R.id&&regionUnlockInfo(R).ok?R:null;
+}
+const voyageFeeAvantEpilogue=voyageFee;
+voyageFee=function(id,relay){const R=epCaravane();return R&&R.id===id?0:voyageFeeAvantEpilogue(id,relay);};
+const EP_ROUTE={t:0,vu:null},updateAvantCaravane=update;
+update=function(dt){
+updateAvantCaravane(dt);if(!S||!S.settings||!S.settings.auto||!G.running||P.dead||STORY.cur){EP_ROUTE.t=0;return;}
+if(!(S.quest>=30&&S.quest<50))return;const R=epCaravane();if(!R||G.enemies.some((e)=>!e.dead&&e.aggro&&dist2(e.x,e.y,P.x,P.y)<(14*M)**2)){EP_ROUTE.t=0;return;}
+EP_ROUTE.t+=dt;if(EP_ROUTE.t<3)return;EP_ROUTE.t=0;
+toast('La caravane refuse ton or : en route pour '+R.name,'gold');enterRegion(R.id);
+};
 const GUIDE_CH={cle:'',t:0,x:0,y:0,pts:null,sc:null,te:-1,et:null};
 const GUIDE_C=64,GUIDE_MAX=2500,GUIDE_LIBRE=new WeakMap();
 function guideLibre(x,y){
@@ -62200,6 +62613,11 @@ F.forEach((p,i)=>pose('pupitre',p.x,p.y,1,8,{ang:0.3+i*1.1}));for(const p of V)p
 for(let i=0;i<9;i++){const g=Math.PI*(1.08+i*0.105);pose('pupitre',A.x+Math.cos(g)*10.5*M,A.y+Math.sin(g)*7*M,1,8,{ang:g+Math.PI / 2,lampe:1});}
 pose('pupitre',A.x-1.2*M,A.y-1.8*M,1,8,{ang:0,lampe:1});pose('pupitre',B.x+2.6*M,B.y-2.4*M,1,8,{ang:0.2,lampe:1});
 pose('porte_etoile',T.x-0.6*M,T.y-1.8*M,1,18,{v:0});buildGrid(sc);return sc;
+};
+const genRegionAvantSaules=genRegion;
+genRegion=function(R){
+const sc=genRegionAvantSaules(R);if(!sc||sc.type!=='region'||sc.id!=='desert'||typeof S==='undefined'||!S||!(S.quest>40))return sc;
+epPlants().slice(1).forEach((p,i)=>sc.decor.push({type:'objet_recit',objet:'saule',x:p.x,y:p.y,s:1.5,v:i*0.3,r:0,bourg:true}));return sc;
 };
 const genRegionAvantSeuilBrume=genRegion;
 genRegion=function(R){
